@@ -10,300 +10,207 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F5F6F2;
-  --card:#FCFCFB;
-  --ink:#272D25;
-  --muted:#6C7365;
-  --line:#DBDFD4;
-  --green:#2F5D4D;
-  --green-deep:#234A3C;
-  --green-tint:#EBF1EC;
-  --shu:#C7402D;
-  --shu-deep:#A93423;
-  --shu-tint:#FBEEEA;
-  --radius:14px;
-  --shadow:0 1px 2px rgba(35,45,37,.05), 0 10px 28px rgba(35,45,37,.07);
+  --paper:#F5F6F2; --card:#FCFCFB; --ink:#272D25; --muted:#6C7365;
+  --line:#DBDFD4; --green:#2F5D4D; --green-deep:#234A3C; --green-tint:#EBF1EC;
+  --shu:#C7402D; --shu-deep:#A93423; --shu-tint:#FBEEEA;
+  --radius:14px; --shadow:0 1px 2px rgba(35,45,37,.05),0 10px 28px rgba(35,45,37,.07);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{
-  font-family:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;
-  background:var(--paper);
-  color:var(--ink);
-  line-height:1.7;
-  font-size:15px;
-  min-height:100vh;
-}
+body{font-family:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;
+  background:var(--paper);color:var(--ink);line-height:1.7;font-size:15px;min-height:100vh;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 input,textarea,select{font-family:inherit;font-size:15px;color:var(--ink)}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:4px}
 
-/* ---------- header ---------- */
-header{
-  background:var(--green);
-  color:#fff;
-  padding:14px 16px 0;
-}
+/* header */
+header{background:var(--green);color:#fff;padding:14px 16px 0;}
 .head-inner{max-width:720px;margin:0 auto}
 .brand-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.brand h1{
-  font-family:'Zen Maru Gothic',sans-serif;
-  font-weight:700;font-size:21px;letter-spacing:.04em;line-height:1.2;
-}
+.brand h1{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:21px;letter-spacing:.04em;line-height:1.2;}
 .brand .sub{font-size:11.5px;opacity:.85;letter-spacing:.06em;margin-top:2px}
-.progress{
-  display:flex;align-items:center;gap:7px;
-  font-size:13px;font-weight:500;padding-bottom:2px;
-}
-.hanko{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:26px;height:26px;border-radius:50%;
-  border:1.6px solid #fff;color:#fff;
-  font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:12px;
-  transform:rotate(-8deg);
-}
+.progress{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;padding-bottom:2px;}
+.hanko{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+  border:1.6px solid #fff;color:#fff;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:12px;transform:rotate(-8deg);}
 .progress b{font-size:16px}
 nav.tabs{max-width:720px;margin:10px auto 0;display:flex;gap:2px}
-.tabbtn{
-  flex:1;padding:9px 4px 10px;color:rgba(255,255,255,.78);
-  font-weight:500;font-size:13.5px;letter-spacing:.05em;
-  border-radius:10px 10px 0 0;position:relative;
-}
+.tabbtn{flex:1;padding:9px 4px 10px;color:rgba(255,255,255,.78);font-weight:500;font-size:13.5px;letter-spacing:.05em;border-radius:10px 10px 0 0;}
 .tabbtn[aria-selected="true"]{background:var(--paper);color:var(--green-deep);font-weight:700}
 
-/* ---------- layout ---------- */
+/* layout */
 main{max-width:720px;margin:0 auto;padding:18px 14px 56px}
 section[hidden]{display:none}
-.card{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:var(--radius);box-shadow:var(--shadow);
-  padding:16px;margin-bottom:16px;
-}
-.eyebrow{
-  font-family:'Zen Maru Gothic',sans-serif;font-weight:700;
-  font-size:12px;letter-spacing:.14em;color:var(--green-deep);
-  display:flex;align-items:center;gap:8px;margin-bottom:10px;
-}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px;}
+.eyebrow{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:12px;letter-spacing:.14em;color:var(--green-deep);
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;}
 .eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
 .hint{font-size:12px;color:var(--muted);line-height:1.65}
 
-/* ---------- roster chips ---------- */
+/* chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{
-  position:relative;
-  background:var(--card);border:1.4px solid var(--line);border-radius:11px;
-  padding:7px 11px 7px 9px;display:flex;align-items:center;gap:7px;
-  font-size:14px;font-weight:500;min-height:44px;
-  transition:border-color .12s, background .12s;
-}
-.chip .num{
-  font-size:10.5px;color:var(--muted);font-weight:700;
-  min-width:16px;text-align:right;letter-spacing:.02em;
-}
+.chip{position:relative;background:var(--card);border:1.4px solid var(--line);border-radius:11px;
+  padding:7px 11px 7px 9px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;min-height:44px;
+  transition:border-color .12s,background .12s;}
+.chip .num{font-size:10.5px;color:var(--muted);font-weight:700;min-width:16px;text-align:right;letter-spacing:.02em;}
 .chip .dot{width:6px;height:6px;border-radius:50%;background:transparent;flex:none}
-.chip.draft .dot{background:var(--green)}
+.chip.has-memo .dot{background:var(--green)}
 .chip.sel{border-color:var(--green);background:var(--green-tint)}
-.chip .mini-hanko{
-  position:absolute;top:-7px;right:-7px;
-  width:20px;height:20px;border-radius:50%;
-  background:var(--shu);color:#fff;
-  font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:9.5px;
-  display:none;align-items:center;justify-content:center;
-  transform:rotate(-10deg);
-  box-shadow:0 1px 3px rgba(169,52,35,.4);
-}
+.chip .mini-hanko{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;
+  background:var(--shu);color:#fff;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:9.5px;
+  display:none;align-items:center;justify-content:center;transform:rotate(-10deg);box-shadow:0 1px 3px rgba(169,52,35,.4);}
 .chip.done .mini-hanko{display:flex}
-.chip.done{border-style:solid}
-.empty-roster{
-  text-align:center;padding:30px 12px;color:var(--muted);font-size:14px;
-}
-.empty-roster .go{
-  display:inline-block;margin-top:12px;background:var(--green);color:#fff;
-  padding:10px 20px;border-radius:10px;font-weight:700;
-}
+.empty-roster{text-align:center;padding:30px 12px;color:var(--muted);font-size:14px;}
+.empty-roster .go{display:inline-block;margin-top:12px;background:var(--green);color:#fff;padding:10px 20px;border-radius:10px;font-weight:700;}
 
-/* ---------- editor ---------- */
+/* editor */
 .stu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .stu-name{font-size:18px;font-weight:700;display:flex;align-items:baseline;gap:8px}
 .stu-name .num{font-size:12px;color:var(--muted);font-weight:700}
-.done-stamp{
-  width:46px;height:46px;border-radius:50%;flex:none;
-  border:1.8px dashed #BFC6B9;color:#9AA293;
-  font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:15px;
-  transform:rotate(-8deg);
-  transition:all .15s;
-}
-.done-stamp.on{
-  border:2px solid var(--shu);color:var(--shu);background:var(--shu-tint);
-  animation:stamp .22s ease-out;
-}
+.done-stamp{width:46px;height:46px;border-radius:50%;flex:none;border:1.8px dashed #BFC6B9;color:#9AA293;
+  font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:15px;transform:rotate(-8deg);transition:all .15s;}
+.done-stamp.on{border:2px solid var(--shu);color:var(--shu);background:var(--shu-tint);animation:stamp .22s ease-out;}
 @keyframes stamp{0%{transform:rotate(-8deg) scale(1.45);opacity:.3}100%{transform:rotate(-8deg) scale(1);opacity:1}}
 
-.mic-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
-.mic-btn{
-  width:62px;height:62px;border-radius:50%;flex:none;
-  background:var(--green);color:#fff;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 3px 10px rgba(47,93,77,.35);
-  transition:background .15s, transform .1s;
-  position:relative;
-}
+/* mic */
+.mic-row{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.mic-btn{width:62px;height:62px;border-radius:50%;flex:none;background:var(--green);color:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(47,93,77,.35);
+  transition:background .15s,transform .1s;position:relative;}
 .mic-btn:active{transform:scale(.95)}
 .mic-btn svg{width:26px;height:26px}
 .mic-btn.rec{background:var(--shu);box-shadow:0 3px 12px rgba(199,64,45,.4)}
-.mic-btn.rec::before{
-  content:"";position:absolute;inset:-7px;border-radius:50%;
-  border:2.5px solid var(--shu);opacity:.55;
-  animation:pulse 1.4s ease-out infinite;
-}
+.mic-btn.rec::before{content:"";position:absolute;inset:-7px;border-radius:50%;
+  border:2.5px solid var(--shu);opacity:.55;animation:pulse 1.4s ease-out infinite;}
 @keyframes pulse{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1.25);opacity:0}}
-@media (prefers-reduced-motion:reduce){
-  .mic-btn.rec::before{animation:none}
-  .done-stamp.on{animation:none}
-}
+@media(prefers-reduced-motion:reduce){.mic-btn.rec::before{animation:none}.done-stamp.on{animation:none}}
 .mic-state{flex:1;min-width:0}
 .mic-label{font-weight:700;font-size:14px}
 .mic-label.rec{color:var(--shu)}
 .interim{font-size:13px;color:var(--muted);min-height:1.4em;font-style:italic;word-break:break-all}
-.mic-note{font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.6}
+.mic-note{font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.6}
 
-textarea.draft{
-  width:100%;min-height:130px;resize:vertical;
-  border:1.4px solid var(--line);border-radius:11px;
-  padding:12px;line-height:1.8;background:#fff;
-}
-textarea.draft:focus{border-color:var(--green);outline:none}
-.under-draft{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;margin-top:6px;flex-wrap:wrap;
-}
-.charcount{font-size:12px;color:var(--muted)}
-.charcount b{color:var(--ink);font-size:13px}
+/* 入力エリア */
+textarea.input-area{width:100%;min-height:90px;resize:vertical;border:1.4px solid var(--line);
+  border-radius:11px;padding:12px;line-height:1.8;background:#fff;}
+textarea.input-area:focus{border-color:var(--green);outline:none}
+.input-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap;}
 .mask-info{font-size:12px;color:var(--green-deep);font-weight:500}
 .mask-info.none{color:var(--muted);font-weight:400}
-details.preview{margin-top:8px}
-details.preview summary{
-  font-size:12px;color:var(--muted);cursor:pointer;user-select:none;
-}
-.preview-body{
-  margin-top:6px;background:var(--green-tint);border-radius:9px;
-  padding:10px 12px;font-size:13px;line-height:1.8;
-  white-space:pre-wrap;word-break:break-all;
-}
-.preview-body mark{
-  background:#fff;border:1px solid var(--green);border-radius:4px;
-  padding:0 3px;color:var(--green-deep);font-weight:700;font-size:12px;
-}
 
+/* メモ一覧 */
+.memo-section{margin-top:16px}
+.memo-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.memo-section-title{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:12px;
+  letter-spacing:.14em;color:var(--green-deep);display:flex;align-items:center;gap:8px;}
+.memo-section-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.memo-empty{text-align:center;padding:20px;color:var(--muted);font-size:13px;
+  border:1.4px dashed var(--line);border-radius:11px;}
+
+.memo-item{border:1.4px solid var(--line);border-radius:11px;background:#fff;margin-bottom:10px;overflow:hidden;transition:border-color .12s;}
+.memo-item.checked{border-color:var(--green);background:var(--green-tint);}
+.memo-header{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;}
+.memo-cb{width:18px;height:18px;border-radius:5px;border:1.8px solid var(--line);flex:none;
+  background:#fff;display:flex;align-items:center;justify-content:center;transition:all .1s;}
+.memo-item.checked .memo-cb{background:var(--green);border-color:var(--green);}
+.memo-cb svg{width:11px;height:11px;stroke:#fff;stroke-width:2.5;fill:none;display:none}
+.memo-item.checked .memo-cb svg{display:block}
+.memo-date{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;white-space:nowrap;}
+.memo-item.checked .memo-date{color:var(--green-deep)}
+.memo-preview{flex:1;font-size:13px;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;}
+.memo-actions{display:flex;gap:6px;flex:none;}
+.memo-del{font-size:11px;color:var(--muted);padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;}
+.memo-del:hover{border-color:var(--shu);color:var(--shu)}
+.memo-body{padding:0 12px 10px;display:none;}
+.memo-item.open .memo-body{display:block}
+.memo-body textarea{width:100%;min-height:80px;resize:vertical;border:1.4px solid var(--line);
+  border-radius:9px;padding:10px;font-size:13.5px;line-height:1.8;background:#fff;}
+.memo-body textarea:focus{border-color:var(--green);outline:none}
+.memo-save{margin-top:6px;font-size:12px;font-weight:700;color:var(--green-deep);
+  border:1px solid var(--green);border-radius:7px;padding:4px 10px;background:#fff;}
+.select-hint{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* 所見生成パネル */
+.shoken-panel{margin-top:16px;border-top:1.4px solid var(--line);padding-top:16px;}
+.shoken-panel-title{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:12px;
+  letter-spacing:.14em;color:var(--green-deep);display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.shoken-panel-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.checked-preview{background:var(--green-tint);border:1px solid #C9D8CD;border-radius:9px;
+  padding:10px 12px;font-size:13px;line-height:1.9;white-space:pre-wrap;word-break:break-all;
+  min-height:50px;margin-bottom:10px;color:var(--ink);}
+.checked-preview.empty{color:var(--muted);font-style:italic;}
+.checked-meta{font-size:11.5px;color:var(--muted);margin-bottom:8px;}
+.shoken-textarea{width:100%;min-height:120px;resize:vertical;border:1.4px solid var(--line);
+  border-radius:11px;padding:12px;line-height:1.8;background:#fff;}
+.shoken-textarea:focus{border-color:var(--green);outline:none}
+.under-shoken{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap;}
+.charcount{font-size:12px;color:var(--muted)}
+.charcount b{color:var(--ink);font-size:13px}
+
+/* buttons */
 .refine-row{display:flex;gap:10px;margin-top:14px;align-items:center}
-.btn{
-  border-radius:11px;font-weight:700;font-size:14.5px;
-  padding:12px 18px;transition:filter .12s, transform .08s;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:46px;
-}
+.btn{border-radius:11px;font-weight:700;font-size:14.5px;padding:12px 18px;
+  transition:filter .12s,transform .08s;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;}
 .btn:active{transform:scale(.98)}
 .btn-primary{background:var(--green);color:#fff;flex:1}
 .btn-primary:disabled{opacity:.55;cursor:default}
 .btn-ghost{border:1.4px solid var(--line);background:var(--card);color:var(--ink)}
-.btn-sub{
-  font-size:13px;font-weight:500;color:var(--green-deep);
-  text-decoration:underline;text-underline-offset:3px;padding:6px 4px;
-}
-.spinner{
-  width:16px;height:16px;border-radius:50%;flex:none;
-  border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;
-  animation:spin .8s linear infinite;display:none;
-}
+.btn-green-outline{border:1.6px solid var(--green);color:var(--green);background:#fff;font-weight:700;}
+.btn-green-outline:hover{background:var(--green-tint)}
+.btn-sub{font-size:13px;font-weight:500;color:var(--green-deep);text-decoration:underline;text-underline-offset:3px;padding:6px 4px;}
+.spinner{width:16px;height:16px;border-radius:50%;flex:none;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite;display:none;}
 .btn.loading .spinner{display:inline-block}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ---------- result ---------- */
-.result-card{
-  margin-top:14px;background:var(--green-tint);
-  border:1.4px solid #C9D8CD;border-radius:11px;padding:13px 14px;
-}
+/* result */
+.result-card{margin-top:14px;background:var(--green-tint);border:1.4px solid #C9D8CD;border-radius:11px;padding:13px 14px;}
 .result-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
-.result-head .tag{
-  font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:12px;
-  color:var(--green-deep);letter-spacing:.1em;
-}
+.result-head .tag{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:12px;color:var(--green-deep);letter-spacing:.1em;}
 .result-head .cnt{font-size:12px;color:var(--muted)}
 .result-text{line-height:1.9;font-size:15px;word-break:break-all}
 .result-btns{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
 .undo-row{margin-top:8px;text-align:right}
 
-/* ---------- forms (roster / settings) ---------- */
-textarea.wide{
-  width:100%;min-height:180px;resize:vertical;
-  border:1.4px solid var(--line);border-radius:11px;padding:12px;
-  line-height:1.9;background:#fff;
-}
+/* forms */
+textarea.wide{width:100%;min-height:180px;resize:vertical;border:1.4px solid var(--line);border-radius:11px;padding:12px;line-height:1.9;background:#fff;}
 textarea.wide:focus{border-color:var(--green);outline:none}
 .field{margin-bottom:16px}
 .field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:5px}
 .field .desc{font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.6}
 .field input[type=password],.field input[type=text],.field input[type=number],.field select{
-  width:100%;border:1.4px solid var(--line);border-radius:10px;
-  padding:10px 12px;background:#fff;min-height:44px;
-}
+  width:100%;border:1.4px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px;}
 .field input:focus,.field select:focus{border-color:var(--green);outline:none}
-.key-row{display:flex;gap:8px}
-.key-row input{flex:1}
+.key-row{display:flex;gap:8px}.key-row input{flex:1}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:480px){.row2{grid-template-columns:1fr}}
-.privacy-box{
-  border:1.4px solid #C9D8CD;background:var(--green-tint);
-  border-radius:11px;padding:13px 14px;font-size:12.5px;line-height:1.75;
-}
-.privacy-box .t{font-weight:700;color:var(--green-deep);margin-bottom:4px;
-  font-family:'Zen Maru Gothic',sans-serif;letter-spacing:.08em}
+.privacy-box{border:1.4px solid #C9D8CD;background:var(--green-tint);border-radius:11px;padding:13px 14px;font-size:12.5px;line-height:1.75;}
+.privacy-box .t{font-weight:700;color:var(--green-deep);margin-bottom:4px;font-family:'Zen Maru Gothic',sans-serif;letter-spacing:.08em}
 .privacy-box ul{padding-left:18px;margin:4px 0 8px}
 .danger{border:1.4px solid #E6C5BE;background:var(--shu-tint);border-radius:11px;padding:13px 14px}
 .btn-danger{background:#fff;border:1.4px solid var(--shu);color:var(--shu);font-size:13px;padding:9px 14px}
 
-/* ---------- export ---------- */
+/* export */
 .exp-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
-.exp-table th{
-  text-align:left;font-size:11.5px;color:var(--muted);font-weight:700;
-  padding:6px 8px;border-bottom:1.4px solid var(--line);letter-spacing:.05em;
-}
+.exp-table th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1.4px solid var(--line);letter-spacing:.05em;}
 .exp-table td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.65}
 .exp-table td.nm{white-space:nowrap;font-weight:700;font-size:13px}
 .exp-table td.nm .st{display:block;font-size:10.5px;font-weight:700;margin-top:2px}
-.st.done{color:var(--shu)}
-.st.draft{color:var(--green)}
-.st.none{color:#B6BCAE}
-.exp-table .copy1{
-  font-size:11.5px;color:var(--green-deep);border:1px solid var(--line);
-  border-radius:7px;padding:3px 8px;background:#fff;white-space:nowrap;
-}
+.st.done{color:var(--shu)}.st.draft{color:var(--green)}.st.none{color:#B6BCAE}
+.exp-table .copy1{font-size:11.5px;color:var(--green-deep);border:1px solid var(--line);border-radius:7px;padding:3px 8px;background:#fff;white-space:nowrap;}
+.copy1m{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:3px 7px;background:#fff;white-space:nowrap}
 .exp-btns{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:6px}
-.ai-paste-box{
-  border:1.6px solid #C9D8CD;background:var(--green-tint);
-  border-radius:12px;padding:13px 14px;margin-bottom:4px;
-}
+.ai-paste-box{border:1.6px solid #C9D8CD;background:var(--green-tint);border-radius:12px;padding:13px 14px;margin-bottom:4px;}
 .ai-paste-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:2px}
 .ai-paste-tag{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:13px;color:var(--green-deep);letter-spacing:.05em}
-.btn-green-outline{border:1.6px solid var(--green);color:var(--green);background:#fff;font-weight:700;flex:1}
-.btn-green-outline:hover{background:var(--green-tint)}
-.copy1m{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:3px 7px;background:#fff;white-space:nowrap}
 
-/* ---------- toast ---------- */
-#toast{
-  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
-  background:var(--ink);color:#fff;font-size:13.5px;font-weight:500;
-  padding:11px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);
-  opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
-  max-width:88vw;text-align:center;z-index:99;
-}
+/* toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;font-size:13.5px;font-weight:500;padding:11px 18px;
+  border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;max-width:88vw;text-align:center;z-index:99;}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast.error{background:var(--shu-deep)}
 
-footer{
-  max-width:720px;margin:0 auto;padding:0 16px 34px;
-  font-size:11px;color:var(--muted);text-align:center;line-height:1.8;
-}
+footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:var(--muted);text-align:center;line-height:1.8;}
 </style>
 </head>
 <body>
@@ -328,23 +235,24 @@ footer{
 
 <main>
 
-  <!-- ==================== 作成 ==================== -->
+  <!-- ======== 作成 ======== -->
   <section id="tab-create">
     <div class="card">
       <div class="eyebrow">児童を選ぶ</div>
       <div class="chips" id="chips"></div>
       <div class="empty-roster" id="emptyRoster" hidden>
-        まだ名簿がありません。<br>クラスの名前を貼り付けると、ここに並びます。
-        <br><button class="go" id="goRoster">名簿を登録する</button>
+        まだ名簿がありません。<br><button class="go" id="goRoster">名簿を登録する</button>
       </div>
     </div>
 
     <div class="card" id="editor" hidden>
+      <!-- 児童名 + 済スタンプ -->
       <div class="stu-head">
         <div class="stu-name"><span class="num" id="stuNum"></span><span id="stuName"></span></div>
         <button class="done-stamp" id="doneBtn" title="完成にする">済</button>
       </div>
 
+      <!-- 音声入力エリア -->
       <div class="mic-row">
         <button class="mic-btn" id="micBtn" aria-label="音声入力の開始・停止">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
@@ -354,61 +262,77 @@ footer{
           <div class="interim" id="interim"></div>
         </div>
       </div>
-      <div class="mic-note" id="micNote">💡 名前は言わなくてOK(タップで選択済みです)。「この子は〜」「運動会では〜」と内容だけ話してください。音声はブラウザの認識機能(Google等のサーバー)で処理されます。</div>
+      <div class="mic-note">💡 名前は言わなくてOK。内容だけ話してください。話し終わったら「メモに追加」を押してください。</div>
 
-      <textarea class="draft" id="draft" placeholder="例: 運動会の応援団で、休み時間も自主練して声を枯らして頑張ってた。算数の割合は最初苦戦したけど、友達に質問しながら最後までやりきった。…思いつくまま話す・打つだけでOK。AIが整えます。"></textarea>
-
-      <div class="under-draft">
-        <span class="charcount">下書き <b id="charNow">0</b> 字 / 目標 <span id="charTarget">120</span> 字</span>
+      <textarea class="input-area" id="inputArea" placeholder="話した内容がここに入ります。手入力・手修正もできます。"></textarea>
+      <div class="input-actions">
         <span class="mask-info none" id="maskInfo">🔒 氏名マスク: なし</span>
-      </div>
-      <details class="preview" id="previewWrap" hidden>
-        <summary>AIに送られる内容を確認(氏名マスク後)</summary>
-        <div class="preview-body" id="previewBody"></div>
-      </details>
-
-      <div class="refine-row">
-        <button class="btn btn-primary" id="refineBtn"><span class="spinner"></span><span id="refineLabel">AIで推敲する</span></button>
-        <button class="btn btn-green-outline" id="refineCopyBtn" hidden>🔒 マスク済みコピー</button>
+        <button class="btn btn-primary" id="addMemoBtn" style="flex:none;padding:10px 18px;font-size:13.5px;">＋ メモに追加</button>
       </div>
 
-      <div class="result-card" id="resultCard" hidden>
-        <div class="result-head">
-          <span class="tag">推敲結果</span>
-          <span class="cnt"><span id="resultCount">0</span> 字</span>
+      <!-- メモ一覧 -->
+      <div class="memo-section">
+        <div class="memo-section-head">
+          <div class="memo-section-title" style="flex:1">記録メモ</div>
+          <span class="select-hint" id="selectHint"></span>
         </div>
-        <div class="result-text" id="resultText"></div>
-        <div class="result-btns">
-          <button class="btn btn-primary" id="applyBtn" style="flex:1">本文に反映</button>
-          <button class="btn btn-ghost" id="againBtn">もう一度</button>
-        </div>
+        <div id="memoList"></div>
       </div>
-      <div class="undo-row" id="undoRow" hidden>
-        <button class="btn-sub" id="undoBtn">↩ 反映を取り消す</button>
+
+      <!-- 所見生成パネル -->
+      <div class="shoken-panel" id="shokenPanel">
+        <div class="shoken-panel-title">所見をつくる</div>
+        <div class="checked-meta" id="checkedMeta">チェックしたメモが下に表示されます</div>
+        <div class="checked-preview empty" id="checkedPreview">メモにチェックを入れると内容が表示されます</div>
+
+        <textarea class="shoken-textarea" id="shokenDraft" placeholder="所見の完成文。AIで推敲した結果、または手入力で仕上げてください。"></textarea>
+        <div class="under-shoken">
+          <span class="charcount">完成文 <b id="charNow">0</b> 字 / 目標 <span id="charTarget">120</span> 字</span>
+        </div>
+
+        <div class="refine-row">
+          <button class="btn btn-primary" id="refineBtn"><span class="spinner"></span><span id="refineLabel">AIで推敲する</span></button>
+          <button class="btn btn-green-outline" id="refineCopyBtn" hidden>🔒 マスク済みコピー</button>
+        </div>
+
+        <div class="result-card" id="resultCard" hidden>
+          <div class="result-head">
+            <span class="tag">推敲結果</span>
+            <span class="cnt"><span id="resultCount">0</span> 字</span>
+          </div>
+          <div class="result-text" id="resultText"></div>
+          <div class="result-btns">
+            <button class="btn btn-primary" id="applyBtn" style="flex:1">完成文に反映</button>
+            <button class="btn btn-ghost" id="againBtn">もう一度</button>
+          </div>
+        </div>
+        <div class="undo-row" id="undoRow" hidden>
+          <button class="btn-sub" id="undoBtn">↩ 反映を取り消す</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== 名簿 ==================== -->
+  <!-- ======== 名簿 ======== -->
   <section id="tab-roster" hidden>
     <div class="card">
       <div class="eyebrow">クラスの名簿</div>
-      <p class="hint" style="margin-bottom:10px">1行に1名。出席番号があれば先頭に付けられます(例:「12 山田太郎」)。Excelの名簿列をそのまま貼り付けてもOK。<br><b>名前はこのブラウザの中だけに保存され、AIには送られません。</b></p>
+      <p class="hint" style="margin-bottom:10px">1行に1名。「12 山田太郎」形式OK。Excelからの貼り付けもOK。<br><b>名前はこのブラウザ内にのみ保存され、AIには送られません。</b></p>
       <textarea class="wide" id="rosterInput" placeholder="1 青木そら&#10;2 石井かえで&#10;3 上田りく&#10;…"></textarea>
       <div class="refine-row">
         <button class="btn btn-primary" id="rosterSaveBtn">名簿を登録・更新する</button>
       </div>
-      <p class="hint" style="margin-top:8px">更新時、同じ名前の児童の下書き・完成文はそのまま引き継がれます。</p>
+      <p class="hint" style="margin-top:8px">更新時、同じ名前の児童のメモ・完成文はそのまま引き継がれます。</p>
     </div>
   </section>
 
-  <!-- ==================== 設定 ==================== -->
+  <!-- ======== 設定 ======== -->
   <section id="tab-settings" hidden>
     <div class="card">
       <div class="eyebrow">AIの設定</div>
       <div class="field">
         <label for="apiKey">Anthropic APIキー</label>
-        <p class="desc">console.anthropic.com で発行したキー。<b>この端末のブラウザ内にのみ保存</b>され、Anthropic以外には送信されません。共用PCでは使用後に削除推奨。</p>
+        <p class="desc">未入力の場合は「🔒 マスク済みコピー」モードで動作します。</p>
         <div class="key-row">
           <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
           <button class="btn btn-ghost" id="keyToggle" title="表示切替">👁</button>
@@ -422,7 +346,7 @@ footer{
         <div class="field">
           <label for="modelSel">モデル</label>
           <select id="modelSel">
-            <option value="claude-haiku-4-5-20251001">Haiku 4.5(高速・低コスト/推奨)</option>
+            <option value="claude-haiku-4-5-20251001">Haiku 4.5(高速・推奨)</option>
             <option value="claude-sonnet-4-6">Sonnet 4.6(高品質)</option>
           </select>
         </div>
@@ -441,70 +365,64 @@ footer{
         </div>
         <div class="field">
           <label for="extraInst">学校独自の追加指示(任意)</label>
-          <input type="text" id="extraInst" placeholder="例: 学習面と生活面を1つずつ入れる">
+          <input type="text" id="extraInst" placeholder="例: 学習面と生活面を1つずつ">
         </div>
       </div>
     </div>
-
     <div class="card">
       <div class="privacy-box">
         <div class="t">🔒 個人情報の扱い</div>
         <b>端末の外に出ないもの:</b>
-        <ul>
-          <li>名簿(児童名)・APIキー → このブラウザのlocalStorageのみ。サーバー保存なし。</li>
-        </ul>
+        <ul><li>名簿・メモ・APIキー → このブラウザのlocalStorageのみ</li></ul>
         <b>端末の外に出るもの:</b>
         <ul>
-          <li>所見の下書き本文 → <b>名簿の氏名を自動マスク(本児/友達)した上で</b>Anthropic APIへ送信。API経由のデータは規約上、デフォルトでモデル学習に使われません。</li>
-          <li>音声 → ブラウザの音声認識(Chromeの場合Googleのサーバー)で文字化。<b>名前を口に出さない運用</b>でカバーします。</li>
+          <li>AIで推敲する場合: メモ内容を<b>氏名マスク後</b>にAnthropic APIへ送信</li>
+          <li>音声 → ブラウザの音声認識(Chromeの場合Googleサーバー)で文字化。<b>名前を口に出さない運用</b>を推奨。</li>
         </ul>
-        家庭事情など、文面だけで個人が特定されうる内容は書かない運用を推奨します(自治体のガイドラインに従ってください)。
       </div>
     </div>
-
     <div class="card">
       <div class="danger">
-        <p class="hint" style="margin-bottom:8px;color:var(--shu-deep)">この端末に保存された全データ(名簿・下書き・APIキー)を削除します。年度末や共用PCでの作業後に。</p>
+        <p class="hint" style="margin-bottom:8px;color:var(--shu-deep)">全データ(名簿・メモ・完成文・APIキー)を削除します。</p>
         <button class="btn btn-danger" id="clearAllBtn">全データを削除する</button>
       </div>
     </div>
   </section>
 
-  <!-- ==================== 書き出し ==================== -->
+  <!-- ======== 書き出し ======== -->
   <section id="tab-export" hidden>
     <div class="card">
       <div class="eyebrow">書き出し</div>
       <div class="exp-btns">
-        <button class="btn btn-primary" id="copyAllBtn" style="flex:1">全員分をコピー(Excel貼り付け用)</button>
+        <button class="btn btn-primary" id="copyAllBtn" style="flex:1">全員分の完成文をコピー(Excel用)</button>
       </div>
-      <p class="hint" style="margin-bottom:16px">名簿順に「名前 + 所見」をタブ区切りでコピーします。空欄の児童も行を保つので、校務支援ソフトやExcelの名簿にそのまま縦に貼り付けられます。</p>
+      <p class="hint" style="margin-bottom:16px">名簿順に「名前 + 完成文」をタブ区切りでコピーします。</p>
 
       <div class="ai-paste-box">
         <div class="ai-paste-head">
           <span class="ai-paste-tag">🤖 Claude.ai / ChatGPT に貼り付けて推敲</span>
           <span class="hint">APIキー不要・無料</span>
         </div>
-        <p class="hint" style="margin:6px 0 10px">所見の下書きから<b>氏名をすべて自動マスク</b>してコピーします。Claude.aiやChatGPTに貼り付けて「通知表の所見として整えてください」と依頼するだけ。</p>
+        <p class="hint" style="margin:6px 0 10px">全員分のメモを<b>氏名マスク</b>してコピーします。AIに貼り付けて「通知表の所見として整えてください」と依頼するだけ。</p>
         <div class="exp-btns">
-          <button class="btn btn-green-outline" id="copyMaskedAllBtn">🔒 全員分(氏名マスク済み)をコピー</button>
+          <button class="btn btn-green-outline" id="copyMaskedAllBtn">🔒 全員分メモ(氏名マスク済み)をコピー</button>
         </div>
         <details style="margin-top:8px">
           <summary style="font-size:12px;color:var(--muted);cursor:pointer">プロンプト付きでコピーしたい場合</summary>
           <div style="margin-top:8px">
             <button class="btn btn-ghost" id="copyMaskedWithPromptBtn" style="font-size:13px">🔒 プロンプト付きでコピー</button>
           </div>
-          <p class="hint" style="margin-top:6px">「です・ます調で約120字、事実を変えずに整えてください」という指示を先頭に付けてコピーします。</p>
         </details>
       </div>
 
       <table class="exp-table" style="margin-top:16px">
-        <thead><tr><th>児童</th><th>所見</th><th>コピー</th></tr></thead>
+        <thead><tr><th>児童</th><th>完成文</th><th>コピー</th></tr></thead>
         <tbody id="exportBody"></tbody>
       </table>
     </div>
     <div class="card">
       <div class="eyebrow">バックアップ</div>
-      <p class="hint" style="margin-bottom:10px">別の端末に移すとき・念のための保存用。JSONファイルに名簿と本文を保存します(APIキーは含みません)。<b>児童名を含むため、ファイルの保管場所に注意してください。</b></p>
+      <p class="hint" style="margin-bottom:10px"><b>児童名を含むため、ファイルの保管場所に注意してください。</b></p>
       <div class="exp-btns">
         <button class="btn btn-ghost" id="downloadBtn">JSONを保存</button>
         <button class="btn btn-ghost" id="importBtn">JSONを読み込み</button>
@@ -516,84 +434,106 @@ footer{
 </main>
 
 <footer>
-  名簿・本文・APIキーはこのブラウザ内にのみ保存されます。<br>
-  © 野村晃一 All rights reserved.
+  名簿・メモ・APIキーはこのブラウザ内にのみ保存されます。<br>© 野村晃一 All rights reserved.
 </footer>
-
 <div id="toast" role="status"></div>
 
 <script>
 'use strict';
 /* ============================================================
-   しゃべって所見 v1
-   - 名簿タップ → 音声入力 → 氏名自動マスク → Anthropic APIで推敲
-   - データは全てブラウザ内(localStorage)。サーバー保存なし。
+   しゃべって所見 v2
+   データ構造:
+   student = { id, num, name, memos: [{id,date,text}], shoken:'', done:false }
+   旧v1(text付き)からの自動マイグレーション対応
    ============================================================ */
 
-// ---------- 保存(localStorageが使えない環境ではメモリに退避) ----------
-const LSKEY = 'shabetteShoken_v1';
+const LSKEY = 'shabetteShoken_v2';
 let memStore = null;
 const store = {
-  get(){ try{ return localStorage.getItem(LSKEY); }catch(e){ return memStore; } },
-  set(v){ try{ localStorage.setItem(LSKEY, v); }catch(e){ memStore = v; } },
-  del(){ try{ localStorage.removeItem(LSKEY); }catch(e){ memStore = null; } }
+  get(k){ try{ return localStorage.getItem(k||LSKEY); }catch(e){ return k ? null : memStore; } },
+  set(v,k){ try{ localStorage.setItem(k||LSKEY,v); }catch(e){ if(!k) memStore=v; } },
+  del(k){ try{ localStorage.removeItem(k||LSKEY); }catch(e){ if(!k) memStore=null; } }
 };
 
 const DEFAULT_SETTINGS = {
-  apiKey: '',
-  model: 'claude-haiku-4-5-20251001',
-  targetChars: 120,
-  tone: 'です・ます調',
-  extra: ''
+  apiKey:'', model:'claude-haiku-4-5-20251001', targetChars:120, tone:'です・ます調', extra:''
 };
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0');
+}
+
+function migrateStudent(s){
+  // v1: { id, num, name, text, done } → v2: memos配列 + shoken
+  if(Array.isArray(s.memos)) return s; // already v2
+  const memos = [];
+  if((s.text||'').trim()){
+    memos.push({ id: uid(), date: todayStr(), text: s.text.trim() });
+  }
+  return { id: s.id, num: s.num||'', name: s.name, memos, shoken: s.shoken||'', done: !!s.done };
+}
 
 function loadState(){
   try{
-    const raw = store.get();
-    if(!raw) return { students: [], settings: Object.assign({}, DEFAULT_SETTINGS) };
-    const s = JSON.parse(raw);
-    return {
-      students: Array.isArray(s.students) ? s.students : [],
-      settings: Object.assign({}, DEFAULT_SETTINGS, s.settings || {})
-    };
-  }catch(e){
-    return { students: [], settings: Object.assign({}, DEFAULT_SETTINGS) };
-  }
+    // v2 storage
+    const raw2 = store.get(LSKEY);
+    if(raw2){
+      const s = JSON.parse(raw2);
+      return {
+        students: (s.students||[]).map(migrateStudent),
+        settings: Object.assign({}, DEFAULT_SETTINGS, s.settings||{})
+      };
+    }
+    // v1 fallback
+    const raw1 = store.get('shabetteShoken_v1');
+    if(raw1){
+      const s = JSON.parse(raw1);
+      return {
+        students: (s.students||[]).map(migrateStudent),
+        settings: Object.assign({}, DEFAULT_SETTINGS, s.settings||{})
+      };
+    }
+  }catch(e){}
+  return { students:[], settings: Object.assign({}, DEFAULT_SETTINGS) };
 }
+
 let state = loadState();
 function saveState(){ store.set(JSON.stringify(state)); }
 
 function uid(){
-  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
-    : 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  return (window.crypto&&crypto.randomUUID) ? crypto.randomUUID()
+    : 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 }
 
 // ---------- DOM ----------
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 const els = {
-  doneCount: $('doneCount'), totalCount: $('totalCount'),
-  chips: $('chips'), emptyRoster: $('emptyRoster'), goRoster: $('goRoster'),
-  editor: $('editor'), stuNum: $('stuNum'), stuName: $('stuName'), doneBtn: $('doneBtn'),
-  micBtn: $('micBtn'), micLabel: $('micLabel'), interim: $('interim'), micNote: $('micNote'),
-  draft: $('draft'), charNow: $('charNow'), charTarget: $('charTarget'),
-  maskInfo: $('maskInfo'), previewWrap: $('previewWrap'), previewBody: $('previewBody'),
-  refineBtn: $('refineBtn'), refineLabel: $('refineLabel'), refineCopyBtn: $('refineCopyBtn'),
-  resultCard: $('resultCard'), resultText: $('resultText'), resultCount: $('resultCount'),
-  applyBtn: $('applyBtn'), againBtn: $('againBtn'),
-  undoRow: $('undoRow'), undoBtn: $('undoBtn'),
-  rosterInput: $('rosterInput'), rosterSaveBtn: $('rosterSaveBtn'),
-  apiKey: $('apiKey'), keyToggle: $('keyToggle'), saveKeyBtn: $('saveKeyBtn'), testKeyBtn: $('testKeyBtn'),
-  modelSel: $('modelSel'), targetChars: $('targetChars'), toneSel: $('toneSel'), extraInst: $('extraInst'),
-  clearAllBtn: $('clearAllBtn'),
-  exportBody: $('exportBody'), copyAllBtn: $('copyAllBtn'),
-  copyMaskedAllBtn: $('copyMaskedAllBtn'), copyMaskedWithPromptBtn: $('copyMaskedWithPromptBtn'),
-  downloadBtn: $('downloadBtn'), importBtn: $('importBtn'), importFile: $('importFile'),
-  toast: $('toast')
+  doneCount:$('doneCount'), totalCount:$('totalCount'),
+  chips:$('chips'), emptyRoster:$('emptyRoster'), goRoster:$('goRoster'),
+  editor:$('editor'), stuNum:$('stuNum'), stuName:$('stuName'), doneBtn:$('doneBtn'),
+  micBtn:$('micBtn'), micLabel:$('micLabel'), interim:$('interim'),
+  inputArea:$('inputArea'), maskInfo:$('maskInfo'), addMemoBtn:$('addMemoBtn'),
+  memoList:$('memoList'), selectHint:$('selectHint'),
+  shokenPanel:$('shokenPanel'), checkedMeta:$('checkedMeta'), checkedPreview:$('checkedPreview'),
+  shokenDraft:$('shokenDraft'), charNow:$('charNow'), charTarget:$('charTarget'),
+  refineBtn:$('refineBtn'), refineLabel:$('refineLabel'), refineCopyBtn:$('refineCopyBtn'),
+  resultCard:$('resultCard'), resultText:$('resultText'), resultCount:$('resultCount'),
+  applyBtn:$('applyBtn'), againBtn:$('againBtn'),
+  undoRow:$('undoRow'), undoBtn:$('undoBtn'),
+  rosterInput:$('rosterInput'), rosterSaveBtn:$('rosterSaveBtn'),
+  apiKey:$('apiKey'), keyToggle:$('keyToggle'), saveKeyBtn:$('saveKeyBtn'), testKeyBtn:$('testKeyBtn'),
+  modelSel:$('modelSel'), targetChars:$('targetChars'), toneSel:$('toneSel'), extraInst:$('extraInst'),
+  clearAllBtn:$('clearAllBtn'),
+  exportBody:$('exportBody'), copyAllBtn:$('copyAllBtn'),
+  copyMaskedAllBtn:$('copyMaskedAllBtn'), copyMaskedWithPromptBtn:$('copyMaskedWithPromptBtn'),
+  downloadBtn:$('downloadBtn'), importBtn:$('importBtn'), importFile:$('importFile'),
+  toast:$('toast')
 };
 
 let selectedId = null;
-const resultMap = {};   // 児童ID → 直近の推敲結果(メモリのみ)
-let undoBuf = null;     // {id, text}
+const resultMap = {};
+let undoBuf = null;
 
 function cur(){ return state.students.find(s => s.id === selectedId) || null; }
 
@@ -601,109 +541,86 @@ function cur(){ return state.students.find(s => s.id === selectedId) || null; }
 let toastTimer = null;
 function toast(msg, type){
   els.toast.textContent = msg;
-  els.toast.className = type === 'error' ? 'show error' : 'show';
+  els.toast.className = type==='error' ? 'show error' : 'show';
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { els.toast.className = ''; }, 2800);
+  toastTimer = setTimeout(() => { els.toast.className=''; }, 2800);
 }
-
-function escHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+function escHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 // ---------- タブ ----------
 const tabBtns = Array.from(document.querySelectorAll('.tabbtn'));
 function switchTab(name){
   stopRec();
-  tabBtns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
-  ['create','roster','settings','export'].forEach(t => {
-    $('tab-' + t).hidden = (t !== name);
-  });
-  if(name === 'export') renderExport();
-  if(name === 'roster') fillRosterInput();
+  tabBtns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab===name)));
+  ['create','roster','settings','export'].forEach(t => { $('tab-'+t).hidden = (t!==name); });
+  if(name==='export') renderExport();
+  if(name==='roster') fillRosterInput();
 }
 tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 els.goRoster.addEventListener('click', () => switchTab('roster'));
 
 // ---------- 名簿 ----------
 function parseRosterLine(line){
-  const t = line.trim();
-  if(!t) return null;
+  const t = line.trim(); if(!t) return null;
   const m = t.match(/^(\d{1,3})[\s.．、,:：)）\t]*\s*(.+)$/);
-  if(m && m[2] && m[2].trim()) return { num: m[1], name: m[2].trim() };
-  return { num: '', name: t };
+  if(m && m[2] && m[2].trim()) return { num:m[1], name:m[2].trim() };
+  return { num:'', name:t };
 }
-
 function fillRosterInput(){
   if(els.rosterInput.value.trim()) return;
-  els.rosterInput.value = state.students
-    .map(s => (s.num ? s.num + ' ' : '') + s.name).join('\n');
+  els.rosterInput.value = state.students.map(s => (s.num?s.num+' ':'')+s.name).join('\n');
 }
-
 function registerRoster(){
   const lines = els.rosterInput.value.split('\n');
-  const parsed = [];
-  const seen = new Set();
+  const parsed=[]; const seen=new Set();
   for(const line of lines){
-    const p = parseRosterLine(line);
-    if(!p) continue;
-    if(seen.has(p.name)) continue;
-    seen.add(p.name);
-    parsed.push(p);
+    const p = parseRosterLine(line); if(!p) continue;
+    if(seen.has(p.name)) continue; seen.add(p.name); parsed.push(p);
   }
-  if(parsed.length === 0){ toast('名前が読み取れませんでした', 'error'); return; }
-
-  const oldByName = {};
-  state.students.forEach(s => { oldByName[s.name] = s; });
-
-  const removedWithText = state.students.filter(s => !seen.has(s.name) && (s.text || '').trim());
-  if(removedWithText.length > 0){
-    const ok = confirm('新しい名簿にない児童 ' + removedWithText.length + ' 名の文章が削除されます。続けますか?');
-    if(!ok) return;
+  if(parsed.length===0){ toast('名前が読み取れませんでした','error'); return; }
+  const oldByName={};
+  state.students.forEach(s => { oldByName[s.name]=s; });
+  const removedWithMemo = state.students.filter(s => !seen.has(s.name) && (s.memos||[]).length>0);
+  if(removedWithMemo.length>0){
+    if(!confirm('新しい名簿にない児童 '+removedWithMemo.length+' 名のメモが削除されます。続けますか?')) return;
   }
-
   state.students = parsed.map(p => {
     const old = oldByName[p.name];
     return old
-      ? { id: old.id, num: p.num, name: p.name, text: old.text || '', done: !!old.done }
-      : { id: uid(), num: p.num, name: p.name, text: '', done: false };
+      ? { id:old.id, num:p.num, name:p.name, memos:old.memos||[], shoken:old.shoken||'', done:!!old.done }
+      : { id:uid(), num:p.num, name:p.name, memos:[], shoken:'', done:false };
   });
-  if(!state.students.some(s => s.id === selectedId)) selectedId = null;
-  saveState();
-  renderAll();
-  switchTab('create');
-  toast(state.students.length + '名を登録しました');
+  if(!state.students.some(s => s.id===selectedId)) selectedId=null;
+  saveState(); renderAll(); switchTab('create');
+  toast(state.students.length+'名を登録しました');
 }
 els.rosterSaveBtn.addEventListener('click', registerRoster);
 
 // ---------- 描画 ----------
 function statusOf(s){
   if(s.done) return 'done';
-  if((s.text || '').trim()) return 'draft';
+  if((s.shoken||'').trim() || (s.memos||[]).length>0) return 'has-memo';
   return 'none';
 }
-
 function renderProgress(){
   els.totalCount.textContent = state.students.length;
-  els.doneCount.textContent = state.students.filter(s => s.done).length;
+  els.doneCount.textContent = state.students.filter(s=>s.done).length;
 }
-
 function renderChips(){
-  els.chips.innerHTML = '';
-  const has = state.students.length > 0;
+  els.chips.innerHTML='';
+  const has = state.students.length>0;
   els.emptyRoster.hidden = has;
   state.students.forEach(s => {
     const b = document.createElement('button');
     const st = statusOf(s);
-    b.className = 'chip' + (s.id === selectedId ? ' sel' : '') + (st === 'done' ? ' done' : '') + (st === 'draft' ? ' draft' : '');
-    b.innerHTML =
-      (s.num ? '<span class="num">' + escHtml(s.num) + '</span>' : '') +
-      '<span class="dot"></span><span>' + escHtml(s.name) + '</span>' +
+    b.className = 'chip'+(s.id===selectedId?' sel':'')+(s.done?' done':'')+(st==='has-memo'&&!s.done?' has-memo':'');
+    b.innerHTML = (s.num?'<span class="num">'+escHtml(s.num)+'</span>':'') +
+      '<span class="dot"></span><span>'+escHtml(s.name)+'</span>' +
       '<span class="mini-hanko">済</span>';
     b.addEventListener('click', () => selectStudent(s.id));
     els.chips.appendChild(b);
   });
 }
-
 function selectStudent(id){
   stopRec();
   selectedId = id;
@@ -712,551 +629,526 @@ function selectStudent(id){
   renderEditor();
 }
 
+// ---------- エディタ描画 ----------
 function renderEditor(){
   const s = cur();
   els.editor.hidden = !s;
   if(!s) return;
-  els.stuNum.textContent = s.num ? s.num + '番' : '';
+  els.stuNum.textContent = s.num ? s.num+'番' : '';
   els.stuName.textContent = s.name;
   els.doneBtn.classList.toggle('on', !!s.done);
-  els.doneBtn.title = s.done ? '完成を解除' : '完成にする';
-  els.draft.value = s.text || '';
-  prevHadText = !!(s.text || '').trim();
+  els.inputArea.value = '';
   els.interim.textContent = '';
+  els.shokenDraft.value = s.shoken || '';
+  els.charTarget.textContent = state.settings.targetChars;
   els.resultCard.hidden = !resultMap[s.id];
   if(resultMap[s.id]){
     els.resultText.textContent = resultMap[s.id];
     els.resultCount.textContent = resultMap[s.id].length;
   }
   els.undoRow.hidden = true;
-  els.charTarget.textContent = state.settings.targetChars;
-  updateCounts();
+  updateMaskInfo();
+  renderMemos();
+  updateCheckedPreview();
+  updateShokenCounts();
 }
 
-function updateCounts(){
-  const text = els.draft.value;
-  els.charNow.textContent = text.length;
+function updateMaskInfo(){
+  const text = els.inputArea.value;
   const s = cur();
-  if(!s){ return; }
-  if(!text.trim()){
-    els.maskInfo.textContent = '🔒 氏名マスク: なし';
-    els.maskInfo.classList.add('none');
-    els.previewWrap.hidden = true;
-    return;
+  if(!s || !text.trim()){
+    els.maskInfo.textContent = '🔒 氏名マスク: なし'; els.maskInfo.className='mask-info none'; return;
   }
   const r = maskText(text, s.id);
-  if(r.count > 0){
-    els.maskInfo.textContent = '🔒 氏名 ' + r.count + ' 件を自動マスクして送信';
-    els.maskInfo.classList.remove('none');
-  }else{
-    els.maskInfo.textContent = '🔒 氏名マスク: なし';
-    els.maskInfo.classList.add('none');
-  }
-  els.previewWrap.hidden = false;
-  els.previewBody.innerHTML = escHtml(r.masked)
-    .replace(/本児/g, '<mark>本児</mark>')
-    .replace(/友達/g, '<mark>友達</mark>');
+  if(r.count>0){ els.maskInfo.textContent='🔒 氏名 '+r.count+' 件を自動マスクして送信'; els.maskInfo.className='mask-info'; }
+  else{ els.maskInfo.textContent='🔒 氏名マスク: なし'; els.maskInfo.className='mask-info none'; }
 }
+els.inputArea.addEventListener('input', updateMaskInfo);
 
 // ---------- 氏名マスク ----------
-function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
 function nameVariants(name){
-  const n = name.trim();
-  const parts = n.split(/[\s\u3000]+/).filter(Boolean);
-  const set = new Set();
-  const joined = parts.join('');
-  if(joined.length >= 2) set.add(joined);
-  if(parts.length > 1){
-    for(const p of parts){ if(p.length >= 2) set.add(p); }
-  }
+  const n=name.trim(); const parts=n.split(/[\s\u3000]+/).filter(Boolean); const set=new Set();
+  const joined=parts.join(''); if(joined.length>=2) set.add(joined);
+  if(parts.length>1){ for(const p of parts){ if(p.length>=2) set.add(p); } }
   return Array.from(set);
 }
-
 function buildMaskEntries(){
-  const entries = [];
-  for(const st of state.students){
-    for(const v of nameVariants(st.name)) entries.push({ v: v, sid: st.id });
-  }
-  entries.sort((a, b) => b.v.length - a.v.length);
-  return entries;
+  const entries=[];
+  for(const st of state.students){ for(const v of nameVariants(st.name)) entries.push({v,sid:st.id}); }
+  entries.sort((a,b)=>b.v.length-a.v.length); return entries;
 }
-
 function maskText(text, selectedSid){
-  let masked = text;
-  let count = 0;
-  const hon = '(?:さん|くん|君|ちゃん|さま|様)?';
+  let masked=text, count=0;
+  const hon='(?:さん|くん|君|ちゃん|さま|様)?';
   for(const e of buildMaskEntries()){
-    const re = new RegExp(escRe(e.v) + hon, 'g');
-    masked = masked.replace(re, () => { count++; return e.sid === selectedSid ? '本児' : '友達'; });
+    const re=new RegExp(escRe(e.v)+hon,'g');
+    masked=masked.replace(re,()=>{ count++; return e.sid===selectedSid?'本児':'友達'; });
   }
-  return { masked: masked, count: count };
+  return {masked,count};
 }
 
-// ---------- 下書き編集 ----------
-let prevHadText = false;
-els.draft.addEventListener('input', () => {
-  const s = cur();
-  if(!s) return;
-  s.text = els.draft.value;
+// ---------- メモ追加 ----------
+els.addMemoBtn.addEventListener('click', () => {
+  const s = cur(); if(!s) return;
+  const text = els.inputArea.value.trim();
+  if(!text){ toast('内容を入力または音声入力してください'); return; }
+  const memo = { id:uid(), date:todayStr(), text };
+  s.memos.push(memo);
   saveState();
-  updateCounts();
-  const has = !!s.text.trim();
-  if(has !== prevHadText){ prevHadText = has; renderChips(); }
-});
-
-els.doneBtn.addEventListener('click', () => {
-  const s = cur();
-  if(!s) return;
-  s.done = !s.done;
-  saveState();
-  els.doneBtn.classList.toggle('on', s.done);
+  els.inputArea.value = '';
+  updateMaskInfo();
+  renderMemos();
   renderChips();
   renderProgress();
+  toast('メモを追加しました');
+});
+
+// ---------- メモ一覧描画 ----------
+// チェック状態はメモリ管理(IDセット)
+const checkedMemoIds = new Set();
+
+function renderMemos(){
+  const s = cur();
+  const list = els.memoList;
+  list.innerHTML = '';
+  if(!s || s.memos.length===0){
+    list.innerHTML = '<div class="memo-empty">まだメモがありません。<br>音声入力して「メモに追加」を押してください。</div>';
+    const n = checkedMemoIds.size;
+    els.selectHint.textContent = '';
+    return;
+  }
+  // 日付降順
+  const sorted = [...s.memos].sort((a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  sorted.forEach(memo => {
+    const isChecked = checkedMemoIds.has(memo.id);
+    const div = document.createElement('div');
+    div.className = 'memo-item' + (isChecked?' checked':'');
+    div.dataset.id = memo.id;
+    div.innerHTML =
+      '<div class="memo-header">' +
+        '<div class="memo-cb"><svg viewBox="0 0 12 9"><polyline points="1,4 4.5,8 11,1"/></svg></div>' +
+        '<span class="memo-date">'+escHtml(memo.date)+'</span>' +
+        '<span class="memo-preview">'+escHtml(memo.text.slice(0,40))+(memo.text.length>40?'…':'')+'</span>' +
+        '<div class="memo-actions"><button class="memo-del" data-del="'+memo.id+'">削除</button></div>' +
+      '</div>' +
+      '<div class="memo-body">' +
+        '<textarea data-edit="'+memo.id+'">'+escHtml(memo.text)+'</textarea>' +
+        '<button class="memo-save" data-save="'+memo.id+'">変更を保存</button>' +
+      '</div>';
+    list.appendChild(div);
+  });
+  updateSelectHint();
+}
+
+function updateSelectHint(){
+  const s = cur(); if(!s) return;
+  const total = s.memos.length;
+  const checked = s.memos.filter(m => checkedMemoIds.has(m.id)).length;
+  els.selectHint.textContent = checked>0 ? checked+'/'+total+' 件選択中' : total+'件';
+}
+
+// メモ一覧クリックイベント（チェック・削除・編集・保存）
+els.memoList.addEventListener('click', e => {
+  const s = cur(); if(!s) return;
+
+  // 削除
+  const delBtn = e.target.closest('[data-del]');
+  if(delBtn){
+    e.stopPropagation();
+    const id = delBtn.dataset.del;
+    if(!confirm('このメモを削除しますか?')) return;
+    s.memos = s.memos.filter(m => m.id!==id);
+    checkedMemoIds.delete(id);
+    saveState(); renderMemos(); updateCheckedPreview(); renderChips(); renderProgress();
+    return;
+  }
+
+  // 保存
+  const saveBtn = e.target.closest('[data-save]');
+  if(saveBtn){
+    e.stopPropagation();
+    const id = saveBtn.dataset.save;
+    const ta = els.memoList.querySelector('[data-edit="'+id+'"]');
+    const memo = s.memos.find(m => m.id===id);
+    if(memo && ta){ memo.text = ta.value; saveState(); renderMemos(); updateCheckedPreview(); toast('メモを保存しました'); }
+    return;
+  }
+
+  // チェック（ヘッダークリック）
+  const header = e.target.closest('.memo-header');
+  if(header){
+    const item = header.closest('.memo-item');
+    const id = item.dataset.id;
+    if(checkedMemoIds.has(id)){ checkedMemoIds.delete(id); item.classList.remove('checked'); }
+    else{ checkedMemoIds.add(id); item.classList.add('checked'); }
+    // open/close
+    item.classList.toggle('open', !item.classList.contains('open'));
+    updateSelectHint();
+    updateCheckedPreview();
+    return;
+  }
+});
+
+// ---------- チェック済みプレビュー ----------
+function updateCheckedPreview(){
+  const s = cur(); if(!s){ return; }
+  const checked = s.memos.filter(m => checkedMemoIds.has(m.id))
+    .sort((a,b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  if(checked.length===0){
+    els.checkedPreview.textContent = 'メモにチェックを入れると内容が表示されます';
+    els.checkedPreview.classList.add('empty');
+    els.checkedMeta.textContent = 'チェックしたメモが下に表示されます';
+  } else {
+    const text = checked.map(m => '【'+m.date+'】\n'+m.text).join('\n\n');
+    els.checkedPreview.textContent = text;
+    els.checkedPreview.classList.remove('empty');
+    els.checkedMeta.textContent = checked.length+'件のメモを選択中 ↓';
+  }
+}
+
+// ---------- 完成文 ----------
+function updateShokenCounts(){
+  els.charNow.textContent = els.shokenDraft.value.length;
+}
+els.shokenDraft.addEventListener('input', () => {
+  const s = cur(); if(!s) return;
+  s.shoken = els.shokenDraft.value;
+  saveState(); updateShokenCounts(); renderChips(); renderProgress();
+});
+els.doneBtn.addEventListener('click', () => {
+  const s = cur(); if(!s) return;
+  s.done = !s.done; saveState();
+  els.doneBtn.classList.toggle('on', s.done);
+  renderChips(); renderProgress();
   if(s.done) toast('「済」にしました');
 });
 
 // ---------- 音声入力 ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null;
-let wantRec = false;
-
+let rec=null, wantRec=false;
 if(!SR){
-  els.micBtn.style.display = 'none';
-  els.micLabel.textContent = 'このブラウザは音声入力非対応です';
-  els.micNote.textContent = 'Chrome / Edge / Safari(iOS14.5以降)で音声入力が使えます。手入力はそのまま可能です。';
+  els.micBtn.style.display='none';
+  els.micLabel.textContent='このブラウザは音声入力非対応です';
 }
-
 function ensureRec(){
   if(rec) return rec;
   rec = new SR();
-  rec.lang = 'ja-JP';
-  rec.continuous = true;
-  rec.interimResults = true;
-  rec.onresult = (e) => {
-    let interim = '';
-    for(let i = e.resultIndex; i < e.results.length; i++){
-      const r = e.results[i];
+  rec.lang='ja-JP'; rec.continuous=true; rec.interimResults=true;
+  rec.onresult = e => {
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i];
       if(r.isFinal){ appendSpeech(r[0].transcript); }
-      else{ interim += r[0].transcript; }
+      else{ interim+=r[0].transcript; }
     }
-    els.interim.textContent = interim;
+    els.interim.textContent=interim;
   };
   rec.onend = () => {
-    if(wantRec){
-      try{ rec.start(); }
-      catch(e){
-        setTimeout(() => {
-          if(wantRec){ try{ rec.start(); }catch(e2){ stopRec(); } }
-        }, 250);
-      }
-    }else{
-      updateMicUI();
-    }
+    if(wantRec){ try{ rec.start(); }catch(e){ setTimeout(()=>{ if(wantRec){ try{rec.start();}catch(e2){stopRec();} } },250); } }
+    else{ updateMicUI(); }
   };
-  rec.onerror = (e) => {
-    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
-      stopRec();
-      toast('マイクの使用が許可されていません。ブラウザの設定を確認してください', 'error');
+  rec.onerror = e => {
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+      stopRec(); toast('マイクの使用が許可されていません','error');
     }
-    // 'no-speech' などは onend → 自動再開に任せる
   };
   return rec;
 }
-
 function appendSpeech(t){
-  const clean = t.replace(/[\s\u3000]+/g, '');
-  if(!clean) return;
-  const s = cur();
-  if(!s) return;
-  els.draft.value += clean;
-  s.text = els.draft.value;
-  saveState();
-  updateCounts();
-  if(!prevHadText){ prevHadText = true; renderChips(); }
+  const clean=t.replace(/[\s\u3000]+/g,''); if(!clean) return;
+  if(!cur()) return;
+  els.inputArea.value += clean;
+  updateMaskInfo();
 }
-
 function updateMicUI(){
-  els.micBtn.classList.toggle('rec', wantRec);
-  els.micLabel.classList.toggle('rec', wantRec);
-  els.micLabel.textContent = wantRec ? '録音中… タップで停止' : 'タップして話す';
-  if(!wantRec) els.interim.textContent = '';
+  els.micBtn.classList.toggle('rec',wantRec);
+  els.micLabel.classList.toggle('rec',wantRec);
+  els.micLabel.textContent = wantRec?'録音中… タップで停止':'タップして話す';
+  if(!wantRec) els.interim.textContent='';
 }
-
 function startRec(){
   if(!SR) return;
   if(!cur()){ toast('先に児童を選択してください'); return; }
-  wantRec = true;
-  try{ ensureRec().start(); }catch(e){ /* 連続startは無視 */ }
+  wantRec=true; try{ ensureRec().start(); }catch(e){}
   updateMicUI();
 }
 function stopRec(){
-  if(!wantRec){ return; }
-  wantRec = false;
-  if(rec){ try{ rec.stop(); }catch(e){} }
+  if(!wantRec) return;
+  wantRec=false; if(rec){ try{ rec.stop(); }catch(e){} }
   updateMicUI();
 }
-els.micBtn.addEventListener('click', () => { wantRec ? stopRec() : startRec(); });
+els.micBtn.addEventListener('click', () => { wantRec?stopRec():startRec(); });
 
 // ---------- AI推敲 ----------
 function buildSystem(){
-  const n = Number(state.settings.targetChars) || 120;
-  const tone = state.settings.tone || 'です・ます調';
-  const extra = (state.settings.extra || '').trim();
-  return 'あなたは日本の小学校教員を支援する、通知表「所見」専門の推敲アシスタントです。教員が口頭で話した下書きを、そのまま通知表に掲載できる所見文に整えます。\n\n' +
-'【絶対に守ること】\n' +
-'- 下書きにある事実・エピソード・評価だけを使う。新しい事実や具体例を創作・追加しない。\n' +
-'- 児童の氏名や固有名詞は書かない。「本児」「友達」というマスク語は、主語の省略や「友達と」「級友と」など自然な表現に置き換える。\n' +
-'- 文体は' + tone + '。通知表の所見として自然で、温かく、児童の成長を認める表現にする。\n' +
-'- 課題や否定的な内容は、努力の過程や今後への期待が伝わる前向きな表現に言い換える(事実は歪めない)。\n' +
-'- 全体で約' + n + '字(±15%)にまとめる。\n' +
-'- 出力は所見の本文のみ。見出し・前置き・解説・かぎ括弧・改行は付けない。' +
-(extra ? '\n\n【学校独自の追加指示】\n' + extra : '');
+  const n=Number(state.settings.targetChars)||120;
+  const tone=state.settings.tone||'です・ます調';
+  const extra=(state.settings.extra||'').trim();
+  return 'あなたは日本の小学校教員を支援する通知表「所見」専門の推敲アシスタントです。\n\n' +
+  '【絶対に守ること】\n' +
+  '- 下書きにある事実・エピソード・評価だけを使う。新しい事実を創作しない。\n' +
+  '- 「本児」「友達」は主語省略や「友達と」など自然な表現に置き換える。\n' +
+  '- 文体は'+tone+'。通知表として自然で温かく、成長を認める表現にする。\n' +
+  '- 課題・否定的内容は努力の過程や今後への期待が伝わる前向きな表現に。\n' +
+  '- 全体で約'+n+'字(±15%)にまとめる。\n' +
+  '- 出力は所見の本文のみ。見出し・前置き・解説・かぎ括弧・改行は付けない。' +
+  (extra?'\n\n【学校独自の追加指示】\n'+extra:'');
 }
-
-function apiErrMsg(status, data){
-  const raw = (data && data.error && data.error.message) ? String(data.error.message).slice(0, 160) : '';
-  if(status === 401) return 'APIキーが認証されませんでした。設定タブでキーを確認してください。' + (raw ? '(' + raw + ')' : '');
-  if(status === 400) return 'リクエストエラー: ' + (raw || '入力内容を確認してください');
-  if(status === 429) return 'アクセスが集中しています。少し待ってからもう一度お試しください。';
-  if(status === 529 || status === 503) return 'AIが混雑中です。少し待ってからもう一度お試しください。';
-  return 'エラー(' + status + ')' + (raw ? ': ' + raw : '');
+function apiErrMsg(status,data){
+  const raw=(data&&data.error&&data.error.message)?String(data.error.message).slice(0,160):'';
+  if(status===401) return 'APIキーが認証されませんでした。設定を確認してください。'+(raw?'('+raw+')':'');
+  if(status===429) return 'アクセスが集中しています。少し待ってからお試しください。';
+  if(status===529||status===503) return 'AIが混雑中です。少し待ってからお試しください。';
+  return 'エラー('+status+')'+(raw?': '+raw:'');
 }
-
 function setRefining(on){
-  els.refineBtn.disabled = on;
-  els.refineBtn.classList.toggle('loading', on);
-  els.refineLabel.textContent = on ? '推敲中…' : 'AIで推敲する';
+  els.refineBtn.disabled=on;
+  els.refineBtn.classList.toggle('loading',on);
+  els.refineLabel.textContent=on?'推敲中…':'AIで推敲する';
 }
-
 async function callApi(body){
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-api-key': state.settings.apiKey.trim(),
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true'
-    },
-    body: JSON.stringify(body)
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'content-type':'application/json','x-api-key':state.settings.apiKey.trim(),
+      'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify(body)
   });
-  const data = await res.json().catch(() => ({}));
-  if(!res.ok) throw new Error(apiErrMsg(res.status, data));
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(apiErrMsg(res.status,data));
   return data;
 }
 
+function getCheckedText(){
+  const s = cur(); if(!s) return '';
+  const checked = s.memos.filter(m => checkedMemoIds.has(m.id))
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  if(checked.length===0) return '';
+  return checked.map(m=>m.text).join('\n');
+}
+
 async function refine(){
-  const s = cur();
-  if(!s){ toast('児童を選択してください'); return; }
-  const text = els.draft.value.trim();
-  if(!text){ toast('下書きが空です。話すか入力してください'); return; }
-  stopRec();
-  setRefining(true);
+  const s = cur(); if(!s) return;
+  const raw = getCheckedText() || els.shokenDraft.value.trim();
+  if(!raw){ toast('メモにチェックを入れるか、完成文欄に内容を入力してください'); return; }
+  stopRec(); setRefining(true);
   try{
-    const masked = maskText(text, s.id).masked;
+    const masked = maskText(raw, s.id).masked;
     const data = await callApi({
-      model: state.settings.model,
-      max_tokens: 800,
-      system: buildSystem(),
-      messages: [{ role: 'user', content: '【所見の下書き】\n' + masked }]
+      model:state.settings.model, max_tokens:800, system:buildSystem(),
+      messages:[{role:'user',content:'【所見の下書き】\n'+masked}]
     });
-    let out = (data.content || [])
-      .filter(b => b.type === 'text')
-      .map(b => b.text).join('').trim();
-    out = out.replace(/^「/, '').replace(/」$/, '').trim();
+    let out=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+    out=out.replace(/^「/,'').replace(/」$/,'').trim();
     if(!out) throw new Error('応答が空でした。もう一度お試しください。');
-    resultMap[s.id] = out;
-    els.resultText.textContent = out;
-    els.resultCount.textContent = out.length;
-    els.resultCard.hidden = false;
-    els.resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    resultMap[s.id]=out;
+    els.resultText.textContent=out;
+    els.resultCount.textContent=out.length;
+    els.resultCard.hidden=false;
+    els.resultCard.scrollIntoView({behavior:'smooth',block:'nearest'});
   }catch(err){
-    toast(err && err.message ? err.message : '通信エラー。接続を確認してください', 'error');
-  }finally{
-    setRefining(false);
-  }
+    toast(err&&err.message?err.message:'通信エラー。接続を確認してください','error');
+  }finally{ setRefining(false); }
 }
 els.refineBtn.addEventListener('click', refine);
 els.againBtn.addEventListener('click', refine);
 
 els.refineCopyBtn.addEventListener('click', () => {
-  const s = cur();
-  if(!s){ toast('児童を選択してください'); return; }
-  const text = els.draft.value.trim();
-  if(!text){ toast('下書きが空です。話すか入力してください'); return; }
-  const masked = maskText(text, s.id).masked;
-  const n = Number(state.settings.targetChars) || 120;
-  const tone = state.settings.tone || 'です・ます調';
-  const prompt = '以下は通知表の所見の下書きです(氏名マスク済み)。\n' +
-    tone + 'で約' + n + '字の所見文に整えてください。\n' +
-    '事実やエピソードは変えず、通知表として自然で温かい表現にしてください。\n\n' +
-    '【所見の下書き】\n' + masked;
+  const s = cur(); if(!s) return;
+  const raw = getCheckedText() || els.shokenDraft.value.trim();
+  if(!raw){ toast('メモにチェックを入れるか、完成文欄に内容を入力してください'); return; }
+  const masked = maskText(raw, s.id).masked;
+  const n=Number(state.settings.targetChars)||120;
+  const tone=state.settings.tone||'です・ます調';
+  const prompt='以下は通知表の所見の下書きです(氏名マスク済み)。\n'+
+    tone+'で約'+n+'字の所見文に整えてください。\n事実を変えず、通知表として自然で温かい表現にしてください。\n\n【所見の下書き】\n'+masked;
   copyText(prompt, 'マスク済み下書き(プロンプト付き)');
 });
 
 els.applyBtn.addEventListener('click', () => {
-  const s = cur();
-  if(!s || !resultMap[s.id]) return;
-  undoBuf = { id: s.id, text: s.text || '' };
-  s.text = resultMap[s.id];
-  els.draft.value = s.text;
-  saveState();
-  updateCounts();
-  prevHadText = true;
-  renderChips();
-  els.undoRow.hidden = false;
-  toast('本文に反映しました。確認して「済」スタンプを');
+  const s = cur(); if(!s||!resultMap[s.id]) return;
+  undoBuf = { id:s.id, text:s.shoken||'' };
+  s.shoken = resultMap[s.id];
+  els.shokenDraft.value = s.shoken;
+  saveState(); updateShokenCounts(); renderChips(); renderProgress();
+  els.undoRow.hidden=false;
+  toast('完成文に反映しました。確認して「済」スタンプを');
 });
-
 els.undoBtn.addEventListener('click', () => {
-  const s = cur();
-  if(!s || !undoBuf || undoBuf.id !== s.id) return;
-  s.text = undoBuf.text;
-  els.draft.value = s.text;
-  saveState();
-  updateCounts();
-  renderChips();
-  els.undoRow.hidden = true;
-  undoBuf = null;
+  const s = cur(); if(!s||!undoBuf||undoBuf.id!==s.id) return;
+  s.shoken = undoBuf.text;
+  els.shokenDraft.value = s.shoken;
+  saveState(); updateShokenCounts(); renderChips(); renderProgress();
+  els.undoRow.hidden=true; undoBuf=null;
   toast('反映を取り消しました');
 });
 
-// ---------- 設定 ----------
-function fillSettings(){
-  els.apiKey.value = state.settings.apiKey;
-  els.modelSel.value = state.settings.model;
-  if(els.modelSel.value !== state.settings.model){ els.modelSel.value = 'claude-haiku-4-5-20251001'; }
-  els.targetChars.value = state.settings.targetChars;
-  els.toneSel.value = state.settings.tone;
-  els.extraInst.value = state.settings.extra;
-  updateRefineMode();
-}
-
-els.keyToggle.addEventListener('click', () => {
-  els.apiKey.type = els.apiKey.type === 'password' ? 'text' : 'password';
-});
-// APIキー有無でボタンを切り替える
+// ---------- APIキー切り替え ----------
 function updateRefineMode(){
   const hasKey = !!state.settings.apiKey.trim();
   els.refineBtn.hidden = !hasKey;
   els.refineCopyBtn.hidden = hasKey;
 }
-
-els.saveKeyBtn.addEventListener('click', () => {
-  state.settings.apiKey = els.apiKey.value.trim();
-  saveState();
+function fillSettings(){
+  els.apiKey.value = state.settings.apiKey;
+  els.modelSel.value = state.settings.model;
+  if(els.modelSel.value!==state.settings.model) els.modelSel.value='claude-haiku-4-5-20251001';
+  els.targetChars.value = state.settings.targetChars;
+  els.toneSel.value = state.settings.tone;
+  els.extraInst.value = state.settings.extra;
   updateRefineMode();
-  toast(state.settings.apiKey ? 'APIキーを保存しました(この端末のみ)' : 'APIキーを削除しました');
+}
+els.keyToggle.addEventListener('click', () => { els.apiKey.type=els.apiKey.type==='password'?'text':'password'; });
+els.saveKeyBtn.addEventListener('click', () => {
+  state.settings.apiKey=els.apiKey.value.trim(); saveState(); updateRefineMode();
+  toast(state.settings.apiKey?'APIキーを保存しました':'APIキーを削除しました');
 });
 els.testKeyBtn.addEventListener('click', async () => {
-  state.settings.apiKey = els.apiKey.value.trim();
-  saveState();
-  if(!state.settings.apiKey){ toast('APIキーを入力してください', 'error'); return; }
-  els.testKeyBtn.disabled = true;
-  els.testKeyBtn.textContent = '確認中…';
+  state.settings.apiKey=els.apiKey.value.trim(); saveState();
+  if(!state.settings.apiKey){ toast('APIキーを入力してください','error'); return; }
+  els.testKeyBtn.disabled=true; els.testKeyBtn.textContent='確認中…';
   try{
-    await callApi({
-      model: state.settings.model,
-      max_tokens: 16,
-      messages: [{ role: 'user', content: 'OKとだけ返してください。' }]
-    });
+    await callApi({model:state.settings.model,max_tokens:16,messages:[{role:'user',content:'OKとだけ返してください。'}]});
     toast('接続OK!使えます');
-  }catch(err){
-    toast(err && err.message ? err.message : '接続できませんでした', 'error');
-  }finally{
-    els.testKeyBtn.disabled = false;
-    els.testKeyBtn.textContent = '接続テスト';
-  }
+  }catch(err){ toast(err&&err.message?err.message:'接続できませんでした','error'); }
+  finally{ els.testKeyBtn.disabled=false; els.testKeyBtn.textContent='接続テスト'; }
 });
-els.modelSel.addEventListener('change', () => { state.settings.model = els.modelSel.value; saveState(); });
+els.modelSel.addEventListener('change', () => { state.settings.model=els.modelSel.value; saveState(); });
 els.targetChars.addEventListener('change', () => {
-  let v = parseInt(els.targetChars.value, 10);
-  if(isNaN(v)) v = 120;
-  v = Math.min(400, Math.max(40, v));
-  els.targetChars.value = v;
-  state.settings.targetChars = v;
-  els.charTarget.textContent = v;
-  saveState();
+  let v=parseInt(els.targetChars.value,10); if(isNaN(v)) v=120;
+  v=Math.min(400,Math.max(40,v)); els.targetChars.value=v;
+  state.settings.targetChars=v; els.charTarget.textContent=v; saveState();
 });
-els.toneSel.addEventListener('change', () => { state.settings.tone = els.toneSel.value; saveState(); });
-els.extraInst.addEventListener('change', () => { state.settings.extra = els.extraInst.value; saveState(); });
-
+els.toneSel.addEventListener('change', () => { state.settings.tone=els.toneSel.value; saveState(); });
+els.extraInst.addEventListener('change', () => { state.settings.extra=els.extraInst.value; saveState(); });
 els.clearAllBtn.addEventListener('click', () => {
-  if(!confirm('名簿・下書き・完成文・APIキーをすべて削除します。よろしいですか?')) return;
+  if(!confirm('名簿・メモ・完成文・APIキーをすべて削除します。よろしいですか?')) return;
   if(!confirm('この操作は元に戻せません。本当に削除しますか?')) return;
-  store.del();
-  state = loadState();
-  selectedId = null;
-  Object.keys(resultMap).forEach(k => delete resultMap[k]);
-  els.rosterInput.value = '';
-  fillSettings();
-  renderAll();
+  store.del(); store.del('shabetteShoken_v1');
+  state=loadState(); selectedId=null;
+  Object.keys(resultMap).forEach(k=>delete resultMap[k]);
+  checkedMemoIds.clear();
+  els.rosterInput.value=''; fillSettings(); renderAll();
   toast('全データを削除しました');
 });
 
 // ---------- 書き出し ----------
-const ST_LABEL = { done: '済', draft: '下書き', none: '未' };
-
+const ST_LABEL = { done:'済', 'has-memo':'記録中', none:'未' };
 function renderExport(){
-  els.exportBody.innerHTML = '';
-  if(state.students.length === 0){
-    els.exportBody.innerHTML = '<tr><td colspan="3" class="hint" style="padding:18px 8px">名簿が未登録です。</td></tr>';
+  els.exportBody.innerHTML='';
+  if(state.students.length===0){
+    els.exportBody.innerHTML='<tr><td colspan="3" class="hint" style="padding:18px 8px">名簿が未登録です。</td></tr>';
     return;
   }
   state.students.forEach(s => {
-    const tr = document.createElement('tr');
-    const st = statusOf(s);
-    tr.innerHTML =
-      '<td class="nm">' + (s.num ? escHtml(s.num) + ' ' : '') + escHtml(s.name) +
-      '<span class="st ' + st + '">' + ST_LABEL[st] + '</span></td>' +
-      '<td>' + (s.text ? escHtml(s.text) : '<span class="hint">—</span>') + '</td>' +
-      '<td style="white-space:nowrap">' +
-      '<button class="copy1" data-id="' + s.id + '">そのまま</button> ' +
-      '<button class="copy1m" data-id="' + s.id + '">🔒マスク</button></td>';
+    const tr=document.createElement('tr'); const st=statusOf(s);
+    tr.innerHTML='<td class="nm">'+(s.num?escHtml(s.num)+' ':'')+escHtml(s.name)+
+      '<span class="st '+st+'">'+ST_LABEL[st]+'</span></td>'+
+      '<td>'+(s.shoken?escHtml(s.shoken):'<span class="hint">—</span>')+'</td>'+
+      '<td style="white-space:nowrap">'+
+        '<button class="copy1" data-id="'+s.id+'">そのまま</button> '+
+        '<button class="copy1m" data-id="'+s.id+'">🔒マスク</button></td>';
     els.exportBody.appendChild(tr);
   });
 }
-els.exportBody.addEventListener('click', (e) => {
-  const btn = e.target.closest('.copy1, .copy1m');
-  if(!btn) return;
-  const s = state.students.find(x => x.id === btn.dataset.id);
-  if(!s) return;
+els.exportBody.addEventListener('click', e => {
+  const btn=e.target.closest('.copy1,.copy1m'); if(!btn) return;
+  const s=state.students.find(x=>x.id===btn.dataset.id); if(!s) return;
   if(btn.classList.contains('copy1m')){
-    const masked = maskText(s.text || '', s.id).masked;
-    copyText(masked, s.name + 'の所見(氏名マスク済み)');
-  }else{
-    copyText(s.text || '', s.name + 'の所見');
+    copyText(maskText(s.shoken||'',s.id).masked, s.name+'の所見(氏名マスク済み)');
+  } else {
+    copyText(s.shoken||'', s.name+'の所見');
   }
 });
 
 async function copyText(text, label){
   try{
-    await navigator.clipboard.writeText(text);
-    toast(label + 'をコピーしました');
+    await navigator.clipboard.writeText(text); toast(label+'をコピーしました');
   }catch(e){
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    let ok = false;
-    try{ ok = document.execCommand('copy'); }catch(e2){}
-    ta.remove();
-    toast(ok ? label + 'をコピーしました' : 'コピーできませんでした', ok ? undefined : 'error');
+    const ta=document.createElement('textarea'); ta.value=text;
+    ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(e2){} ta.remove();
+    toast(ok?label+'をコピーしました':'コピーできませんでした',ok?undefined:'error');
   }
 }
 
 els.copyAllBtn.addEventListener('click', () => {
-  if(state.students.length === 0){ toast('名簿が未登録です', 'error'); return; }
-  const tsv = state.students
-    .map(s => s.name + '\t' + (s.text || '').replace(/[\t\n\r]+/g, ' '))
-    .join('\n');
-  copyText(tsv, '全員分(' + state.students.length + '名)');
+  if(state.students.length===0){ toast('名簿が未登録です','error'); return; }
+  const tsv=state.students.map(s=>s.name+'\t'+(s.shoken||'').replace(/[\t\n\r]+/g,' ')).join('\n');
+  copyText(tsv, '全員分('+state.students.length+'名)');
 });
 
-function buildMaskedAllText(withPrompt){
-  const n = Number(state.settings.targetChars) || 120;
-  const tone = state.settings.tone || 'です・ます調';
-  const lines = state.students
-    .filter(s => (s.text || '').trim())
-    .map((s, i) => {
-      const masked = maskText(s.text, s.id).masked;
-      return '【児童' + (i + 1) + '】\n' + masked;
-    });
-  if(lines.length === 0) return null;
-  const body = lines.join('\n\n');
+function buildMaskedAllMemos(withPrompt){
+  const n=Number(state.settings.targetChars)||120;
+  const tone=state.settings.tone||'です・ます調';
+  const lines=state.students.filter(s=>(s.memos||[]).length>0).map((s,i)=>{
+    const allText=s.memos.map(m=>m.text).join('\n');
+    return '【児童'+(i+1)+'】\n'+maskText(allText,s.id).masked;
+  });
+  if(lines.length===0) return null;
+  const body=lines.join('\n\n');
   if(!withPrompt) return body;
-  const prompt = '以下は通知表の所見の下書きです(氏名マスク済み)。\n' +
-    '各【児童N】の内容を、' + tone + 'で約' + n + '字の所見文に整えてください。\n' +
-    '事実やエピソードは変えず、通知表として自然で温かい表現にしてください。\n\n';
-  return prompt + body;
+  return '以下は通知表の所見の下書きです(氏名マスク済み)。\n各【児童N】の内容を、'+
+    tone+'で約'+n+'字の所見文に整えてください。\n事実を変えず、通知表として自然で温かい表現にしてください。\n\n'+body;
 }
 
 els.copyMaskedAllBtn.addEventListener('click', () => {
-  if(state.students.length === 0){ toast('名簿が未登録です', 'error'); return; }
-  const text = buildMaskedAllText(false);
-  if(!text){ toast('下書きがある児童がいません', 'error'); return; }
-  const n = state.students.filter(s => (s.text || '').trim()).length;
-  copyText(text, '氏名マスク済み(' + n + '名)');
+  if(state.students.length===0){ toast('名簿が未登録です','error'); return; }
+  const text=buildMaskedAllMemos(false);
+  if(!text){ toast('メモがある児童がいません','error'); return; }
+  const n=state.students.filter(s=>(s.memos||[]).length>0).length;
+  copyText(text, '氏名マスク済みメモ('+n+'名)');
 });
-
 els.copyMaskedWithPromptBtn.addEventListener('click', () => {
-  if(state.students.length === 0){ toast('名簿が未登録です', 'error'); return; }
-  const text = buildMaskedAllText(true);
-  if(!text){ toast('下書きがある児童がいません', 'error'); return; }
-  const n = state.students.filter(s => (s.text || '').trim()).length;
-  copyText(text, 'プロンプト付き氏名マスク済み(' + n + '名)');
+  if(state.students.length===0){ toast('名簿が未登録です','error'); return; }
+  const text=buildMaskedAllMemos(true);
+  if(!text){ toast('メモがある児童がいません','error'); return; }
+  const n=state.students.filter(s=>(s.memos||[]).length>0).length;
+  copyText(text, 'プロンプト付き氏名マスク済みメモ('+n+'名)');
 });
 
 els.downloadBtn.addEventListener('click', () => {
-  const payload = {
-    app: 'shabette-shoken',
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    students: state.students.map(s => ({ num: s.num, name: s.name, text: s.text, done: s.done })),
-    settings: {
-      model: state.settings.model,
-      targetChars: state.settings.targetChars,
-      tone: state.settings.tone,
-      extra: state.settings.extra
-    }
+  const payload={ app:'shabette-shoken', version:2, exportedAt:new Date().toISOString(),
+    students:state.students.map(s=>({num:s.num,name:s.name,memos:s.memos||[],shoken:s.shoken||'',done:s.done})),
+    settings:{model:state.settings.model,targetChars:state.settings.targetChars,tone:state.settings.tone,extra:state.settings.extra}
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  const d = new Date();
-  const pad = (x) => String(x).padStart(2, '0');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'shoken_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  toast('JSONを保存しました(児童名を含むため保管場所に注意)');
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  const d=new Date(); const pad=x=>String(x).padStart(2,'0');
+  a.href=URL.createObjectURL(blob);
+  a.download='shoken_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.json';
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('JSONを保存しました');
 });
-
 els.importBtn.addEventListener('click', () => els.importFile.click());
 els.importFile.addEventListener('change', () => {
-  const f = els.importFile.files && els.importFile.files[0];
-  if(!f) return;
-  const reader = new FileReader();
-  reader.onload = () => {
+  const f=els.importFile.files&&els.importFile.files[0]; if(!f) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
     try{
-      const j = JSON.parse(String(reader.result));
-      if(!j || !Array.isArray(j.students)) throw new Error('bad');
-      if(state.students.length > 0 && !confirm('現在のデータを読み込んだ内容で置き換えます。よろしいですか?')) return;
-      state.students = j.students.map(s => ({
-        id: uid(),
-        num: String(s.num || ''),
-        name: String(s.name || '').trim(),
-        text: String(s.text || ''),
-        done: !!s.done
-      })).filter(s => s.name);
-      if(j.settings){
-        const keep = state.settings.apiKey;
-        state.settings = Object.assign({}, DEFAULT_SETTINGS, j.settings, { apiKey: keep });
-      }
-      selectedId = null;
-      saveState();
-      fillSettings();
-      renderAll();
-      toast(state.students.length + '名を読み込みました');
-    }catch(e){
-      toast('読み込めませんでした。ファイルを確認してください', 'error');
-    }finally{
-      els.importFile.value = '';
-    }
+      const j=JSON.parse(String(reader.result));
+      if(!j||!Array.isArray(j.students)) throw new Error('bad');
+      if(state.students.length>0&&!confirm('現在のデータを読み込んだ内容で置き換えます。よろしいですか?')) return;
+      state.students=j.students.map(s=>({
+        id:uid(), num:String(s.num||''), name:String(s.name||'').trim(),
+        memos:(s.memos||[]).map(m=>({id:m.id||uid(),date:m.date||todayStr(),text:String(m.text||'')})),
+        shoken:String(s.shoken||''), done:!!s.done
+      })).filter(s=>s.name);
+      if(j.settings){ const keep=state.settings.apiKey; state.settings=Object.assign({},DEFAULT_SETTINGS,j.settings,{apiKey:keep}); }
+      selectedId=null; checkedMemoIds.clear();
+      saveState(); fillSettings(); renderAll();
+      toast(state.students.length+'名を読み込みました');
+    }catch(e){ toast('読み込めませんでした','error'); }
+    finally{ els.importFile.value=''; }
   };
   reader.readAsText(f);
 });
 
 // ---------- 初期化 ----------
 function renderAll(){
-  renderProgress();
-  renderChips();
-  renderEditor();
-  renderExport();
+  renderProgress(); renderChips(); renderEditor(); renderExport();
 }
-fillSettings();
-renderAll();
+fillSettings(); renderAll();
 </script>
 </body>
 </html>
