@@ -826,59 +826,72 @@ els.doneBtn.addEventListener('click', () => {
 
 // ---------- 音声入力 ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec=null, wantRec=false;
+let rec = null;
+let wantRec = false;
+let recBusy = false;
+
 if(!SR){
   els.micBtn.style.display='none';
-  els.micLabel.textContent='このブラウザは音声入力非対応です';
-}
-function ensureRec(){
-  if(rec) return rec;
+  els.micLabel.textContent='このブラウザは音声入力非対応です(Chrome/Edgeを使用してください)';
+} else {
   rec = new SR();
-  rec.lang='ja-JP'; rec.continuous=true; rec.interimResults=true;
+  rec.lang = 'ja-JP';
+  rec.continuous = false;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  rec.onstart = () => { recBusy = true; };
   rec.onresult = e => {
-    let interim='';
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      const r=e.results[i];
+    let interim = '';
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const r = e.results[i];
       if(r.isFinal){ appendSpeech(r[0].transcript); }
-      else{ interim+=r[0].transcript; }
+      else { interim += r[0].transcript; }
     }
-    els.interim.textContent=interim;
+    els.interim.textContent = interim;
   };
   rec.onend = () => {
-    if(wantRec){ try{ rec.start(); }catch(e){ setTimeout(()=>{ if(wantRec){ try{rec.start();}catch(e2){stopRec();} } },250); } }
-    else{ updateMicUI(); }
+    recBusy = false;
+    if(wantRec){
+      setTimeout(() => {
+        if(wantRec && !recBusy){ try{ rec.start(); }catch(e){ stopRec(); } }
+      }, 120);
+    } else { updateMicUI(); }
   };
   rec.onerror = e => {
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-      stopRec(); toast('マイクの使用が許可されていません','error');
+    recBusy = false;
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+      wantRec = false; updateMicUI();
+      toast('マイクの許可が必要です。アドレスバー横の設定からマイクを許可してください', 'error');
     }
   };
-  return rec;
 }
+
 function appendSpeech(t){
-  const clean=t.replace(/[\s\u3000]+/g,''); if(!clean) return;
+  const clean = t.replace(/[\s\u3000]+/g, ''); if(!clean) return;
   if(!cur()) return;
   els.inputArea.value += clean;
   updateMaskInfo();
 }
 function updateMicUI(){
-  els.micBtn.classList.toggle('rec',wantRec);
-  els.micLabel.classList.toggle('rec',wantRec);
-  els.micLabel.textContent = wantRec?'録音中… タップで停止':'タップして話す';
-  if(!wantRec) els.interim.textContent='';
+  els.micBtn.classList.toggle('rec', wantRec);
+  els.micLabel.classList.toggle('rec', wantRec);
+  els.micLabel.textContent = wantRec ? '録音中… タップで停止' : 'タップして話す';
+  if(!wantRec) els.interim.textContent = '';
 }
 function startRec(){
   if(!SR) return;
   if(!cur()){ toast('先に児童を選択してください'); return; }
-  wantRec=true; try{ ensureRec().start(); }catch(e){}
+  wantRec = true;
   updateMicUI();
+  if(!recBusy){ try{ rec.start(); }catch(e){} }
 }
 function stopRec(){
-  if(!wantRec) return;
-  wantRec=false; if(rec){ try{ rec.stop(); }catch(e){} }
+  if(!wantRec && !recBusy) return;
+  wantRec = false;
+  if(rec && recBusy){ try{ rec.stop(); }catch(e){} }
   updateMicUI();
 }
-els.micBtn.addEventListener('click', () => { wantRec?stopRec():startRec(); });
+els.micBtn.addEventListener('click', () => { wantRec ? stopRec() : startRec(); });
 
 // ---------- AI推敲 ----------
 function buildSystem(){
