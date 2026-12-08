@@ -31,10 +31,10 @@ function makeHarness(app,core,html){
   class Controller{constructor(){this.signal={aborted:false};}abort(){this.signal.aborted=true;}}
   const copied=[],nav={clipboard:{writeText:async t=>{copied.push(t);}}};
   new Function('window','document','localStorage','confirm','fetch','navigator','setTimeout','clearTimeout','AbortController',app)(win,doc,storage,()=>true,fakeFetch,nav,()=>1,()=>{},Controller);
-  const st=()=>JSON.parse(storage.getItem('shabetteShoken_v2'));
+  const archive=()=>JSON.parse(storage.getItem('shabetteShoken_v4'));const st=()=>m.exports.project(archive());
   const approve=()=>{els.externalConsent.checked=true;els.externalConsent.onchange();els.externalApprove.onclick();};
   const speech=(r,t)=>r.onresult({resultIndex:0,results:[{isFinal:true,0:{transcript:t}}]});
-  return {els,tabs,recs,st,pending,copied,approve,speech};
+  return {els,tabs,recs,st,archive,pending,copied,approve,speech};
 }
 async function checkWorkflow(h,assert){
   const {els:e,recs,st,pending,copied,approve,speech}=h;
@@ -66,5 +66,19 @@ async function checkWorkflow(h,assert){
   approve();for(let i=0;i<4;i++)await Promise.resolve();
   assert(copied[0]==='確認後の文章','approved edited copy');
   assert(st().settings.apiKey===undefined,'session key never persisted');
+  assert(h.archive().activeTerm==='未分類','migration does not guess term');
+  e.contextButton.onclick();e.termChoices.children[1].onclick();
+  assert(h.archive().activeTerm==='1学期'&&st().students[0].shoken===''&&st().students[0].pending==='','new term is empty with shared roster');
+  e.homeRecord.onclick();e.inputArea.value='新学期の観察';e.inputArea.oninput();e.addMemoBtn.onclick();
+  assert(st().students[0].memos[0].text==='新学期の観察','new term memo saved');
+  e.contextButton.onclick();e.termChoices.children[0].onclick();
+  assert(st().students[0].shoken==='Aの完成文'&&st().students[0].pending==='甲の観察','old term preserved');
+  e.homeRecord.onclick();assert(e.timelineCount.textContent.includes('2件'),'annual timeline includes both periods');
+  e.contextButton.onclick();e.classYear.value='2026';e.classLabel.value='5年2組';e.addClass.onclick();
+  assert(h.archive().classes.length===2&&st().students.length===0,'new class does not copy students');
+  e.rosterInput.value='1 架空 甲';e.rosterSaveBtn.onclick();e.inputArea.value='別学級の観察';e.inputArea.oninput();
+  assert(st().students[0].pending==='別学級の観察','separate class draft saved');
+  e.contextButton.onclick();e.classChoices.children[0].onclick();
+  assert(st().students.length===2&&st().students[0].pending==='甲の観察','same name in different class never merges');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});

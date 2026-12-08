@@ -316,6 +316,17 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 @media(max-width:760px){.home-intro{grid-template-columns:1fr;gap:8px;margin:6px 0 12px}.home-progress{padding:8px 12px;gap:4px}.home-intro h2{font-size:22px}.home-intro p{font-size:13px}.action-grid{gap:8px}.action-card{padding:9px;border-radius:12px;gap:5px}.action-card[data-primary=true]{padding:8px}.action-preview{min-height:94px;padding:6px;gap:4px}.action-label{font-size:14px;padding:4px 2px;min-height:48px}.action-label>span{font-size:15px}.action-desc{font-size:12px;padding:0 2px}.preview-meta{font-size:10px}.preview-paper,.mini-record,.preview-list{font-size:11px}.mini-record{gap:5px;padding:5px}.wave{gap:2px;padding:3px}.wave i{width:2px}.preview-table{font-size:10px}.home-secondary{gap:8px}.mic-row{flex-wrap:wrap}.mic-state{flex:1 1 100px}}
 @media(max-width:360px){.tabbtn{flex-basis:52px;font-size:12px;padding:6px 3px}nav.tabs{gap:4px}.action-label{font-size:13px}.action-preview{min-height:100px}.action-grid{gap:8px}}
 @media(prefers-reduced-motion:reduce){.action-card{transition:none}.action-card:active{transform:none}}
+
+.context-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 9px;padding:10px 12px;border:1px solid var(--control-line);border-radius:12px;background:white}
+.context-bar>div{display:grid;gap:2px;min-width:0}.context-bar strong{overflow-wrap:anywhere;color:var(--green-deep);font-size:14px}
+.context-caption{font-size:13px;font-weight:700;color:var(--green-deep);margin:0 0 10px;overflow-wrap:anywhere}
+.context-choices{max-height:240px;overflow:auto}.context-choices button{width:100%;text-align:left;overflow-wrap:anywhere}
+#contextDialog details{margin:12px 0 16px}#contextDialog input{width:100%;min-height:48px}#contextClose{margin-top:8px}
+.timeline-panel{margin-top:12px;border:1px solid var(--control-line);border-radius:10px;padding:12px;background:#fff}
+.timeline-panel summary{font-weight:700;min-height:48px;cursor:pointer;padding:10px 0;color:var(--green-deep)}
+.timeline-entry{border-left:3px solid var(--green);padding:10px 12px;margin:10px 0;background:var(--green-tint);border-radius:0 8px 8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.timeline-entry strong{font-size:12px}.timeline-entry p{font-size:13px;margin-top:4px}
+@media(max-width:760px){.context-bar{gap:6px;padding:8px}.context-bar .btn{width:100%;min-height:48px}.context-caption{font-size:12px}}
 </style>
 </head>
 <body>
@@ -340,6 +351,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 </header>
 
 <main>
+  <div class="context-bar"><div><span class="hint">現在の作業対象</span><strong id="activeContext"></strong></div><button class="btn btn-ghost" id="contextButton" type="button">年度・学級・学期を切り替える</button></div>
   <p id="storageStatus" role="status">端末内保存</p>
 <section id="tab-home" aria-labelledby="homeTitle">
   <div class="home-intro"><div><p class="home-kicker">先生の観察記録手帳</p><h2 id="homeTitle" tabindex="-1">気づいたその日に、成長を残す。</h2><p>話す・記録する・所見にまとめる。今日の作業を選んでください。</p></div><div class="home-progress"><strong id="homeProgress">名簿未登録</strong><progress id="homeProgressBar" value="0" max="1" aria-label="所見完成の進捗"></progress><span id="homeNext" class="hint"></span></div></div>
@@ -365,7 +377,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
       </div>
     </div>
 
-    <div class="card" id="editor" hidden>
+    <div class="card" id="editor" hidden><p class="context-caption" id="editorContext"></p>
       <div class="editor-modes" aria-label="作業の切り替え"><button type="button" id="recordMode" aria-pressed="true">1 記録する</button><button type="button" id="finishMode" aria-pressed="false">2 所見を仕上げる</button></div>
       <!-- 児童名 + 済スタンプ -->
       <div class="stu-head">
@@ -402,7 +414,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
           <div class="memo-section-title" style="flex:1">記録メモ</div>
           <span class="select-hint" id="selectHint"></span>
         </div>
-        <div class="workflow-tools"><button id="selectAllMemos" type="button">全選択</button><button id="clearMemos" type="button">選択解除</button><button id="useMemos" type="button">選択メモを下書きへ</button><button id="toFinish" type="button">所見作成へ進む →</button></div><div id="memoList"></div>
+        <div class="workflow-tools"><button id="selectAllMemos" type="button">全選択</button><button id="clearMemos" type="button">選択解除</button><button id="useMemos" type="button">選択メモを下書きへ</button><button id="toFinish" type="button">所見作成へ進む →</button></div><div id="memoList"></div><details id="timelinePanel" class="timeline-panel"><summary id="timelineCount">年間観察記録</summary><p class="hint">同じ学級の全学期を閲覧できます。推敲には現在選択中の学期のメモだけを使用します。</p><div id="timelineList"></div></details>
       </div>
 
       <!-- 所見生成パネル -->
@@ -443,7 +455,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
   <!-- ======== 名簿 ======== -->
   <section id="tab-roster" hidden>
     <div class="card">
-      <div class="eyebrow">クラスの名簿</div>
+      <div class="eyebrow">クラスの名簿</div><p class="context-caption" id="rosterContext"></p>
       <p class="hint" style="margin-bottom:10px">1行に1名。「12 山田太郎」形式OK。Excelからの貼り付けもOK。<br><b>名簿は端末内に保存します。外部AIに出す内容は必ず送信前に確認してください。</b></p>
       <textarea class="wide" id="rosterInput" placeholder="1 青木そら&#10;2 石井かえで&#10;3 上田りく&#10;…"></textarea>
       <div class="refine-row">
@@ -521,7 +533,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
   <!-- ======== 書き出し ======== -->
   <section id="tab-export" hidden>
     <div class="card">
-      <div class="eyebrow">書き出し</div>
+      <div class="eyebrow">書き出し</div><p class="context-caption" id="exportContext"></p>
       <div class="exp-btns">
         <button class="btn btn-primary" id="copyAllBtn" style="flex:1">全員分をコピー（Excel用）</button><button class="btn btn-green-outline" id="copyDoneBtn" type="button">完成のみコピー</button>
       </div>
@@ -553,7 +565,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
       <div class="eyebrow">バックアップ</div>
       <p class="hint" style="margin-bottom:10px"><b>児童名を含むため、ファイルの保管場所に注意してください。</b></p>
       <div class="exp-btns">
-        <button class="btn btn-ghost" id="downloadBtn">JSONを保存</button>
+        <button class="btn btn-ghost" id="downloadBtn">全学級のJSONを保存</button>
         <button class="btn btn-ghost" id="importBtn">JSONを読み込み</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
@@ -563,11 +575,23 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v3.1<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.0<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>
 
+<dialog id="contextDialog" aria-labelledby="contextTitle">
+<h2 id="contextTitle">年度・学級・学期を選ぶ</h2>
+<p class="hint">名簿は年度・学級ごと、記録と所見は学期ごとに保存します。旧版の記録は「引き継ぎ学級／未分類」に残ります。</p>
+<h3 class="step-label">学級を選ぶ</h3><div id="classChoices" class="choice-row context-choices"></div>
+<h3 class="step-label">学期を選ぶ</h3><div id="termChoices" class="choice-row"></div>
+<details><summary class="step-label">新しい学級を作る・年度や学級名を変更する</summary>
+<div class="field"><label for="classYear">年度（西暦・不明なら空欄）</label><input type="text" id="classYear" inputmode="numeric" maxlength="4" placeholder="2026"></div>
+<div class="field"><label for="classLabel">学級名</label><input type="text" id="classLabel" maxlength="60" placeholder="5年1組"></div>
+<div class="refine-row"><button type="button" class="btn btn-primary" id="addClass">新しい学級を作る</button><button type="button" class="btn btn-ghost" id="renameClass">現在の学級名・年度を変更</button></div>
+<p class="hint">新しい学級には既存の児童・記録はコピーされません。</p></details>
+<button type="button" class="btn btn-ghost" id="contextClose">閉じる</button>
+</dialog>
 <script src="./core.js"></script>
 <script src="./app.js"></script>
 </body>

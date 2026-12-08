@@ -1,29 +1,31 @@
 'use strict';
 (() => {
 const C=window.ShokenCore,$=id=>document.getElementById(id);
-const KEY='shabetteShoken_v2',OLD='shabetteShoken_v1';
+const KEY='shabetteShoken_v4',LEGACY='shabetteShoken_v2',OLD='shabetteShoken_v1';
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id'+Date.now().toString(36)+Math.random().toString(36).slice(2);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('/');};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const empty=()=>({students:[],settings:{...C.defaults}});
-let state=empty(),locked=false,saveFailed=false,sessionKey='',selectedId=null,filter='all',category='その他';
+const empty=()=>C.newArchive(uid,today());
+let archive=empty(),state=C.project(archive),locked=false,saveFailed=false,sessionKey='',selectedId=null,filter='all',category='その他';
 let activeRequest=null,voice=null,voiceAllowed=false,externalAction=null,toastTimer,workMode='record',activeTab='home';
 const checks=new Map(),results=new Map(),undos=new Map();
 const cur=()=>state.students.find(s=>s.id===selectedId)||null;
 function toast(msg,error=false){$('toast').textContent=msg;$('toast').className=error?'show error':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',3800);}
 function storageMessage(msg,error=false){$('storageStatus').textContent=msg;$('storageStatus').dataset.error=String(error);}
 function persist(){
+  C.commitView(archive,state);
   if(locked){saveFailed=true;storageMessage('保存停止中：既存データの読み込みに失敗しました。上書きせず、バックアップの読み込みまたは明示的な全削除で復旧してください。',true);return false;}
-  try{localStorage.setItem(KEY,JSON.stringify(state));saveFailed=false;storageMessage('端末内に保存済み（暗号化なし）');return true;}
+  try{localStorage.setItem(KEY,JSON.stringify(archive));saveFailed=false;storageMessage('端末内に保存済み（暗号化なし）');return true;}
   catch(e){saveFailed=true;storageMessage('保存できません。現在の変更はページ内のみです。閉じる前にJSONを保存してください。',true);return false;}
 }
 function load(){
   try{
-    const raw=localStorage.getItem(KEY)??localStorage.getItem(OLD);
-    if(raw!==null){state=C.normalize(JSON.parse(raw),uid,today());if(persist()){try{localStorage.removeItem(OLD);}catch(e){storageMessage('旧版データの削除に失敗しました。共有端末ではブラウザのサイトデータを確認してください。',true);}}}
+    const raw=localStorage.getItem(KEY)??localStorage.getItem(LEGACY)??localStorage.getItem(OLD);
+    if(raw!==null){archive=C.normalizeArchive(JSON.parse(raw),uid,today());state=C.project(archive);if(persist())removeLegacy();}
     else storageMessage('端末内保存（暗号化なし）');
   }catch(e){locked=true;saveFailed=true;storageMessage('既存データを読み込めません。元の保存データは上書きしていません。',true);}
 }
+function removeLegacy(){try{localStorage.removeItem(LEGACY);localStorage.removeItem(OLD);}catch(e){storageMessage('旧版データの削除に失敗しました。共有端末ではブラウザのサイトデータを確認してください。',true);}}
 function savedMessage(msg,ok){toast(ok?msg:msg+'（端末への保存に失敗しました）',!ok);}
 function buttonGroup(id,values,current,onClick){
   const box=$(id);box.replaceChildren();
@@ -40,8 +42,68 @@ function switchTab(name){
 }
 document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $('goRoster').onclick=()=>switchTab('roster');
+function contextLabel(){return C.className(C.activeClass(archive))+' ／ '+archive.activeTerm;}
+function renderContext(){
+  $('activeContext').textContent=contextLabel();
+  $('exportContext').textContent='書き出し対象：'+contextLabel()+'（JSONは全学級・全学期）';
+  $('rosterContext').textContent='名簿の対象：'+C.className(C.activeClass(archive))+'（学期共通）';
+  $('editorContext').textContent=contextLabel();
+}
+function rosterChanged(){return activeTab==='roster'&&$('rosterInput').value!==state.students.map(s=>(s.num?s.num+' ':'')+s.name).join('\n');}
+function changeContext(classId,term){
+  if(classId===archive.activeClassId&&term===archive.activeTerm){closeContexts();return;}
+  if(!archive.classes.some(c=>c.id===classId)||!C.terms.includes(term))return;
+  if(rosterChanged()&&!confirm('未登録の名簿編集を破棄して切り替えますか？'))return;
+  resetTransient();C.commitView(archive,state);
+  const same=classId===archive.activeClassId,oldId=selectedId;
+  archive.activeClassId=classId;archive.activeTerm=term;state=C.project(archive);
+  selectedId=same&&state.students.some(s=>s.id===oldId)?oldId:state.students[0]?.id??null;
+  category='その他';filter='all';$('studentSearch').value='';
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter==='all')));
+  const ok=persist();fillRoster();fillSettings();renderAll();closeContexts();switchTab('home');savedMessage('作業対象を変更しました',ok);
+}
+function closeContexts(){const d=$('contextDialog');if(d.open)d.close();}
+function renderContextChoices(){
+  const list=$('classChoices');list.replaceChildren();
+  for(const c of archive.classes){
+    const b=document.createElement('button');b.type='button';b.textContent=C.className(c)+'（'+c.students.length+'名）';b.setAttribute('aria-pressed',String(c.id===archive.activeClassId));b.onclick=()=>changeContext(c.id,archive.activeTerm);list.append(b);
+  }
+  buttonGroup('termChoices',C.terms,archive.activeTerm,t=>changeContext(archive.activeClassId,t));
+  const c=C.activeClass(archive);$('classYear').value=c.year;$('classLabel').value=c.label;
+}
+$('contextButton').onclick=()=>{abortVoice();cancelAI();closePreview();renderContextChoices();$('contextDialog').showModal();};
+$('contextClose').onclick=closeContexts;
+$('contextDialog').addEventListener('cancel',e=>{e.preventDefault();closeContexts();});
+$('renameClass').onclick=()=>{
+  try{
+    const p=C.validateClass($('classYear').value,$('classLabel').value),c=C.activeClass(archive);
+    if(archive.classes.some(x=>x.id!==c.id&&x.year===p.year&&x.label===p.label))throw Error('同じ年度・学級名があります');
+    c.year=p.year;c.label=p.label;const ok=persist();renderContext();renderContextChoices();savedMessage('年度・学級名を更新しました',ok);
+  }catch(e){toast(e.message,true);}
+};
+$('addClass').onclick=()=>{
+  try{
+    if(archive.classes.length>=200)throw Error('学級は200件までです');
+    const p=C.newClass($('classYear').value,$('classLabel').value,uid);
+    if(archive.classes.some(x=>x.year===p.year&&x.label===p.label))throw Error('同じ年度・学級名があります');
+    if(rosterChanged()&&!confirm('未登録の名簿編集を破棄して新しい学級を作りますか？'))return;
+    if(rosterChanged())fillRoster();
+    archive.classes.push(p);changeContext(p.id,'未分類');
+  }catch(e){toast(e.message,true);}
+};
+function renderTimeline(){
+  const s=cur(),list=$('timelineList');list.replaceChildren();
+  if(!s)return;
+  C.commitView(archive,state);
+  const rows=C.timeline(archive,s.id);$('timelineCount').textContent='年間観察記録（全学期・'+rows.length+'件）';
+  if(!rows.length){const p=document.createElement('p');p.className='hint';p.textContent='まだ記録がありません。';list.append(p);return;}
+  for(const m of rows){
+    const item=document.createElement('div');item.className='timeline-entry';const header=document.createElement('strong'),body=document.createElement('p');
+    header.textContent=m.date+' ／ '+m.term+' ／ '+m.category;body.textContent=m.text;item.append(header,body);list.append(item);
+  }
+}
 function renderHome(){
-  const total=state.students.length,done=state.students.filter(s=>C.status(s)==='done').length;
+  renderContext();const total=state.students.length,done=state.students.filter(s=>C.status(s)==='done').length;
   $('homeProgress').textContent=total?'完成 '+done+' / '+total+'名':'名簿未登録';
   $('homeProgressBar').max=total||1;$('homeProgressBar').value=done;
   $('homeNext').textContent=total?(done===total?'全員の所見が完成しました':'あと '+(total-done)+'名。記録・所見を続けられます。'):'初めての利用は名簿登録から';
@@ -69,7 +131,7 @@ $('rosterSaveBtn').onclick=()=>{
     const parsed=C.parseRoster($('rosterInput').value);
     const r=C.reconcile(state.students,parsed,uid);
     const changed=r.students.filter(s=>{const prev=state.students.find(x=>x.id===s.id);return prev&&(prev.name!==s.name||prev.num!==s.num);});
-    if((r.removed.length||changed.length)&&!confirm('名簿の変更：削除 '+r.removed.length+'名（記録・完成文も削除）、氏名・番号変更 '+changed.length+'名。必要なら先にJSONバックアップを保存してください。更新しますか？'))return;
+    if((r.removed.length||changed.length)&&!confirm('名簿の変更：削除 '+r.removed.length+'名（この学級の全学期の記録・完成文も削除）、氏名・番号変更 '+changed.length+'名。必要なら先にJSONバックアップを保存してください。更新しますか？'))return;
     resetTransient();state.students=r.students;selectedId=state.students.some(s=>s.id===selectedId)?selectedId:state.students[0]?.id??null;
     workMode='record';const ok=persist();fillRoster();renderAll();switchTab('create');savedMessage(state.students.length+'名を登録しました',ok);
   }catch(e){toast(e.message||'名簿を確認してください',true);}
@@ -119,10 +181,10 @@ function renderEditor(){
   $('stuName').textContent=s.name;$('stuNum').textContent=s.num?s.num+'番':'';
   $('inputArea').value=s.pending;$('shokenDraft').value=s.shoken;$('interim').textContent='';
   const i=state.students.indexOf(s);$('prevStudent').disabled=i<=0;$('nextStudent').disabled=i>=state.students.length-1;
-  renderDone();renderCategories();renderMemos();renderPreview();renderCount();renderMask();renderResult();updateMode();renderMic();renderMode();
+  renderDone();renderCategories();renderMemos();renderPreview();renderCount();renderMask();renderResult();updateMode();renderMic();renderMode();renderTimeline();
 }
 function renderMask(){
-  const s=cur(),r=C.mask($('inputArea').value,state.students,s?.id);
+  const s=cur(),r=C.mask($('inputArea').value,C.knownStudents(archive,state),s?.id);
   $('maskInfo').textContent=r.count?'推敲前に自動マスク候補 '+r.count+'件（要確認）':'外部利用前に個人情報を確認';
 }
 function renderCount(){
@@ -213,7 +275,7 @@ function maskedSource(s){
   const raw=chosen(s).map(m=>m.text).join('\n')||s.shoken.trim();
   if(!raw)return '';
   const extra=state.settings.extra.trim();
-  return '【観察記録・下書き】\n'+C.mask(raw,state.students,s.id).masked+(extra?'\n\n【学校の追加条件】\n'+C.mask(extra,state.students,s.id).masked:'');
+  return '【観察記録・下書き】\n'+C.mask(raw,C.knownStudents(archive,state),s.id).masked+(extra?'\n\n【学校の追加条件】\n'+C.mask(extra,C.knownStudents(archive,state),s.id).masked:'');
 }
 function updateMode(){
   $('refineBtn').hidden=!sessionKey;$('refineCopyBtn').hidden=false;$('refineCopyBtn').classList.toggle('copy-primary',!sessionKey);$('refineBtn').disabled=!!activeRequest;$('againBtn').disabled=!!activeRequest;
@@ -282,8 +344,8 @@ $('extraInst').onchange=()=>{state.settings.extra=$('extraInst').value.slice(0,2
 function resetTransient(){abortVoice();cancelAI();closePreview();checks.clear();results.clear();undos.clear();}
 $('clearAllBtn').onclick=()=>{
   if(!confirm('すべての名簿・メモ・完成文・APIキーを消去しますか？')||!confirm('この操作は取り消せません。本当に消去しますか？'))return;
-  resetTransient();sessionKey='';voiceAllowed=false;state=empty();selectedId=null;locked=false;let ok=true;
-  try{localStorage.removeItem(KEY);localStorage.removeItem(OLD);}catch(e){ok=false;locked=true;}
+  resetTransient();sessionKey='';voiceAllowed=false;archive=empty();state=C.project(archive);selectedId=null;locked=false;let ok=true;
+  try{localStorage.removeItem(KEY);localStorage.removeItem(LEGACY);localStorage.removeItem(OLD);}catch(e){ok=false;locked=true;}
   saveFailed=!ok;storageMessage(ok?'端末内データを削除しました':'ブラウザの保存データを削除できません。サイトデータの削除を確認してください。',!ok);
   fillRoster();fillSettings();renderAll();savedMessage('ページ内データを消去しました',ok);
 };
@@ -298,23 +360,23 @@ function renderExport(){
     const tr=document.createElement('tr'),st=C.status(s);
     tr.innerHTML='<td class="nm">'+esc(s.num+' '+s.name)+'<span class="st '+(st==='draft'?'has-memo':st)+'">'+labels[st]+'・'+C.token(i)+'</span></td><td>'+esc(s.shoken||'—')+'</td><td><button type="button" class="copy1">そのまま</button> <button type="button" class="copy1m">マスク確認</button></td>';
     tr.querySelector('.copy1').onclick=()=>s.shoken.trim()?copyText(s.shoken,'完成文'):toast('所見が空欄です',true);
-    tr.querySelector('.copy1m').onclick=()=>s.shoken.trim()?preview(C.mask(s.shoken,state.students,s.id).masked,{title:'外部利用用の完成文を確認',action:t=>copyText(t,'確認済みの文章')}):toast('所見が空欄です',true);
+    tr.querySelector('.copy1m').onclick=()=>s.shoken.trim()?preview(C.mask(s.shoken,C.knownStudents(archive,state),s.id).masked,{title:'外部利用用の完成文を確認',action:t=>copyText(t,'確認済みの文章')}):toast('所見が空欄です',true);
     body.append(tr);
   });
 }
-function exportRows(doneOnly){const rows=state.students.filter(s=>!doneOnly||C.status(s)==='done');if(!rows.length){toast('対象の児童がいません',true);return;}if(!confirm(rows.length+'名分の氏名と所見をクリップボードにコピーします。学校の指定された保存先に貼り付けてください。'))return;copyText(C.tsv(rows),rows.length+'名分');}
+function exportRows(doneOnly){const rows=state.students.filter(s=>!doneOnly||C.status(s)==='done');if(!rows.length){toast('対象の児童がいません',true);return;}if(!confirm(contextLabel()+' の '+rows.length+'名分の氏名と所見をクリップボードにコピーします。学校の指定された保存先に貼り付けてください。'))return;copyText(C.tsv(rows),rows.length+'名分');}
 $('copyAllBtn').onclick=()=>exportRows(false);$('copyDoneBtn').onclick=()=>exportRows(true);
 function batch(withPrompt){
-  const lines=state.students.flatMap((s,i)=>s.memos.length?['【'+C.token(i)+'】\n'+C.mask(s.memos.map(m=>m.text).join('\n'),state.students,s.id).masked]:[]);
+  const lines=state.students.flatMap((s,i)=>s.memos.length?['【'+C.token(i)+'】\n'+C.mask(s.memos.map(m=>m.text).join('\n'),C.knownStudents(archive,state),s.id).masked]:[]);
   if(!lines.length){toast('記録のある児童がいません',true);return;}
   const extra=state.settings.extra.trim();
-  const p=C.prompt(state.settings)+'\n児童ごとに対応番号を付け、記録を混ぜずに一人ずつ出力してください。'+(extra?'\n追加条件：'+C.mask(extra,state.students,null).masked:'');
+  const p=C.prompt(state.settings)+'\n児童ごとに対応番号を付け、記録を混ぜずに一人ずつ出力してください。'+(extra?'\n追加条件：'+C.mask(extra,C.knownStudents(archive,state),null).masked:'');
   preview((withPrompt?p+'\n\n':'')+lines.join('\n\n'),{title:'一括コピーの内容を確認',action:t=>copyText(t,'確認済みの一括文章')});
 }
 $('copyMaskedAllBtn').onclick=()=>batch(false);$('copyMaskedWithPromptBtn').onclick=()=>batch(true);
 $('downloadBtn').onclick=()=>{
   if(!confirm('JSONは児童の氏名・記録・下書きが含まれる暗号化されていないファイルです。学校指定の安全な保存先に保管しますか？'))return;
-  const payload={app:'shabette-shoken',version:3,exportedAt:new Date().toISOString(),students:state.students,settings:state.settings};
+  C.commitView(archive,state);const payload={app:'shabette-shoken',version:4,exportedAt:new Date().toISOString(),...archive};
   const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=url;a.download='shoken_'+today().replace(/\//g,'')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);toast('JSONのダウンロードを開始しました');
 };
@@ -325,18 +387,18 @@ $('importFile').onchange=async()=>{
     if(f.size>25*1024*1024)throw Error('25MB以下のJSONを選択してください');
     const j=JSON.parse(await f.text());
     if(j.app&&j.app!=='shabette-shoken')throw Error('このアプリのバックアップではありません');
-    if(j.version!==undefined&&![1,2,3].includes(j.version))throw Error('未対応のバックアップバージョンです');
-    const incoming=C.normalize(j,uid,today(),{fresh:true});
-    if(!confirm('読み込み先の全データを '+incoming.students.length+'名分のバックアップで置き換えます。必要なら先に現在のJSONを保存してください。続けますか？'))return;
-    resetTransient();state=incoming;locked=false;selectedId=state.students[0]?.id??null;sessionKey='';voiceAllowed=false;
-    const ok=persist();if(ok){try{localStorage.removeItem(OLD);}catch(e){storageMessage('旧版データの削除に失敗しました。サイトデータを確認してください。',true);}}
-    fillRoster();fillSettings();renderAll();savedMessage(incoming.students.length+'名を読み込みました',ok);
+    if(j.version!==undefined&&![1,2,3,4].includes(j.version))throw Error('未対応のバックアップバージョンです');
+    const incoming=C.normalizeArchive(j,uid,today());
+    if(!confirm('読み込み先の全データを '+incoming.classes.length+'学級分のバックアップで置き換えます。必要なら先に現在のJSONを保存してください。続けますか？'))return;
+    resetTransient();archive=incoming;state=C.project(archive);locked=false;selectedId=state.students[0]?.id??null;sessionKey='';voiceAllowed=false;
+    const ok=persist();if(ok)removeLegacy();
+    fillRoster();fillSettings();renderAll();savedMessage(incoming.classes.length+'学級を読み込みました',ok);
   }catch(e){toast('読み込めません：'+(e.message||'形式が不正です'),true);}
   finally{$('importFile').value='';}
 };
-window.addEventListener('beforeunload',e=>{if(saveFailed&&state.students.length){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(saveFailed){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',()=>{abortVoice();cancelAI();sessionKey='';$('apiKey').value='';});
-window.addEventListener('storage',e=>{if((e.key===KEY||e.key===OLD||e.key===null)&&!locked){locked=true;saveFailed=true;storageMessage('別のタブで保存内容が変わりました。上書きを停止しました。必要ならJSONを保存してから再読み込みしてください。',true);}});
+window.addEventListener('storage',e=>{if((e.key===KEY||e.key===LEGACY||e.key===OLD||e.key===null)&&!locked){locked=true;saveFailed=true;storageMessage('別のタブで保存内容が変わりました。上書きを停止しました。必要ならJSONを保存してから再読み込みしてください。',true);}});
 function renderAll(){renderProgress();renderChips();renderEditor();renderExport();}
 load();selectedId=state.students[0]?.id??null;fillRoster();fillSettings();renderAll();switchTab('home');
 })();
