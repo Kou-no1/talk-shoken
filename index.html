@@ -327,6 +327,24 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 .timeline-entry{border-left:3px solid var(--green);padding:10px 12px;margin:10px 0;background:var(--green-tint);border-radius:0 8px 8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
 .timeline-entry strong{font-size:12px}.timeline-entry p{font-size:13px;margin-top:4px}
 @media(max-width:760px){.context-bar{gap:6px;padding:8px}.context-bar .btn{width:100%;min-height:48px}.context-caption{font-size:12px}}
+
+.review-entry{flex:1 1 100%;display:grid;grid-template-columns:minmax(140px,240px) minmax(0,1fr);align-items:center}
+.review-entry .action-preview{grid-row:span 2;min-height:94px;background:#f1efe8;color:#4d483a}
+.review-entry .action-label,.review-entry .action-desc{grid-column:2}
+.review-step{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;display:grid;gap:9px}
+.review-step h3,.review-item h3{font-size:15px;line-height:1.5}
+.review-step>.btn{width:100%}
+.review-item{border:1px solid var(--control-line);border-radius:12px;padding:12px;margin-top:12px;display:grid;gap:8px;background:#fff;overflow-wrap:anywhere}
+.review-item label{display:grid;gap:6px;font-size:14px}
+.review-item textarea{width:100%;min-height:110px;padding:10px;border:1px solid var(--control-line);border-radius:9px;resize:vertical;line-height:1.7}
+.review-item .review-consent{display:flex;align-items:center;min-height:48px;gap:10px}
+.review-consent input{width:22px;height:22px;accent-color:var(--green);flex:none}
+.review-item details summary{cursor:pointer;padding:9px 0;font-weight:700;color:var(--green-deep)}
+.review-source{white-space:pre-wrap;background:var(--green-tint);padding:10px;border-radius:8px;max-height:280px;overflow:auto}
+.review-pair{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.review-pair p{width:100%}.review-pair .btn{flex:1 1 140px;white-space:normal;overflow-wrap:anywhere}
+#qualityResults{margin-top:10px}
+@media(max-width:760px){.review-entry{grid-template-columns:minmax(100px,130px) minmax(0,1fr)}.review-entry .action-preview{min-height:100px}.review-item{padding:10px}}
 </style>
 </head>
 <body>
@@ -346,6 +364,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
       <button class="tabbtn" data-tab="roster" aria-current="false">名簿</button>
       <button class="tabbtn" data-tab="settings" aria-current="false">設定</button>
       <button class="tabbtn" data-tab="export" aria-current="false">書き出し</button>
+      <button class="tabbtn" data-tab="review" aria-current="false">一括確認</button>
     </nav>
   </div>
 </header>
@@ -361,7 +380,8 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
     <button type="button" class="action-card" id="homeRoster"><span class="action-preview roster-preview" aria-hidden="true"><span class="preview-meta">児童名簿（架空の見本）</span><span class="preview-list"><span>01　児童A</span><span>02　児童B</span><span>03　児童C</span></span></span><span class="action-label">児童名簿を登録する <span aria-hidden="true">→</span></span><span class="action-desc">Excelからまとめて貼り付け</span></button>
     <button type="button" class="action-card" id="homeExport"><span class="action-preview export-preview" aria-hidden="true"><span class="preview-meta">Excel転記（見本）</span><span class="preview-table"><span>氏名</span><span>完成文</span><span>児童A</span><span>理科の実験では…</span><span>児童B</span><span>友達と協力して…</span></span></span><span class="action-label">完成文を書き出す <span aria-hidden="true">→</span></span><span class="action-desc">Excel・一括コピー・バックアップ</span></button>
   </div>
-  <div class="home-secondary"><button class="btn btn-ghost" type="button" id="homeSettings">所見の字数・文体を設定</button><p class="hint">手入力はAIキー不要。保存は端末内（暗号化なし）。外部AI・音声認識は学校の利用ルールに従ってください。</p></div>
+  <div class="home-secondary"><button type="button" class="action-card review-entry" id="homeReview"><span class="action-preview review-preview" aria-hidden="true"><span class="preview-meta">所見確認（見本）</span><span class="preview-paper">児童A　120字　確認済み<br>児童B　字数を確認<br>児童C　表記を確認</span></span><span class="action-label">一括推敲・所見チェック <span aria-hidden="true">→</span></span><span class="action-desc">回答を照合し、似た文章や表記を見直す</span></button></div>
+<div class="home-secondary"><button class="btn btn-ghost" type="button" id="homeSettings">所見の字数・文体を設定</button><p class="hint">手入力はAIキー不要。保存は端末内（暗号化なし）。外部AI・音声認識は学校の利用ルールに従ってください。</p></div>
 </section>
 
   <!-- ======== 作成 ======== -->
@@ -539,7 +559,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
       </div>
       <p class="hint" style="margin-bottom:16px">名簿順に「名前 + 完成文」をタブ区切りでコピーします。</p>
 
-      <div class="ai-paste-box">
+      <div class="ai-paste-box"><button type="button" class="btn btn-green-outline" id="goReview" style="width:100%;margin-bottom:12px">一括推敲・所見チェックへ →</button>
         <div class="ai-paste-head">
           <span class="ai-paste-tag">🤖 Claude.ai / ChatGPT に貼り付けて推敲</span>
           <span class="hint">APIキー不要（外部サービスの条件に従う）</span>
@@ -572,10 +592,16 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
     </div>
   </section>
 
+<section id="tab-review" hidden aria-labelledby="reviewHeading">
+<div class="card"><div class="eyebrow">一括推敲・確認</div><h2 id="reviewHeading">記録をもとに、一人ずつ仕上げる</h2><p class="context-caption" id="reviewContext"></p><p class="hint">学校が承認した外部AIを使う場合のみ利用してください。自動マスクは匿名化を保証しません。実名や識別情報を送信しないでください。自動反映・自動完成はしません。</p>
+<div class="review-step"><h3>1　推敲用データを作る</h3><p id="batchEligible" class="hint"></p><button type="button" class="btn btn-primary" id="startBatch">一括推敲用データを確認・コピー</button></div>
+<div class="review-step"><h3>2　外部AIの回答を貼り付ける</h3><p id="batchStatus" class="hint" role="status"></p><label for="batchPaste" class="hint">今回の処理IDを含むJSON回答</label><textarea id="batchPaste" class="wide" placeholder="外部AIが返したJSONをここに貼り付けます" disabled></textarea><div class="refine-row"><button type="button" class="btn btn-primary" id="readBatch" disabled>児童コードを照合する</button><button type="button" class="btn btn-ghost" id="discardBatch" disabled>処理を終了する</button></div></div>
+<div class="review-step"><h3>3　一人ずつ本文を確認する</h3><div id="batchResult"></div></div></div>
+<div class="card"><div class="eyebrow">端末内の所見チェック</div><h2>完成前の見直し</h2><p class="hint" id="qualityStatus"></p><button type="button" class="btn btn-primary" id="runQuality">字数・表記・似た文章をチェック</button><div id="qualityResults" aria-live="polite"></div></div></section>
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.0<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.1<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>

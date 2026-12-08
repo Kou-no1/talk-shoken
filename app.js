@@ -9,6 +9,7 @@ const empty=()=>C.newArchive(uid,today());
 let archive=empty(),state=C.project(archive),locked=false,saveFailed=false,sessionKey='',selectedId=null,filter='all',category='その他';
 let activeRequest=null,voice=null,voiceAllowed=false,externalAction=null,toastTimer,workMode='record',activeTab='home';
 const checks=new Map(),results=new Map(),undos=new Map();
+let batchSession=null,batchRows=[],batchMissing=0;
 const cur=()=>state.students.find(s=>s.id===selectedId)||null;
 function toast(msg,error=false){$('toast').textContent=msg;$('toast').className=error?'show error':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',3800);}
 function storageMessage(msg,error=false){$('storageStatus').textContent=msg;$('storageStatus').dataset.error=String(error);}
@@ -34,11 +35,12 @@ function buttonGroup(id,values,current,onClick){
 function switchTab(name){
   abortVoice();cancelAI();closePreview();
   activeTab=name;document.querySelectorAll('.tabbtn').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===name?'page':'false'));
-  ['home','create','roster','settings','export'].forEach(t=>{$('tab-'+t).hidden=t!==name;});
+  ['home','create','roster','settings','export','review'].forEach(t=>{$('tab-'+t).hidden=t!==name;});
   if(name==='home')renderHome();
   if(name==='create')renderMode();
   if(name==='export')renderExport();
   if(name==='settings')fillSettings();
+  if(name==='review'){renderBatch();renderQuality(false);}
 }
 document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $('goRoster').onclick=()=>switchTab('roster');
@@ -47,7 +49,7 @@ function renderContext(){
   $('activeContext').textContent=contextLabel();
   $('exportContext').textContent='書き出し対象：'+contextLabel()+'（JSONは全学級・全学期）';
   $('rosterContext').textContent='名簿の対象：'+C.className(C.activeClass(archive))+'（学期共通）';
-  $('editorContext').textContent=contextLabel();
+  $('editorContext').textContent=contextLabel();$('reviewContext').textContent='対象：'+contextLabel();
 }
 function rosterChanged(){return activeTab==='roster'&&$('rosterInput').value!==state.students.map(s=>(s.num?s.num+' ':'')+s.name).join('\n');}
 function changeContext(classId,term){
@@ -123,7 +125,7 @@ function openWork(mode){
   switchTab('create');renderEditor();renderMode();
 }
 $('homeRecord').onclick=()=>openWork('record');$('homeFinish').onclick=()=>openWork('finish');
-$('homeRoster').onclick=()=>switchTab('roster');$('homeExport').onclick=()=>switchTab('export');$('homeSettings').onclick=()=>switchTab('settings');
+$('homeRoster').onclick=()=>switchTab('roster');$('homeExport').onclick=()=>switchTab('export');$('homeSettings').onclick=()=>switchTab('settings');$('homeReview').onclick=()=>switchTab('review');$('goReview').onclick=()=>switchTab('review');
 $('recordMode').onclick=()=>openWork('record');$('finishMode').onclick=()=>openWork('finish');$('toFinish').onclick=()=>openWork('finish');
 function fillRoster(){$('rosterInput').value=state.students.map(s=>(s.num?s.num+' ':'')+s.name).join('\n');}
 $('rosterSaveBtn').onclick=()=>{
@@ -326,7 +328,7 @@ function fillSettings(){
   buttonGroup('toneChoices',['です・ます調','である調(常体)'],state.settings.tone,v=>{state.settings.tone=v;changeSettings();});
   buttonGroup('charChoices',[60,80,100,120,150,200,250,300],state.settings.targetChars,v=>{state.settings.targetChars=v;changeSettings();});updateMode();
 }
-function changeSettings(){const draftKey=$('apiKey').value;cancelAI();results.clear();persist();fillSettings();$('apiKey').value=draftKey;renderCount();renderResult();}
+function changeSettings(){const draftKey=$('apiKey').value;cancelAI();clearBatch();results.clear();persist();fillSettings();$('apiKey').value=draftKey;renderCount();renderResult();}
 $('keyToggle').onclick=()=>{$('apiKey').type=$('apiKey').type==='password'?'text':'password';};
 $('saveKeyBtn').onclick=()=>{cancelAI();sessionKey=$('apiKey').value.trim();updateMode();toast(sessionKey?'このページ内でAPIキーを使用します':'APIキーを消去しました');};
 $('testKeyBtn').onclick=async()=>{
@@ -341,7 +343,7 @@ $('modelSel').onchange=()=>{state.settings.model=$('modelSel').value;changeSetti
 $('targetChars').onchange=()=>{state.settings.targetChars=Math.max(40,Math.min(400,Math.round(Number($('targetChars').value)||120)));changeSettings();};
 $('toneSel').onchange=()=>{state.settings.tone=$('toneSel').value;changeSettings();};
 $('extraInst').onchange=()=>{state.settings.extra=$('extraInst').value.slice(0,2000);changeSettings();};
-function resetTransient(){abortVoice();cancelAI();closePreview();checks.clear();results.clear();undos.clear();}
+function resetTransient(){abortVoice();cancelAI();closePreview();clearBatch();checks.clear();results.clear();undos.clear();}
 $('clearAllBtn').onclick=()=>{
   if(!confirm('すべての名簿・メモ・完成文・APIキーを消去しますか？')||!confirm('この操作は取り消せません。本当に消去しますか？'))return;
   resetTransient();sessionKey='';voiceAllowed=false;archive=empty();state=C.project(archive);selectedId=null;locked=false;let ok=true;
@@ -350,9 +352,91 @@ $('clearAllBtn').onclick=()=>{
   fillRoster();fillSettings();renderAll();savedMessage('ページ内データを消去しました',ok);
 };
 async function copyText(text,label){
-  try{await navigator.clipboard.writeText(text);toast(label+'をコピーしました');}
-  catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(e2){}ta.remove();toast(ok?label+'をコピーしました':'コピーできませんでした',!ok);}
+  try{await navigator.clipboard.writeText(text);toast(label+'をコピーしました');return true;}
+  catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(e2){}ta.remove();toast(ok?label+'をコピーしました':'コピーできませんでした',!ok);return ok;}
 }
+function batchContext(){return archive.activeClassId+'|'+archive.activeTerm;}
+function clearBatch(){
+  batchSession=null;batchRows=[];batchMissing=0;$('batchPaste').value='';$('batchResult').replaceChildren();$('batchStatus').textContent='一括推敲用データをまだ作成していません。';
+}
+function renderBatch(){
+  const list=$('batchResult');list.replaceChildren();
+  const eligible=state.students.filter(C.batchEligible).length;
+  $('batchEligible').textContent=eligible+'名が対象（完成済み・未保存メモがある児童・空欄は除外。1回最大40名）';
+  $('startBatch').disabled=eligible===0||locked;
+  $('batchPaste').disabled=!batchSession||batchRows.some(r=>r.applied);$('readBatch').disabled=!batchSession||batchRows.some(r=>r.applied);$('discardBatch').disabled=!batchSession;
+  if(!batchSession){$('batchStatus').textContent='先に一括推敲用データを作成・コピーしてください。';return;}
+  $('batchStatus').textContent='今回 '+batchSession.items.length+'名分。'+(batchRows.length?'回答 '+batchRows.length+'件／未回答 '+batchMissing+'件':'AIのJSON回答を貼り付けてください。')+'（再読み込み・対象変更で終了）';
+  for(const row of batchRows){
+    const s=state.students.find(x=>x.id===row.sid),fresh=!locked&&!row.applied&&C.batchFresh(batchSession,row,state,batchContext());
+    const box=document.createElement('article');box.className='review-item';
+    const title=document.createElement('h3');title.textContent=row.token+' ／ '+(s?s.num+' '+s.name:'対象児童なし');box.append(title);
+    const status=document.createElement('p');status.className='hint';status.textContent=row.applied?'反映済み（作業中）':fresh?'観察事実と児童の対応を確認してください。':'記録・所見・対象が変更されました。再度作成してください。';box.append(status);
+    const source=document.createElement('details'),summary=document.createElement('summary'),sourceText=document.createElement('p');
+    summary.textContent='照合用：現在の記録・下書き';sourceText.className='review-source';sourceText.textContent=s?[...s.memos.map(m=>m.text),s.shoken?'【現在の下書き】\n'+s.shoken:''].filter(Boolean).join('\n\n'):'対象なし';source.open=!row.applied;source.append(summary,sourceText);box.append(source);
+    const label=document.createElement('label');label.textContent='推敲案（編集可）';
+    const ta=document.createElement('textarea');ta.value=row.text;ta.disabled=!fresh;ta.setAttribute('aria-label',row.token+'の推敲案');label.append(ta);box.append(label);
+    const issues=document.createElement('p');issues.className='hint review-issues';
+    function check(){const flags=C.proofText(ta.value,state.settings,C.knownStudents(archive,state),row.sid);issues.textContent=C.count(ta.value.trim())+'字'+(flags.length?' ／ '+flags.join('　'):' ／ 形式上の確認候補なし');}
+    const consent=document.createElement('label');consent.className='review-consent';const cb=document.createElement('input');cb.type='checkbox';cb.disabled=!fresh;const words=document.createElement('span');words.textContent='この児童の記録と照合し、事実・表記・内容を確認した';consent.append(cb,words);
+    const btn=document.createElement('button');btn.type='button';btn.className='btn btn-primary';btn.textContent='この児童の下書きに反映';btn.disabled=true;
+    const update=()=>{btn.disabled=!fresh||!cb.checked||!ta.value.trim()||C.count(ta.value)>2000;};
+    ta.oninput=()=>{row.text=ta.value;cb.checked=false;check();update();};cb.onchange=update;
+    btn.onclick=()=>{
+      if(!cb.checked||locked||row.applied||!C.batchFresh(batchSession,row,state,batchContext())||!ta.value.trim()||C.count(ta.value)>2000){toast('対象・記録・確認状態を見直してください',true);renderBatch();return;}
+      const target=state.students.find(x=>x.id===row.sid);if(!target)return;
+      if(target.shoken.trim()&&!confirm(target.name+'さんの現在の下書きを置き換えますか？'))return;
+      target.shoken=ta.value.trim();row.text=target.shoken;markChanged(target);row.applied=true;
+      const ok=persist();renderAll();renderBatch();renderQuality(false);savedMessage('確認した児童の下書きに反映しました',ok);
+    };
+    check();box.append(issues,consent,btn);list.append(box);
+  }
+}
+$('startBatch').onclick=()=>{
+  if(locked){toast('保存状態を確認してください',true);return;}
+  if(batchSession&&!confirm('現在の一括推敲セッションを破棄して新しく作成しますか？'))return;
+  const batch=C.makeBatch(state,batchContext(),uid(),C.knownStudents(archive,state));
+  if(!batch.items.length){toast('対象の記録または下書きがありません',true);return;}
+  preview(C.batchPrompt(batch,state.settings),{title:'一括推敲：外部AI用データの確認',action:async text=>{
+    if(locked||batch.context!==batchContext()||!batch.items.every(row=>C.batchFresh(batch,row,state,batchContext())))return;
+    const ok=await copyText(text,'一括推敲用の文章');
+    if(ok&&activeTab==='review'&&batch.context===batchContext()&&batch.items.every(row=>C.batchFresh(batch,row,state,batchContext()))){
+      batchSession=batch;batchRows=[];batchMissing=0;$('batchPaste').value='';renderBatch();
+    }
+  }});
+};
+$('discardBatch').onclick=()=>{if(confirm('今回の未反映の推敲案を破棄しますか？（保存済みの下書きは残ります）')){clearBatch();renderBatch();}};
+$('readBatch').onclick=()=>{
+  try{
+    if(locked)throw Error('保存状態を確認してください');
+    if(batchRows.some(r=>r.applied))throw Error('反映済みの回答があります。新しい処理を作成してください');
+    const parsed=C.parseBatch($('batchPaste').value,batchSession);
+    batchRows=parsed.rows;batchMissing=parsed.missing;renderBatch();toast('児童コードを照合しました。本文はまだ反映していません。');
+  }catch(e){batchRows=batchRows.filter(r=>r.applied);renderBatch();toast(e.message||'回答の形式を確認してください',true);}
+};
+$('batchPaste').oninput=()=>{if(!batchRows.some(r=>r.applied)){batchRows=[];batchMissing=0;renderBatch();}};
+function studentLabel(sid){const s=state.students.find(x=>x.id===sid);return s?(s.num?s.num+'番 ':'')+s.name:'対象なし';}
+function reviewLink(sid,label){
+  const b=document.createElement('button');b.type='button';b.className='btn btn-ghost';b.textContent=label;b.onclick=()=>{openWork('finish');selectStudent(sid);};return b;
+}
+function renderQuality(run){
+  const list=$('qualityResults');list.replaceChildren();$('qualityStatus').textContent='現在の学級・学期だけを端末内で確認します。事実や評価を自動判定しません。';if(!run)return;
+  const q=C.proofClass(state,C.knownStudents(archive,state)),flagged=q.rows.filter(r=>r.issues.length);
+  $('qualityStatus').textContent='個別の確認候補 '+flagged.length+'名／'+state.students.length+'名。類似比較 '+q.nearScanned+'名（対象 '+q.nearEligible+'名）。';
+  function section(title){const d=document.createElement('section'),h=document.createElement('h3');d.className='review-item';h.textContent=title;d.append(h);list.append(d);return d;}
+  function line(parent,text){const p=document.createElement('p');p.textContent=text;parent.append(p);}
+  if(!state.students.length){line(list,'先に名簿を登録してください。');return;}
+  if(q.variations.length){const d=section('クラス内の表記ゆれ候補');for(const v of q.variations)line(d,'「'+v.a+'」 '+v.as+'名 ／ 「'+v.b+'」 '+v.bs+'名。学校の表記ルールに合わせてください。');}
+  if(q.exact.length||q.near.length){const d=section('似ている文章の確認候補');
+    for(const ids of q.exact){const row=document.createElement('div');row.className='review-pair';line(row,'正規化後の文章が一致（'+ids.length+'名）');for(const id of ids)row.append(reviewLink(id,studentLabel(id)+'を確認'));d.append(row);}
+    for(const p of q.near){const row=document.createElement('div');row.className='review-pair';line(row,'文字の並びの類似度 約'+Math.round(p.score*100)+'%（意味の一致ではありません）');row.append(reviewLink(p.a,studentLabel(p.a)+'を確認'),reviewLink(p.b,studentLabel(p.b)+'を確認'));d.append(row);}
+    if(q.nearTotal>q.near.length)line(d,'類似候補は上位100組まで表示しています。');
+  }
+  if(q.nearScanned<q.nearEligible)line(list,'類似比較は処理負荷を抑えるため先頭200名までです。');
+  for(const r of flagged){const d=section(studentLabel(r.sid));for(const issue of r.issues)line(d,'・'+issue);d.append(reviewLink(r.sid,'この児童の所見を確認'));}
+  if(!flagged.length&&!q.variations.length&&!q.exact.length&&!q.near.length)line(list,'設定したルールでは確認候補がありません。最後は先生が事実と内容を確認してください。');
+}
+$('runQuality').onclick=()=>renderQuality(true);
 function renderExport(){
   const body=$('exportBody');body.replaceChildren();
   if(!state.students.length){body.innerHTML='<tr><td colspan="3">名簿が未登録です。</td></tr>';return;}
@@ -397,8 +481,8 @@ $('importFile').onchange=async()=>{
   finally{$('importFile').value='';}
 };
 window.addEventListener('beforeunload',e=>{if(saveFailed){e.preventDefault();e.returnValue='';}});
-window.addEventListener('pagehide',()=>{abortVoice();cancelAI();sessionKey='';$('apiKey').value='';});
+window.addEventListener('pagehide',()=>{abortVoice();cancelAI();clearBatch();sessionKey='';$('apiKey').value='';});
 window.addEventListener('storage',e=>{if((e.key===KEY||e.key===LEGACY||e.key===OLD||e.key===null)&&!locked){locked=true;saveFailed=true;storageMessage('別のタブで保存内容が変わりました。上書きを停止しました。必要ならJSONを保存してから再読み込みしてください。',true);}});
-function renderAll(){renderProgress();renderChips();renderEditor();renderExport();}
+function renderAll(){renderProgress();renderChips();renderEditor();renderExport();if(activeTab==='review'){renderBatch();renderQuality(false);}}
 load();selectedId=state.students[0]?.id??null;fillRoster();fillSettings();renderAll();switchTab('home');
 })();

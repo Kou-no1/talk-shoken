@@ -7,7 +7,7 @@ function makeHarness(app,core,html){
     set innerHTML(s){this._html=s;this.nodes={};}
     get innerHTML(){return this._html||'';}
     replaceChildren(){this.children=[];}
-    append(x){this.children.push(x);}
+    append(...xs){this.children.push(...xs);}
     appendChild(x){this.append(x);}
     setAttribute(k,v){this[k]=v;}
     querySelector(k){return this.nodes[k]??(this.nodes[k]=new E());}
@@ -18,7 +18,7 @@ function makeHarness(app,core,html){
     close(){this.open=false;}
   }
   const els=Object.fromEntries(ids.map(id=>[id,new E()]));
-  const tabs=['home','create','roster','settings','export'].map(t=>{const e=new E();e.dataset.tab=t;return e;});
+  const tabs=['home','create','roster','settings','export','review'].map(t=>{const e=new E();e.dataset.tab=t;return e;});
   const doc={getElementById:id=>els[id],querySelectorAll:s=>s==='.tabbtn'?tabs:[],createElement:()=>new E(),body:new E()};
   const m={exports:{}};new Function('module','window',core)(m,{});
   const recs=[];
@@ -80,5 +80,23 @@ async function checkWorkflow(h,assert){
   assert(st().students[0].pending==='別学級の観察','separate class draft saved');
   e.contextButton.onclick();e.classChoices.children[0].onclick();
   assert(st().students.length===2&&st().students[0].pending==='甲の観察','same name in different class never merges');
+  e.homeRecord.onclick();e.addMemoBtn.onclick();e.nextStudent.onclick();e.addMemoBtn.onclick();
+  e.homeReview.onclick();assert(!e['tab-review'].hidden,'review route');
+  e.startBatch.onclick();const beforeCopy=copied.length;assert(e.externalDialog.open,'batch external preview');
+  approve();for(let i=0;i<8;i++)await Promise.resolve();
+  assert(copied.length===beforeCopy+1&&!e.batchPaste.disabled,'approved batch clipboard');
+  const payload=JSON.parse(copied[copied.length-1].split('\n入力：\n')[1]);
+  assert(payload.items.length===2,'two eligible students');
+  e.batchPaste.value=JSON.stringify({batchId:'old-batch',items:[{code:'P001',text:'不正な案'}]});e.readBatch.onclick();
+  assert(e.batchResult.children.length===0,'wrong batch rejected');
+  e.batchPaste.value=JSON.stringify({batchId:payload.batchId,items:[{code:'P001',text:'甲の新しい所見。'}]});e.readBatch.onclick();
+  assert(e.batchResult.children.length===1&&st().students[0].shoken==='Aの完成文','parse never overwrites');
+  const item=e.batchResult.children[0],btn=item.children[item.children.length-1],label=item.children[item.children.length-2],cb=label.children[0];
+  assert(btn.disabled,'per-child review required');
+  cb.checked=true;cb.onchange();assert(!btn.disabled,'confirmed apply enabled');
+  btn.onclick();assert(st().students[0].shoken==='甲の新しい所見。'&&st().students[1].shoken==='Bの完成文'&&!st().students[0].done,'one student only, not completed');
+  e.runQuality.onclick();assert(e.qualityResults.children.length>0,'local checks displayed');
+  e.contextButton.onclick();e.termChoices.children[1].onclick();e.homeReview.onclick();
+  assert(e.batchPaste.disabled&&e.batchResult.children.length===0,'batch erased across term switch');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});

@@ -138,6 +138,74 @@ function createCore(){
     return s?Object.entries(s.periods).flatMap(([term,p])=>p.memos.map(m=>({...m,term}))).sort((a,b)=>b.date.localeCompare(a.date)):[];
   }
   function knownStudents(a,view){return [...view.students,...a.classes.filter(c=>c.id!==a.activeClassId).flatMap(c=>c.students)];}
-  return {defaults,kinds,categories,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,knownStudents};
+  const batchFingerprint=s=>JSON.stringify([s.id,s.name,s.num,s.shoken,s.pending,s.done,s.memos]);
+  const batchEligible=s=>!s.done&&!s.pending.trim()&&(s.memos.some(m=>m.text.trim())||!!s.shoken.trim());
+  function makeBatch(view,context,batchId,allStudents=view.students,limit=40){
+    if(!/^[A-Za-z0-9_-]{8,100}$/.test(batchId))throw Error('処理IDが不正です');
+    const eligible=view.students.filter(batchEligible),items=eligible.slice(0,limit).map((s,i)=>{
+      const raw=s.memos.map(m=>m.text.trim()).filter(Boolean).join('\n');
+      const record=[raw?'【記録】\n'+raw:'',s.shoken.trim()?'【現在の下書き】\n'+s.shoken.trim():''].filter(Boolean).join('\n');
+      return {token:'P'+String(i+1).padStart(3,'0'),sid:s.id,fingerprint:batchFingerprint(s),source:mask(record,allStudents,s.id).masked};
+    });
+    const extra=view.settings.extra.trim();
+    return {batchId,context,settingsFingerprint:JSON.stringify(settings(view.settings)),items,eligibleCount:eligible.length,extra:extra?mask(extra,allStudents,null).masked:''};
+  }
+  function batchPrompt(batch,setting){
+    return prompt(setting)+'\n処理IDと児童コードを変更しない。児童コードごとの記録を混ぜない。出力は次の形式のJSONのみ。未作成の児童は省略可。各textは所見本文のみ。\n'+JSON.stringify({batchId:batch.batchId,items:[{code:'P001',text:'所見本文'}]})+(batch.extra?'\n学校の追加条件：'+batch.extra:'')+'\n\n入力：\n'+JSON.stringify({batchId:batch.batchId,items:batch.items.map(m=>({code:m.token,record:m.source}))},null,2);
+  }
+  function parseBatch(text,batch){
+    if(!batch)throw Error('先に一括推敲用データを作成してください');
+    if(typeof text!=='string'||text.length>500000)throw Error('回答が長すぎます');
+    let src=text.trim();const fence=src.match(/^\x60\x60\x60(?:json)?\s*\r?\n([\s\S]*?)\r?\n\x60\x60\x60\s*$/i);if(fence)src=fence[1].trim();
+    let j;try{j=JSON.parse(src);}catch(e){throw Error('JSON形式の回答を貼り付けてください。説明文は除いてください');}
+    if(!j||typeof j!=='object'||j.batchId!==batch.batchId)throw Error('処理IDが違います。今回の回答を確認してください');
+    if(!Array.isArray(j.items)||!j.items.length||j.items.length>batch.items.length)throw Error('回答件数が不正です');
+    const allowed=new Map(batch.items.map(i=>[i.token,i])),seen=new Set(),rows=[];
+    for(const item of j.items){
+      if(!item||typeof item!=='object'||!allowed.has(item.code))throw Error('今回の処理に存在しない児童コードがあります');
+      if(seen.has(item.code))throw Error('児童コードが重複しています：'+item.code);
+      if(typeof item.text!=='string'||!item.text.trim()||count(item.text)>2000)throw Error('所見が空欄または長すぎます：'+item.code);
+      seen.add(item.code);rows.push({...allowed.get(item.code),text:item.text.trim()});
+    }
+    return {rows,missing:batch.items.length-rows.length};
+  }
+  function batchFresh(batch,row,view,context){
+    if(!batch||context!==batch.context||JSON.stringify(settings(view.settings))!==batch.settingsFingerprint)return false;
+    const s=view.students.find(s=>s.id===row.sid);
+    return !!s&&batchFingerprint(s)===row.fingerprint&&batchEligible(s);
+  }
+  const stylePairs=[['子供','子ども'],['友だち','友達'],['一人ひとり','一人一人'],['取組','取り組み'],['出来る','できる']];
+  const cleanCompare=t=>String(t).normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu,'');
+  function gramSet(t){const a=Array.from(cleanCompare(t));const out=new Set();for(let i=0;i<a.length-1;i++)out.add(a[i]+a[i+1]);return out;}
+  function similarity(a,b){let overlap=0;for(const v of a)if(b.has(v))overlap++;return a.size+b.size?2*overlap/(a.size+b.size):0;}
+  function proofText(text,setting,students=[],sid=null){
+    const t=String(text??'').trim(),issues=[];if(!t)return ['所見が未入力です。'];
+    const n=count(t),target=setting.targetChars,lo=Math.ceil(target*.85),hi=Math.floor(target*1.15);
+    if(n<lo||n>hi)issues.push('字数 '+n+'字：設定目安 '+lo+'〜'+hi+'字の範囲外です。');
+    if(/[。！？!?]{2,}|[、，,]{2,}/u.test(t))issues.push('句読点が連続している箇所があります。');
+    if(!/[。！？!?」』）)]$/u.test(t))issues.push('文末の句点・表記を確認してください。');
+    if(/[\t\r\n]|[ \u3000]{2,}/u.test(t))issues.push('改行・連続空白があります。転記先の形式を確認してください。');
+    if(/本児|児童P\d+|P\d{3}|【.*?】|［.*?］|所見本文/u.test(t))issues.push('仮のラベルや置換語が残っていないか確認してください。');
+    if(mask(t,students,sid).count)issues.push('名簿と一致する氏名候補があります。本文に残す必要があるか確認してください。');
+    if(/(?:です|ます|ました|でした)[。！？]/u.test(t)&&/(?:である|だった|している|していた)[。！？]/u.test(t))issues.push('敬体と常体の混在候補があります。引用などを含め確認してください。');
+    for(const [a,b] of stylePairs)if(t.includes(a)&&t.includes(b))issues.push('表記ゆれ候補：「'+a+'」と「'+b+'」。');
+    return issues;
+  }
+  function proofClass(view,allStudents=view.students,{limit=200,threshold=.80}={}){
+    const rows=view.students.map(s=>({sid:s.id,issues:proofText(s.shoken,view.settings,allStudents,s.id)}));
+    const populated=view.students.filter(s=>s.shoken.trim());
+    const variations=stylePairs.flatMap(([a,b])=>{const as=populated.filter(s=>s.shoken.includes(a)).length,bs=populated.filter(s=>s.shoken.includes(b)).length;return as&&bs?[{a,b,as,bs}]:[];});
+    const exactGroups=new Map();for(const s of populated){const k=cleanCompare(s.shoken);if(count(k)<8)continue;const arr=exactGroups.get(k)||[];arr.push(s.id);exactGroups.set(k,arr);}
+    const exact=[...exactGroups.values()].filter(ids=>ids.length>1);
+    const eligible=populated.filter(s=>count(cleanCompare(s.shoken))>=25);
+    const sample=eligible.slice(0,limit).map(s=>({id:s.id,normalized:cleanCompare(s.shoken),grams:gramSet(s.shoken)})),near=[];
+    for(let i=0;i<sample.length;i++)for(let j=i+1;j<sample.length;j++){
+      const a=sample[i],b=sample[j];if(a.normalized===b.normalized)continue;
+      const score=similarity(a.grams,b.grams);if(score>=threshold)near.push({a:a.id,b:b.id,score});
+    }
+    near.sort((a,b)=>b.score-a.score);
+    return {rows,variations,exact,near:near.slice(0,100),nearTotal:near.length,nearScanned:sample.length,nearEligible:eligible.length,threshold};
+  }
+  return {defaults,kinds,categories,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass};
 }
 if(typeof module==='object'&&module.exports)module.exports=createCore();else window.ShokenCore=createCore();
