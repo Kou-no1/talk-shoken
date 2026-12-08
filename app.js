@@ -234,7 +234,7 @@ function fillSettings(){
   buttonGroup('kindChoices',C.kinds,state.settings.kind,v=>{state.settings.kind=v;changeSettings();});
   buttonGroup('charChoices',[60,80,100,120,150,200,250,300],state.settings.targetChars,v=>{state.settings.targetChars=v;changeSettings();});updateMode();
 }
-function changeSettings(){cancelAI();results.clear();persist();fillSettings();renderCount();renderResult();}
+function changeSettings(){const draftKey=$('apiKey').value;cancelAI();results.clear();persist();fillSettings();$('apiKey').value=draftKey;renderCount();renderResult();}
 $('keyToggle').onclick=()=>{$('apiKey').type=$('apiKey').type==='password'?'text':'password';};
 $('saveKeyBtn').onclick=()=>{cancelAI();sessionKey=$('apiKey').value.trim();updateMode();toast(sessionKey?'このページ内でAPIキーを使用します':'APIキーを消去しました');};
 $('testKeyBtn').onclick=async()=>{
