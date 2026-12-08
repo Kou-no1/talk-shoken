@@ -1,16 +1,38 @@
 'use strict';
 function createCore(){
-  const defaults={model:'claude-haiku-4-5-20251001',targetChars:120,tone:'です・ます調',extra:'',kind:'総合所見'};
+  const defaults={model:'claude-haiku-4-5-20251001',targetChars:120,tone:'です・ます調',extra:'',kind:'総合所見',schoolRules:[]};
   const kinds=['総合所見','教科所見','道徳所見','特別支援の所見'];
   const categories=['学習','生活','行事','成長','その他'];
   const models=['claude-haiku-4-5-20251001','claude-sonnet-4-6'];
   const trim=x=>typeof x==='string'?x.trim():'';
   const norm=x=>trim(x).normalize('NFKC').replace(/\s+/gu,'');
   const count=x=>Array.from(String(x??'')).length;
+  function validateRules(rows){
+    if(!Array.isArray(rows)||rows.length>50)throw Error('表記ルールは50件までです');
+    const seen=new Set(),out=[];
+    for(const [i,row] of rows.entries()){
+      const from=trim(row?.from),to=trim(row?.to);
+      if(!from||!to||from===to||count(from)>60||count(to)>60||/[\r\n\t]/u.test(from+to))throw Error((i+1)+'件目の表記ルールを確認してください');
+      if(seen.has(from))throw Error('同じ確認語が重複しています：'+from);
+      seen.add(from);out.push({from,to});
+    }
+    return out;
+  }
+  function parseRules(text){
+    if(typeof text!=='string'||text.length>10000)throw Error('表記ルールの入力が長すぎます');
+    const rows=[];
+    for(const [i,line] of text.split(/\r?\n/).entries()){
+      if(!line.trim())continue;
+      const parts=line.split(/\s*(?:→|\t)\s*/u);
+      if(parts.length!==2)throw Error((i+1)+'行目：「確認する語 → 推奨表記」の形式で入力してください');
+      rows.push({from:parts[0],to:parts[1]});
+    }
+    return validateRules(rows);
+  }
   function settings(s={}){
     if(!s||typeof s!=='object')s={};
     const n=Number(s.targetChars);
-    return {model:models.includes(s.model)?s.model:defaults.model,targetChars:Number.isFinite(n)&&n>=40&&n<=400?Math.round(n):120,tone:s.tone==='である調(常体)'?s.tone:defaults.tone,extra:typeof s.extra==='string'?s.extra.slice(0,2000):'',kind:kinds.includes(s.kind)?s.kind:defaults.kind};
+    return {model:models.includes(s.model)?s.model:defaults.model,targetChars:Number.isFinite(n)&&n>=40&&n<=400?Math.round(n):120,tone:s.tone==='である調(常体)'?s.tone:defaults.tone,extra:typeof s.extra==='string'?s.extra.slice(0,2000):'',kind:kinds.includes(s.kind)?s.kind:defaults.kind,schoolRules:s.schoolRules===undefined?[]:validateRules(s.schoolRules)};
   }
   function normalize(data,makeId,today,{fresh=false}={}){
     if(!data||typeof data!=='object'||!Array.isArray(data.students)||data.students.length>5000)throw Error('名簿の形式が不正です');
@@ -198,6 +220,7 @@ function createCore(){
     if(mask(t,students,sid).count)issues.push('名簿と一致する氏名候補があります。本文に残す必要があるか確認してください。');
     if(/(?:です|ます|ました|でした)[。！？]/u.test(t)&&/(?:である|だった|している|していた)[。！？]/u.test(t))issues.push('敬体と常体の混在候補があります。引用などを含め確認してください。');
     for(const [a,b] of stylePairs)if(t.includes(a)&&t.includes(b))issues.push('表記ゆれ候補：「'+a+'」と「'+b+'」。');
+    for(const {from,to} of setting.schoolRules||[])if(t.includes(from))issues.push('学校の表記ルール：「'+from+'」→「'+to+'」を確認してください。');
     return issues;
   }
   function proofClass(view,allStudents=view.students,{limit=200,threshold=.80}={}){
@@ -215,6 +238,6 @@ function createCore(){
     near.sort((a,b)=>b.score-a.score);
     return {rows,variations,exact,near:near.slice(0,100),nearTotal:near.length,nearScanned:sample.length,nearEligible:eligible.length,threshold};
   }
-  return {defaults,kinds,categories,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass};
+  return {defaults,kinds,categories,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
 }
 if(typeof module==='object'&&module.exports)module.exports=createCore();else window.ShokenCore=createCore();

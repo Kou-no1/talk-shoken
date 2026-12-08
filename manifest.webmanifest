@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "しゃべって所見 | まなびたね",
+  "short_name": "しゃべって所見",
+  "description": "児童の観察記録から所見作成までを支援する教員用ツール",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#235b75",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

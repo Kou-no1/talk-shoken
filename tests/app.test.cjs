@@ -23,18 +23,18 @@ function makeHarness(app,core,html){
   const m={exports:{}};new Function('module','window',core)(m,{});
   const recs=[];
   class Recognition{constructor(){recs.push(this);}start(){}stop(){}abort(){this.aborted=true;}}
-  const win={ShokenCore:m.exports,SpeechRecognition:Recognition,addEventListener(){}};
+  const events={};const win={ShokenCore:m.exports,SpeechRecognition:Recognition,addEventListener(k,fn){events[k]=fn;}};
   const data=new Map([['shabetteShoken_v2',JSON.stringify({students:[{id:'A',name:'架空 甲',num:'1',memos:[{id:'M1',date:'2026/12/08',text:'Aの学習記録'}],shoken:'Aの完成文'},{id:'B',name:'架空 乙',num:'2',memos:[{id:'M2',date:'2026/12/08',text:'Bの学習記録'}],shoken:'Bの完成文'}],settings:{apiKey:'old-secret'}})]]);
   const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
   const pending=[];
   const fakeFetch=(url,opts)=>new Promise(resolve=>pending.push({opts,resolve:out=>resolve({ok:true,json:async()=>({content:[{type:'text',text:out}]})})}));
   class Controller{constructor(){this.signal={aborted:false};}abort(){this.signal.aborted=true;}}
-  const copied=[],nav={clipboard:{writeText:async t=>{copied.push(t);}}};
+  const copied=[],nav={onLine:true,clipboard:{writeText:async t=>{copied.push(t);}}};
   new Function('window','document','localStorage','confirm','fetch','navigator','setTimeout','clearTimeout','AbortController',app)(win,doc,storage,()=>true,fakeFetch,nav,()=>1,()=>{},Controller);
   const archive=()=>JSON.parse(storage.getItem('shabetteShoken_v4'));const st=()=>m.exports.project(archive());
   const approve=()=>{els.externalConsent.checked=true;els.externalConsent.onchange();els.externalApprove.onclick();};
   const speech=(r,t)=>r.onresult({resultIndex:0,results:[{isFinal:true,0:{transcript:t}}]});
-  return {els,tabs,recs,st,archive,pending,copied,approve,speech,storage,win};
+  return {els,tabs,recs,st,archive,pending,copied,approve,speech,storage,win,nav,events};
 }
 async function checkWorkflow(h,assert){
   const {els:e,recs,st,pending,copied,approve,speech}=h;
@@ -115,5 +115,15 @@ async function checkWorkflow(h,assert){
   assert(h.storage.getItem('shabetteShoken_v4')===before,'malformed restore leaves storage');
   e.importFile.files=[{size:10,text:async()=>JSON.stringify({app:'shabette-shoken',version:4,...old})}];await e.importFile.onchange();
   assert(h.archive().classes.length===old.classes.length&&h.archive().activeClassId===oldId,'verified restore replaces full archive');
+  e.homeSettings.onclick();e.schoolRules.value='友だち → 友達';e.saveSchoolRules.onclick();
+  assert(st().settings.schoolRules[0].to==='友達','school rules persist');
+  e.homeFinish.onclick();e.shokenDraft.value='友だちと協力しました。';e.shokenDraft.oninput();e.checkOneDraft.onclick();
+  assert(e.oneDraftIssues.children.some(x=>x.textContent.includes('学校の表記ルール')),'individual local proof');
+  e.shokenDraft.value='友達と協力しました。';e.shokenDraft.oninput();assert(e.oneDraftIssues.hidden,'editing invalidates old proofreading');
+  h.nav.onLine=false;h.events.offline();
+  assert(e.micBtn.disabled&&e.refineBtn.disabled&&e.testKeyBtn.disabled&&e.networkStatus.dataset.offline==='true','offline remote operations disabled');
+  e.homeRecord.onclick();e.inputArea.value='オフラインで保存する記録';e.inputArea.oninput();e.addMemoBtn.onclick();
+  assert(st().students[0].memos.some(m=>m.text==='オフラインで保存する記録'),'offline manual memo persists');
+  h.nav.onLine=true;h.events.online();assert(!e.micBtn.disabled&&e.networkStatus.dataset.offline==='false','online mode restored');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});

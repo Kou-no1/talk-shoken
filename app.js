@@ -204,6 +204,7 @@ function renderMask(){
   $('maskInfo').textContent=r.count?'推敲前に自動マスク候補 '+r.count+'件（要確認）':'外部利用前に個人情報を確認';
 }
 function renderCount(){
+  $('oneDraftIssues').replaceChildren();$('oneDraftIssues').hidden=true;
   const n=C.count($('shokenDraft').value),target=state.settings.targetChars,lo=Math.ceil(target*.85),hi=Math.floor(target*1.15);
   $('charNow').textContent=n;$('charTarget').textContent=target;$('draftKind').textContent=state.settings.kind+' ／ '+state.settings.tone+' ／ 目標 '+target+'字';
   const r=n===0?'empty':n<lo?'under':n>hi?'over':'ok';
@@ -256,16 +257,17 @@ $('doneBtn').onclick=()=>{
 $('completeDraft').onclick=()=>$('doneBtn').onclick();
 $('copyDraft').onclick=()=>{const s=cur();if(s?.shoken.trim())copyText(s.shoken,'完成文');else toast('所見が空欄です',true);};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function isOnline(){return navigator.onLine!==false;}
 function renderMic(){
-  $('micBtn').disabled=!SR||!cur();$('micBtn').classList.toggle('rec',!!voice&&!voice.stopping);$('micBtn').setAttribute('aria-pressed',String(!!voice&&!voice.stopping));
-  $('micLabel').textContent=!SR?'音声認識非対応・手入力できます':voice?(voice.stopping?'停止処理中…':'音声認識中… タップして停止'):'タップして話す';
+  $('micBtn').disabled=!SR||!cur()||!isOnline();$('micBtn').classList.toggle('rec',!!voice&&!voice.stopping);$('micBtn').setAttribute('aria-pressed',String(!!voice&&!voice.stopping));
+  $('micLabel').textContent=!isOnline()?'オフライン：手入力で記録できます':!SR?'音声認識非対応・手入力できます':voice?(voice.stopping?'停止処理中…':'音声認識中… タップして停止'):'タップして話す';
   $('micLabel').classList.toggle('rec',!!voice&&!voice.stopping);$('micAction').textContent=voice?(voice.stopping?'停止処理中':'話すのを止める'):'話して記録する';renderDone();
 }
 function abortVoice(){
   const v=voice;voice=null;if(v){try{v.rec.abort();}catch(e){}}$('interim').textContent='';renderMic();
 }
 function startVoice(){
-  const s=cur();if(!s||!SR)return;
+  const s=cur();if(!s||!SR||!isOnline())return;
   if(!voiceAllowed){if(!confirm('音声認識はブラウザ・OSにより外部サーバーに音声を送信する場合があります。実名や識別情報を話さず、学校の利用ルールに従って使用しますか？'))return;voiceAllowed=true;}
   try{
     const rec=new SR(),v={sid:s.id,rec,stopping:false};voice=v;
@@ -294,7 +296,7 @@ function maskedSource(s){
   return '【観察記録・下書き】\n'+C.mask(raw,C.knownStudents(archive,state),s.id).masked+(extra?'\n\n【学校の追加条件】\n'+C.mask(extra,C.knownStudents(archive,state),s.id).masked:'');
 }
 function updateMode(){
-  $('refineBtn').hidden=!sessionKey;$('refineCopyBtn').hidden=false;$('refineCopyBtn').classList.toggle('copy-primary',!sessionKey);$('refineBtn').disabled=!!activeRequest;$('againBtn').disabled=!!activeRequest;
+  $('refineBtn').hidden=!sessionKey;$('refineCopyBtn').hidden=false;$('refineCopyBtn').classList.toggle('copy-primary',!sessionKey);$('refineBtn').disabled=!!activeRequest||!isOnline();$('againBtn').disabled=!!activeRequest||!isOnline();$('testKeyBtn').disabled=!isOnline();
   $('refineBtn').classList.toggle('loading',!!activeRequest);$('refineLabel').textContent=activeRequest?'推敲中…':'AIで推敲する';
 }
 function cancelAI(){const r=activeRequest;activeRequest=null;if(r)r.controller.abort();updateMode();}
@@ -307,7 +309,7 @@ async function callApi(body,controller,key){
   }finally{clearTimeout(timer);}
 }
 function refine(){
-  const s=cur();if(!s||!sessionKey||activeRequest)return;
+  const s=cur();if(!s||!sessionKey||activeRequest||!isOnline())return;
   if(voice){toast('音声認識を停止してから推敲してください',true);return;}
   const raw=maskedSource(s);if(!raw){toast('記録を選択するか下書きを入力してください',true);return;}
   const system=C.prompt(state.settings),sid=s.id,key=sessionKey,model=state.settings.model;
@@ -336,6 +338,8 @@ $('applyBtn').onclick=()=>{
 };
 $('undoBtn').onclick=()=>{const s=cur();if(!s||!undos.has(s.id))return;const prev=undos.get(s.id),ok=saveDraft(s,prev);savedMessage('反映を取り消しました',ok);};
 function fillSettings(){
+  $('schoolRules').value=(state.settings.schoolRules||[]).map(r=>r.from+' → '+r.to).join('\n');
+  $('schoolRuleCount').textContent=(state.settings.schoolRules||[]).length+'件のルールを保存済み（全学級共通）';
   $('apiKey').value=sessionKey;$('apiKey').type='password';$('modelSel').value=state.settings.model;$('targetChars').value=state.settings.targetChars;$('toneSel').value=state.settings.tone;$('extraInst').value=state.settings.extra;
   buttonGroup('kindChoices',C.kinds,state.settings.kind,v=>{state.settings.kind=v;changeSettings();});
   buttonGroup('modelChoices',['高速・Haiku','高品質・Sonnet'],state.settings.model===C.models[0]?'高速・Haiku':'高品質・Sonnet',v=>{state.settings.model=C.models[v==='高速・Haiku'?0:1];changeSettings();});
@@ -346,7 +350,7 @@ function changeSettings(){const draftKey=$('apiKey').value;cancelAI();clearBatch
 $('keyToggle').onclick=()=>{$('apiKey').type=$('apiKey').type==='password'?'text':'password';};
 $('saveKeyBtn').onclick=()=>{cancelAI();sessionKey=$('apiKey').value.trim();updateMode();toast(sessionKey?'このページ内でAPIキーを使用します':'APIキーを消去しました');};
 $('testKeyBtn').onclick=async()=>{
-  const key=$('apiKey').value.trim();if(!key){toast('APIキーを入力してください',true);return;}
+  if(!isOnline()){toast('オフラインです。接続後に試してください',true);return;}const key=$('apiKey').value.trim();if(!key){toast('APIキーを入力してください',true);return;}
   if(!confirm('Anthropic APIに接続確認用の「OK」のみを送信します。児童データは送信しません。API利用料金が発生する場合があります。続けますか？'))return;
   $('testKeyBtn').disabled=true;
   try{await callApi({model:state.settings.model,max_tokens:16,messages:[{role:'user',content:'OK'}]},new AbortController(),key);toast('接続を確認しました。使用するにはキーを設定してください。');}
@@ -357,6 +361,23 @@ $('modelSel').onchange=()=>{state.settings.model=$('modelSel').value;changeSetti
 $('targetChars').onchange=()=>{state.settings.targetChars=Math.max(40,Math.min(400,Math.round(Number($('targetChars').value)||120)));changeSettings();};
 $('toneSel').onchange=()=>{state.settings.tone=$('toneSel').value;changeSettings();};
 $('extraInst').onchange=()=>{state.settings.extra=$('extraInst').value.slice(0,2000);changeSettings();};
+$('saveSchoolRules').onclick=()=>{
+  try{
+    if(locked)throw Error('保存状態を確認してください');
+    const rows=C.parseRules($('schoolRules').value);state.settings.schoolRules=rows;cancelAI();clearBatch();results.clear();
+    const ok=persist();fillSettings();renderCount();renderResult();savedMessage(rows.length+'件の表記ルールを保存しました',ok);
+  }catch(e){toast(e.message||'表記ルールを確認してください',true);}
+};
+$('clearSchoolRules').onclick=()=>{
+  if(!confirm('学校の表記ルールをすべて削除しますか？ 所見本文は変更しません。'))return;
+  $('schoolRules').value='';$('saveSchoolRules').onclick();
+};
+$('checkOneDraft').onclick=()=>{
+  const s=cur();if(!s)return;
+  const flags=C.proofText(s.shoken,state.settings,C.knownStudents(archive,state),s.id),list=$('oneDraftIssues');list.replaceChildren();
+  for(const issue of flags.length?flags:['設定したルールでは確認候補がありません。事実と内容は先生が確認してください。']){const p=document.createElement('p');p.textContent=issue;list.append(p);}
+  list.hidden=false;
+};
 function resetTransient(){closeBackup();abortVoice();cancelAI();closePreview();clearBatch();checks.clear();results.clear();undos.clear();}
 $('clearAllBtn').onclick=()=>{
   if(!confirm('すべての名簿・メモ・完成文・APIキーを消去しますか？')||!confirm('この操作は取り消せません。本当に消去しますか？'))return;
@@ -556,9 +577,16 @@ $('importFile').onchange=async()=>{
   }catch(e){if(epoch===backupEpoch)toast('読み込めません：'+(e.message||'形式が不正です'),true);}
   finally{$('importFile').value='';}
 };
+function networkChanged(){
+  if(!isOnline()){abortVoice();cancelAI();closePreview();}
+  renderMic();updateMode();
+  $('networkStatus').textContent=isOnline()?'オンライン':'オフライン：手入力・保存・校正・書き出しが利用できます';
+  $('networkStatus').dataset.offline=String(!isOnline());
+}
+window.addEventListener('online',networkChanged);window.addEventListener('offline',networkChanged);
 window.addEventListener('beforeunload',e=>{if(saveFailed){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',()=>{closeBackup();abortVoice();cancelAI();clearBatch();sessionKey='';$('apiKey').value='';});
 window.addEventListener('storage',e=>{if((e.key===KEY||e.key===LEGACY||e.key===OLD||e.key===null)&&!locked){locked=true;saveFailed=true;storageMessage('別のタブで保存内容が変わりました。上書きを停止しました。必要ならJSONを保存してから再読み込みしてください。',true);}});
 function renderAll(){renderProgress();renderChips();renderEditor();renderExport();if(activeTab==='review'){renderBatch();renderQuality(false);}}
-load();selectedId=state.students[0]?.id??null;fillRoster();fillSettings();renderAll();switchTab('home');
+load();selectedId=state.students[0]?.id??null;fillRoster();fillSettings();renderAll();switchTab('home');networkChanged();
 })();
