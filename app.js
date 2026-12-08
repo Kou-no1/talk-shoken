@@ -104,7 +104,7 @@ $('cloneRoster').onclick=()=>{
     if(!confirm(contextLabel()+' の名簿 '+c.students.length+'名を '+C.className(c)+' に複製します。観察記録・所見・完成状態は引き継ぎません。よろしいですか？'))return;
     if(rosterChanged())fillRoster();
     archive.classes.push(c);changeContext(c.id,'未分類');switchTab('roster');
-    toast('名簿を引き継ぎました。出席番号と氏名を確認してください。');
+    savedMessage('名簿を引き継ぎました。出席番号と氏名を確認してください。',!saveFailed);
   }catch(e){toast(e.message||'名簿を確認してください',true);}
 };
 function renderTimeline(){
