@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('../core.js');
+let seq=0;const id=()=> 'id'+ ++seq,today='2026/12/08';
+test('旧版データを維持しAPIキーを保存しない',()=>{const s=C.normalize({students:[{name:'山田 太郎',text:'観察',done:true}],settings:{apiKey:'secret',targetChars:999}},id,today);assert.equal(s.students[0].memos[0].text,'観察');assert.equal(s.students[0].done,false);assert.equal(s.settings.apiKey,undefined);assert.equal(s.settings.targetChars,120);});
+test('同姓同名は番号で区別し番号重複を拒否',()=>{const r=C.parseRoster('１\t山田太郎\n2 山田太郎');assert.equal(r.length,2);assert.throws(()=>C.parseRoster('1 A\n1 B'));assert.throws(()=>C.parseRoster('山田太郎\n山田太郎'));});
+test('名簿更新で記録を引き継ぐ',()=>{const s=C.normalize({students:[{name:'山田 太郎',num:'1',pending:'メモ',shoken:'下書き'}]},id,today);const r=C.reconcile(s.students,C.parseRoster('2 山田 太郎'),id);assert.equal(r.students[0].id,s.students[0].id);assert.equal(r.students[0].pending,'メモ');assert.equal(r.removed.length,0);});
+test('氏名マスクは空白と敬称、曖昧な姓を処理',()=>{const s=[{id:'a',name:'山田 太郎'},{id:'b',name:'山田 花子'}];assert.equal(C.mask('山田　太郎君と山田 花子さん、山田さん',s,'a').masked,'本児と友達、児童');});
+test('Excel数式注入と行・列崩れを抑制',()=>{assert.equal(C.tsv([{name:'=A',shoken:'@x\nnext'}]),"'=A\t'@x next");});
+test('不正なバックアップを拒否しIDを正規化',()=>{assert.throws(()=>C.normalize({students:[{name:'A',memos:{}}]},id,today));const s=C.normalize({students:[{id:'"><x>',name:'A',memos:[{id:'"><x>',text:'内容'}]}]},id,today);assert.match(s.students[0].id,/^[A-Za-z0-9_-]+$/);assert.notEqual(s.students[0].id,s.students[0].memos[0].id);});
+test('完成は空欄・未追加メモの存在時に解除',()=>{const s=C.normalize({students:[{name:'A',done:true,shoken:'完成',pending:'未記録'},{name:'B',done:true,shoken:'完成'}]},id,today);assert.equal(C.status(s.students[0]),'draft');assert.equal(C.status(s.students[1]),'done');assert.equal(C.count('𠮷字'),2);});

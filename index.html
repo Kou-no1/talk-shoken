@@ -4,10 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2F5D4D">
-<title>しゃべって所見 | 話すだけで、所見が整う。</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<title>しゃべって所見 | まなびたね</title>
+<meta name="referrer" content="no-referrer">
 <style>
 :root{
   --paper:#F5F6F2; --card:#FCFCFB; --ink:#272D25; --muted:#6C7365;
@@ -211,6 +209,58 @@ textarea.wide:focus{border-color:var(--green);outline:none}
 #toast.error{background:var(--shu-deep)}
 
 footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:var(--muted);text-align:center;line-height:1.8;}
+
+/* v3: デスクトップでは名簿と編集を並べ、スマホでは縦に並べる */
+[hidden]{display:none!important}
+:root{--paper:#f3f6f8;--card:#fff;--ink:#172b36;--muted:#4e626d;--line:#d7e0e5;--green:#235b75;--green-deep:#17465d;--green-tint:#e8f3f8;--shu:#a83f32;--shu-deep:#853124;--shu-tint:#fff2ee;--radius:16px}
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+.brand h1,.eyebrow,.shoken-panel-title,.memo-section-title{font-family:inherit}
+header{padding-top:18px} .head-inner,nav.tabs,main,footer{max-width:1100px}
+main{padding-top:20px} .card{padding:20px} .tabbtn{min-height:48px;font-size:14px}
+#tab-create:not([hidden]){display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:16px;align-items:start}
+#tab-create>.card:first-child{position:sticky;top:14px;max-height:calc(100vh - 32px);overflow:auto}
+#tab-create .card{margin-bottom:0}
+#editor{min-width:0}
+.chips{display:grid;grid-template-columns:1fr;gap:7px;margin-top:12px}
+.chip{text-align:left;min-height:52px;padding:9px 12px;border-radius:12px}
+.chip .mini-hanko{position:static;margin-left:auto;transform:none}
+.chip.sel{box-shadow:inset 4px 0 var(--green)}
+.chip .dot{display:none}
+.chip-status{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.chip.done .chip-status{color:var(--shu-deep)}
+.chip .mini-hanko{display:none!important}
+.workflow-tools,.choice-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.choice-row button,.workflow-tools button{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:700}
+.choice-row button[aria-pressed=true],.workflow-tools button[aria-pressed=true]{background:var(--green-tint);border-color:var(--green);color:var(--green-deep)}
+#studentSearch{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:46px}
+#storageStatus{font-size:12px;margin:0 auto 12px;max-width:1100px;color:var(--muted)}
+#storageStatus[data-error=true]{color:var(--shu-deep);background:var(--shu-tint);border:1px solid #e5c0b7;border-radius:10px;padding:10px}
+.step-label{font-size:14px;font-weight:700;color:var(--green-deep);margin:12px 0 8px}
+.stu-head{flex-wrap:wrap}.stu-name{font-size:21px}
+.done-stamp{transform:none;border-radius:10px;width:auto;height:44px;padding:0 13px;font-size:13px}
+.done-stamp.on{animation:none}
+.memo-item{padding:10px}.memo-item.checked{border-color:var(--green)}
+.memo-header{padding:4px 0;cursor:default;flex-wrap:wrap}
+.memo-header label{display:flex;align-items:center;gap:8px;min-height:42px;flex:1;min-width:0;cursor:pointer}
+.memo-header input{width:20px;height:20px;accent-color:var(--green);flex:none}
+.memo-header .memo-preview{white-space:normal;overflow-wrap:anywhere}
+.memo-del,.memo-save{min-height:40px;padding:7px 12px}
+.memo-item details{font-size:13px}.memo-item summary{cursor:pointer;padding:8px 0}
+.memo-item textarea{width:100%;min-height:88px;padding:10px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+.checked-preview,.result-text{overflow-wrap:anywhere;word-break:normal}
+.charcount[data-range=over],.charcount[data-range=under]{color:var(--shu-deep)}
+.charcount[data-range=ok]{color:var(--green-deep)}
+.refine-row{flex-wrap:wrap}.btn{min-height:48px}
+.privacy-box{background:#eef5f9;border-color:#c9dce7}
+.table-scroll{overflow-x:auto}.exp-table{min-width:490px}
+dialog{position:fixed;inset:0;margin:auto;width:min(680px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:22px;background:#fff;color:var(--ink);box-shadow:0 20px 80px #0004}
+dialog::backdrop{background:#132b3b88} dialog h2{font-size:20px;margin-bottom:10px}
+dialog textarea{width:100%;min-height:180px;padding:12px;border:1px solid var(--line);border-radius:10px;resize:vertical}
+dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12px}
+dialog label{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:12px 0}
+dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
+@media(max-width:760px){#tab-create:not([hidden]){grid-template-columns:1fr}#tab-create>.card:first-child{position:static;max-height:none}.chips{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));max-height:260px;overflow:auto}.card{padding:14px}main{padding:12px 10px 42px}.stu-name{font-size:18px}.chip{font-size:13px}.chip-status{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -234,11 +284,15 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
 </header>
 
 <main>
+  <p id="storageStatus" role="status">端末内保存</p>
 
   <!-- ======== 作成 ======== -->
   <section id="tab-create">
     <div class="card">
-      <div class="eyebrow">児童を選ぶ</div>
+      <div class="eyebrow">1　児童を選ぶ</div>
+      <label class="hint" for="studentSearch">氏名・出席番号で検索</label><input id="studentSearch" type="search" placeholder="例：12、山田" autocomplete="off">
+      <div class="choice-row" id="studentFilters" aria-label="児童の状態で絞り込み"><button type="button" data-filter="all" aria-pressed="true">全員</button><button type="button" data-filter="none" aria-pressed="false">未記録</button><button type="button" data-filter="draft" aria-pressed="false">作業中</button><button type="button" data-filter="done" aria-pressed="false">完成</button></div>
+      <p id="filterCount" class="hint" aria-live="polite"></p>
       <div class="chips" id="chips"></div>
       <div class="empty-roster" id="emptyRoster" hidden>
         まだ名簿がありません。<br><button class="go" id="goRoster">名簿を登録する</button>
@@ -249,9 +303,12 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
       <!-- 児童名 + 済スタンプ -->
       <div class="stu-head">
         <div class="stu-name"><span class="num" id="stuNum"></span><span id="stuName"></span></div>
-        <button class="done-stamp" id="doneBtn" title="完成にする">済</button>
+        <button class="done-stamp" id="doneBtn" title="確認して完成にする" aria-pressed="false">完成にする</button>
       </div>
 
+      <div class="workflow-tools"><button id="prevStudent" type="button">← 前の児童</button><button id="nextStudent" type="button">次の児童 →</button><button id="nextUnfinished" type="button">次の未完成</button></div>
+      <p class="step-label">2　今日の記録</p>
+      <div class="choice-row" id="memoCategories" aria-label="記録の分類"></div>
       <!-- 音声入力エリア -->
       <div class="mic-row">
         <button class="mic-btn" id="micBtn" aria-label="音声入力の開始・停止">
@@ -262,11 +319,11 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
           <div class="interim" id="interim"></div>
         </div>
       </div>
-      <div class="mic-note">💡 名前は言わなくてOK。内容だけ話してください。話し終わったら「メモに追加」を押してください。</div>
+      <div class="mic-note">音声認識はブラウザや設定により外部サービスに送信されます。実名・学校名などの識別情報は話さず、学校の利用ルールに従ってください。手入力のみでも使えます。</div>
 
-      <textarea class="input-area" id="inputArea" placeholder="話した内容がここに入ります。手入力・手修正もできます。"></textarea>
+      <textarea class="input-area" id="inputArea" aria-label="記録メモの入力" placeholder="話した内容がここに入ります。手入力・手修正もできます。"></textarea>
       <div class="input-actions">
-        <span class="mask-info none" id="maskInfo">🔒 氏名マスク: なし</span>
+        <span class="mask-info none" id="maskInfo">氏名マスクは推敲・コピー時に確認</span>
         <button class="btn btn-primary" id="addMemoBtn" style="flex:none;padding:10px 18px;font-size:13.5px;">＋ メモに追加</button>
       </div>
 
@@ -276,28 +333,28 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
           <div class="memo-section-title" style="flex:1">記録メモ</div>
           <span class="select-hint" id="selectHint"></span>
         </div>
-        <div id="memoList"></div>
+        <div class="workflow-tools"><button id="selectAllMemos" type="button">全選択</button><button id="clearMemos" type="button">選択解除</button><button id="useMemos" type="button">選択メモを下書きへ</button></div><div id="memoList"></div>
       </div>
 
       <!-- 所見生成パネル -->
       <div class="shoken-panel" id="shokenPanel">
-        <div class="shoken-panel-title">所見をつくる</div>
+        <div class="shoken-panel-title">3　所見をつくる</div><p id="draftKind" class="hint"></p>
         <div class="checked-meta" id="checkedMeta">チェックしたメモが下に表示されます</div>
         <div class="checked-preview empty" id="checkedPreview">メモにチェックを入れると内容が表示されます</div>
 
-        <textarea class="shoken-textarea" id="shokenDraft" placeholder="所見の完成文。AIで推敲した結果、または手入力で仕上げてください。"></textarea>
+        <textarea class="shoken-textarea" id="shokenDraft" aria-label="所見の下書き・完成文" placeholder="所見の完成文。AIで推敲した結果、または手入力で仕上げてください。"></textarea>
         <div class="under-shoken">
-          <span class="charcount">完成文 <b id="charNow">0</b> 字 / 目標 <span id="charTarget">120</span> 字</span>
+          <span class="charcount">完成文 <b id="charNow">0</b> 字 / 目標 <span id="charTarget">120</span> 字　<span id="rangeLabel"></span></span><button id="copyDraft" class="btn-sub" type="button">完成文をコピー</button>
         </div>
 
         <div class="refine-row">
           <button class="btn btn-primary" id="refineBtn"><span class="spinner"></span><span id="refineLabel">AIで推敲する</span></button>
-          <button class="btn btn-green-outline" id="refineCopyBtn" hidden>🔒 マスク済みコピー</button>
+          <button class="btn btn-green-outline" id="refineCopyBtn" hidden>外部AI用にコピー</button>
         </div>
 
         <div class="result-card" id="resultCard" hidden>
           <div class="result-head">
-            <span class="tag">推敲結果</span>
+            <span class="tag">推敲案（事実確認が必要）</span>
             <span class="cnt"><span id="resultCount">0</span> 字</span>
           </div>
           <div class="result-text" id="resultText"></div>
@@ -317,12 +374,12 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
   <section id="tab-roster" hidden>
     <div class="card">
       <div class="eyebrow">クラスの名簿</div>
-      <p class="hint" style="margin-bottom:10px">1行に1名。「12 山田太郎」形式OK。Excelからの貼り付けもOK。<br><b>名前はこのブラウザ内にのみ保存され、AIには送られません。</b></p>
+      <p class="hint" style="margin-bottom:10px">1行に1名。「12 山田太郎」形式OK。Excelからの貼り付けもOK。<br><b>名簿は端末内に保存します。外部AIに出す内容は必ず送信前に確認してください。</b></p>
       <textarea class="wide" id="rosterInput" placeholder="1 青木そら&#10;2 石井かえで&#10;3 上田りく&#10;…"></textarea>
       <div class="refine-row">
         <button class="btn btn-primary" id="rosterSaveBtn">名簿を登録・更新する</button>
       </div>
-      <p class="hint" style="margin-top:8px">更新時、同じ名前の児童のメモ・完成文はそのまま引き継がれます。</p>
+      <p class="hint" style="margin-top:8px">出席番号と氏名で照合します。同姓同名は異なる出席番号が必要です。氏名・番号の変更や削除は確認してから更新します。</p>
     </div>
   </section>
 
@@ -332,16 +389,18 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
       <div class="eyebrow">AIの設定</div>
       <div class="field">
         <label for="apiKey">Anthropic APIキー</label>
-        <p class="desc">未入力の場合は「🔒 マスク済みコピー」モードで動作します。</p>
+        <p class="desc">任意。APIキーはページを閉じるまでのメモリ内だけで使用します。学校で承認されたサービスのみ利用してください。</p>
         <div class="key-row">
           <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
           <button class="btn btn-ghost" id="keyToggle" title="表示切替">👁</button>
         </div>
         <div class="refine-row">
-          <button class="btn btn-primary" id="saveKeyBtn" style="flex:1">キーを保存</button>
+          <button class="btn btn-primary" id="saveKeyBtn" style="flex:1">このページでキーを使う</button>
           <button class="btn btn-ghost" id="testKeyBtn">接続テスト</button>
         </div>
       </div>
+      <div class="field"><label>所見の種類</label><div class="choice-row" id="kindChoices"></div></div>
+      <div class="field"><label>目標字数の早見</label><div class="choice-row" id="charChoices"></div></div>
       <div class="row2">
         <div class="field">
           <label for="modelSel">モデル</label>
@@ -364,7 +423,7 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
           </select>
         </div>
         <div class="field">
-          <label for="extraInst">学校独自の追加指示(任意)</label>
+          <label for="extraInst">学校独自の追加指示（個人情報は入力しない）</label>
           <input type="text" id="extraInst" placeholder="例: 学習面と生活面を1つずつ">
         </div>
       </div>
@@ -372,11 +431,11 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
     <div class="card">
       <div class="privacy-box">
         <div class="t">🔒 個人情報の扱い</div>
-        <b>端末の外に出ないもの:</b>
-        <ul><li>名簿・メモ・APIキー → このブラウザのlocalStorageのみ</li></ul>
+        <b>保存先と注意:</b>
+        <ul><li>名簿・メモ・完成文はこのブラウザのlocalStorage（暗号化されません）。共用端末では使用後に削除してください。</li><li>APIキーはページ内メモリのみ。再読み込みすると消えます。旧版の保存キーは移行時に除去します。</li></ul>
         <b>端末の外に出るもの:</b>
         <ul>
-          <li>AIで推敲する場合: メモ内容を<b>氏名マスク後</b>にAnthropic APIへ送信</li>
+          <li>AIで推敲する場合: 送信前のプレビューで確認・承認した文章をAnthropic APIへ送信（氏名マスクは補助であり、匿名化を保証しません）</li>
           <li>音声 → ブラウザの音声認識(Chromeの場合Googleサーバー)で文字化。<b>名前を口に出さない運用</b>を推奨。</li>
         </ul>
       </div>
@@ -394,16 +453,16 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
     <div class="card">
       <div class="eyebrow">書き出し</div>
       <div class="exp-btns">
-        <button class="btn btn-primary" id="copyAllBtn" style="flex:1">全員分の完成文をコピー(Excel用)</button>
+        <button class="btn btn-primary" id="copyAllBtn" style="flex:1">全員分をコピー（Excel用）</button><button class="btn btn-green-outline" id="copyDoneBtn" type="button">完成のみコピー</button>
       </div>
       <p class="hint" style="margin-bottom:16px">名簿順に「名前 + 完成文」をタブ区切りでコピーします。</p>
 
       <div class="ai-paste-box">
         <div class="ai-paste-head">
           <span class="ai-paste-tag">🤖 Claude.ai / ChatGPT に貼り付けて推敲</span>
-          <span class="hint">APIキー不要・無料</span>
+          <span class="hint">APIキー不要（外部サービスの条件に従う）</span>
         </div>
-        <p class="hint" style="margin:6px 0 10px">全員分のメモを<b>氏名マスク</b>してコピーします。AIに貼り付けて「通知表の所見として整えてください」と依頼するだけ。</p>
+        <p class="hint" style="margin:6px 0 10px">氏名マスクは補助です。学校名・家庭事情などの識別情報も含め、コピー前に必ず内容を確認してください。児童番号は下の一覧の対応番号です。名簿変更前に照合してください。</p>
         <div class="exp-btns">
           <button class="btn btn-green-outline" id="copyMaskedAllBtn">🔒 全員分メモ(氏名マスク済み)をコピー</button>
         </div>
@@ -415,10 +474,10 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
         </details>
       </div>
 
-      <table class="exp-table" style="margin-top:16px">
+      <div class="table-scroll"><table class="exp-table" style="margin-top:16px">
         <thead><tr><th>児童</th><th>完成文</th><th>コピー</th></tr></thead>
         <tbody id="exportBody"></tbody>
-      </table>
+      </table></div>
     </div>
     <div class="card">
       <div class="eyebrow">バックアップ</div>
@@ -434,734 +493,12 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
 </main>
 
 <footer>
-  名簿・メモ・APIキーはこのブラウザ内にのみ保存されます。<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v3.0<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
+<dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>
 
-<script>
-'use strict';
-/* ============================================================
-   しゃべって所見 v2
-   データ構造:
-   student = { id, num, name, memos: [{id,date,text}], shoken:'', done:false }
-   旧v1(text付き)からの自動マイグレーション対応
-   ============================================================ */
-
-const LSKEY = 'shabetteShoken_v2';
-let memStore = null;
-const store = {
-  get(k){ try{ return localStorage.getItem(k||LSKEY); }catch(e){ return k ? null : memStore; } },
-  set(v,k){ try{ localStorage.setItem(k||LSKEY,v); }catch(e){ if(!k) memStore=v; } },
-  del(k){ try{ localStorage.removeItem(k||LSKEY); }catch(e){ if(!k) memStore=null; } }
-};
-
-const DEFAULT_SETTINGS = {
-  apiKey:'', model:'claude-haiku-4-5-20251001', targetChars:120, tone:'です・ます調', extra:''
-};
-
-function todayStr(){
-  const d = new Date();
-  return d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0');
-}
-
-function migrateStudent(s){
-  // v1: { id, num, name, text, done } → v2: memos配列 + shoken
-  if(Array.isArray(s.memos)) return s; // already v2
-  const memos = [];
-  if((s.text||'').trim()){
-    memos.push({ id: uid(), date: todayStr(), text: s.text.trim() });
-  }
-  return { id: s.id, num: s.num||'', name: s.name, memos, shoken: s.shoken||'', done: !!s.done };
-}
-
-function loadState(){
-  try{
-    // v2 storage
-    const raw2 = store.get(LSKEY);
-    if(raw2){
-      const s = JSON.parse(raw2);
-      return {
-        students: (s.students||[]).map(migrateStudent),
-        settings: Object.assign({}, DEFAULT_SETTINGS, s.settings||{})
-      };
-    }
-    // v1 fallback
-    const raw1 = store.get('shabetteShoken_v1');
-    if(raw1){
-      const s = JSON.parse(raw1);
-      return {
-        students: (s.students||[]).map(migrateStudent),
-        settings: Object.assign({}, DEFAULT_SETTINGS, s.settings||{})
-      };
-    }
-  }catch(e){}
-  return { students:[], settings: Object.assign({}, DEFAULT_SETTINGS) };
-}
-
-let state = loadState();
-function saveState(){ store.set(JSON.stringify(state)); }
-
-function uid(){
-  return (window.crypto&&crypto.randomUUID) ? crypto.randomUUID()
-    : 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-}
-
-// ---------- DOM ----------
-const $ = id => document.getElementById(id);
-const els = {
-  doneCount:$('doneCount'), totalCount:$('totalCount'),
-  chips:$('chips'), emptyRoster:$('emptyRoster'), goRoster:$('goRoster'),
-  editor:$('editor'), stuNum:$('stuNum'), stuName:$('stuName'), doneBtn:$('doneBtn'),
-  micBtn:$('micBtn'), micLabel:$('micLabel'), interim:$('interim'),
-  inputArea:$('inputArea'), maskInfo:$('maskInfo'), addMemoBtn:$('addMemoBtn'),
-  memoList:$('memoList'), selectHint:$('selectHint'),
-  shokenPanel:$('shokenPanel'), checkedMeta:$('checkedMeta'), checkedPreview:$('checkedPreview'),
-  shokenDraft:$('shokenDraft'), charNow:$('charNow'), charTarget:$('charTarget'),
-  refineBtn:$('refineBtn'), refineLabel:$('refineLabel'), refineCopyBtn:$('refineCopyBtn'),
-  resultCard:$('resultCard'), resultText:$('resultText'), resultCount:$('resultCount'),
-  applyBtn:$('applyBtn'), againBtn:$('againBtn'),
-  undoRow:$('undoRow'), undoBtn:$('undoBtn'),
-  rosterInput:$('rosterInput'), rosterSaveBtn:$('rosterSaveBtn'),
-  apiKey:$('apiKey'), keyToggle:$('keyToggle'), saveKeyBtn:$('saveKeyBtn'), testKeyBtn:$('testKeyBtn'),
-  modelSel:$('modelSel'), targetChars:$('targetChars'), toneSel:$('toneSel'), extraInst:$('extraInst'),
-  clearAllBtn:$('clearAllBtn'),
-  exportBody:$('exportBody'), copyAllBtn:$('copyAllBtn'),
-  copyMaskedAllBtn:$('copyMaskedAllBtn'), copyMaskedWithPromptBtn:$('copyMaskedWithPromptBtn'),
-  downloadBtn:$('downloadBtn'), importBtn:$('importBtn'), importFile:$('importFile'),
-  toast:$('toast')
-};
-
-let selectedId = null;
-const resultMap = {};
-let undoBuf = null;
-
-function cur(){ return state.students.find(s => s.id === selectedId) || null; }
-
-// ---------- toast ----------
-let toastTimer = null;
-function toast(msg, type){
-  els.toast.textContent = msg;
-  els.toast.className = type==='error' ? 'show error' : 'show';
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { els.toast.className=''; }, 2800);
-}
-function escHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-// ---------- タブ ----------
-const tabBtns = Array.from(document.querySelectorAll('.tabbtn'));
-function switchTab(name){
-  stopRec();
-  tabBtns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab===name)));
-  ['create','roster','settings','export'].forEach(t => { $('tab-'+t).hidden = (t!==name); });
-  if(name==='export') renderExport();
-  if(name==='roster') fillRosterInput();
-}
-tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-els.goRoster.addEventListener('click', () => switchTab('roster'));
-
-// ---------- 名簿 ----------
-function parseRosterLine(line){
-  const t = line.trim(); if(!t) return null;
-  const m = t.match(/^(\d{1,3})[\s.．、,:：)）\t]*\s*(.+)$/);
-  if(m && m[2] && m[2].trim()) return { num:m[1], name:m[2].trim() };
-  return { num:'', name:t };
-}
-function fillRosterInput(){
-  if(els.rosterInput.value.trim()) return;
-  els.rosterInput.value = state.students.map(s => (s.num?s.num+' ':'')+s.name).join('\n');
-}
-function registerRoster(){
-  const lines = els.rosterInput.value.split('\n');
-  const parsed=[]; const seen=new Set();
-  for(const line of lines){
-    const p = parseRosterLine(line); if(!p) continue;
-    if(seen.has(p.name)) continue; seen.add(p.name); parsed.push(p);
-  }
-  if(parsed.length===0){ toast('名前が読み取れませんでした','error'); return; }
-  const oldByName={};
-  state.students.forEach(s => { oldByName[s.name]=s; });
-  const removedWithMemo = state.students.filter(s => !seen.has(s.name) && (s.memos||[]).length>0);
-  if(removedWithMemo.length>0){
-    if(!confirm('新しい名簿にない児童 '+removedWithMemo.length+' 名のメモが削除されます。続けますか?')) return;
-  }
-  state.students = parsed.map(p => {
-    const old = oldByName[p.name];
-    return old
-      ? { id:old.id, num:p.num, name:p.name, memos:old.memos||[], shoken:old.shoken||'', done:!!old.done }
-      : { id:uid(), num:p.num, name:p.name, memos:[], shoken:'', done:false };
-  });
-  if(!state.students.some(s => s.id===selectedId)) selectedId=null;
-  saveState(); renderAll(); switchTab('create');
-  toast(state.students.length+'名を登録しました');
-}
-els.rosterSaveBtn.addEventListener('click', registerRoster);
-
-// ---------- 描画 ----------
-function statusOf(s){
-  if(s.done) return 'done';
-  if((s.shoken||'').trim() || (s.memos||[]).length>0) return 'has-memo';
-  return 'none';
-}
-function renderProgress(){
-  els.totalCount.textContent = state.students.length;
-  els.doneCount.textContent = state.students.filter(s=>s.done).length;
-}
-function renderChips(){
-  els.chips.innerHTML='';
-  const has = state.students.length>0;
-  els.emptyRoster.hidden = has;
-  state.students.forEach(s => {
-    const b = document.createElement('button');
-    const st = statusOf(s);
-    b.className = 'chip'+(s.id===selectedId?' sel':'')+(s.done?' done':'')+(st==='has-memo'&&!s.done?' has-memo':'');
-    b.innerHTML = (s.num?'<span class="num">'+escHtml(s.num)+'</span>':'') +
-      '<span class="dot"></span><span>'+escHtml(s.name)+'</span>' +
-      '<span class="mini-hanko">済</span>';
-    b.addEventListener('click', () => selectStudent(s.id));
-    els.chips.appendChild(b);
-  });
-}
-function selectStudent(id){
-  stopRec();
-  selectedId = id;
-  undoBuf = null;
-  renderChips();
-  renderEditor();
-}
-
-// ---------- エディタ描画 ----------
-function renderEditor(){
-  const s = cur();
-  els.editor.hidden = !s;
-  if(!s) return;
-  els.stuNum.textContent = s.num ? s.num+'番' : '';
-  els.stuName.textContent = s.name;
-  els.doneBtn.classList.toggle('on', !!s.done);
-  els.inputArea.value = '';
-  els.interim.textContent = '';
-  els.shokenDraft.value = s.shoken || '';
-  els.charTarget.textContent = state.settings.targetChars;
-  els.resultCard.hidden = !resultMap[s.id];
-  if(resultMap[s.id]){
-    els.resultText.textContent = resultMap[s.id];
-    els.resultCount.textContent = resultMap[s.id].length;
-  }
-  els.undoRow.hidden = true;
-  updateMaskInfo();
-  renderMemos();
-  updateCheckedPreview();
-  updateShokenCounts();
-}
-
-function updateMaskInfo(){
-  const text = els.inputArea.value;
-  const s = cur();
-  if(!s || !text.trim()){
-    els.maskInfo.textContent = '🔒 氏名マスク: なし'; els.maskInfo.className='mask-info none'; return;
-  }
-  const r = maskText(text, s.id);
-  if(r.count>0){ els.maskInfo.textContent='🔒 氏名 '+r.count+' 件を自動マスクして送信'; els.maskInfo.className='mask-info'; }
-  else{ els.maskInfo.textContent='🔒 氏名マスク: なし'; els.maskInfo.className='mask-info none'; }
-}
-els.inputArea.addEventListener('input', updateMaskInfo);
-
-// ---------- 氏名マスク ----------
-function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
-function nameVariants(name){
-  const n=name.trim(); const parts=n.split(/[\s\u3000]+/).filter(Boolean); const set=new Set();
-  const joined=parts.join(''); if(joined.length>=2) set.add(joined);
-  if(parts.length>1){ for(const p of parts){ if(p.length>=2) set.add(p); } }
-  return Array.from(set);
-}
-function buildMaskEntries(){
-  const entries=[];
-  for(const st of state.students){ for(const v of nameVariants(st.name)) entries.push({v,sid:st.id}); }
-  entries.sort((a,b)=>b.v.length-a.v.length); return entries;
-}
-function maskText(text, selectedSid){
-  let masked=text, count=0;
-  const hon='(?:さん|くん|君|ちゃん|さま|様)?';
-  for(const e of buildMaskEntries()){
-    const re=new RegExp(escRe(e.v)+hon,'g');
-    masked=masked.replace(re,()=>{ count++; return e.sid===selectedSid?'本児':'友達'; });
-  }
-  return {masked,count};
-}
-
-// ---------- メモ追加 ----------
-els.addMemoBtn.addEventListener('click', () => {
-  const s = cur(); if(!s) return;
-  const text = els.inputArea.value.trim();
-  if(!text){ toast('内容を入力または音声入力してください'); return; }
-  const memo = { id:uid(), date:todayStr(), text };
-  s.memos.push(memo);
-  saveState();
-  els.inputArea.value = '';
-  updateMaskInfo();
-  renderMemos();
-  renderChips();
-  renderProgress();
-  toast('メモを追加しました');
-});
-
-// ---------- メモ一覧描画 ----------
-// チェック状態はメモリ管理(IDセット)
-const checkedMemoIds = new Set();
-
-function renderMemos(){
-  const s = cur();
-  const list = els.memoList;
-  list.innerHTML = '';
-  if(!s || s.memos.length===0){
-    list.innerHTML = '<div class="memo-empty">まだメモがありません。<br>音声入力して「メモに追加」を押してください。</div>';
-    const n = checkedMemoIds.size;
-    els.selectHint.textContent = '';
-    return;
-  }
-  // 日付降順
-  const sorted = [...s.memos].sort((a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-  sorted.forEach(memo => {
-    const isChecked = checkedMemoIds.has(memo.id);
-    const div = document.createElement('div');
-    div.className = 'memo-item' + (isChecked?' checked':'');
-    div.dataset.id = memo.id;
-    div.innerHTML =
-      '<div class="memo-header">' +
-        '<div class="memo-cb"><svg viewBox="0 0 12 9"><polyline points="1,4 4.5,8 11,1"/></svg></div>' +
-        '<span class="memo-date">'+escHtml(memo.date)+'</span>' +
-        '<span class="memo-preview">'+escHtml(memo.text.slice(0,40))+(memo.text.length>40?'…':'')+'</span>' +
-        '<div class="memo-actions"><button class="memo-del" data-del="'+memo.id+'">削除</button></div>' +
-      '</div>' +
-      '<div class="memo-body">' +
-        '<textarea data-edit="'+memo.id+'">'+escHtml(memo.text)+'</textarea>' +
-        '<button class="memo-save" data-save="'+memo.id+'">変更を保存</button>' +
-      '</div>';
-    list.appendChild(div);
-  });
-  updateSelectHint();
-}
-
-function updateSelectHint(){
-  const s = cur(); if(!s) return;
-  const total = s.memos.length;
-  const checked = s.memos.filter(m => checkedMemoIds.has(m.id)).length;
-  els.selectHint.textContent = checked>0 ? checked+'/'+total+' 件選択中' : total+'件';
-}
-
-// メモ一覧クリックイベント（チェック・削除・編集・保存）
-els.memoList.addEventListener('click', e => {
-  const s = cur(); if(!s) return;
-
-  // 削除
-  const delBtn = e.target.closest('[data-del]');
-  if(delBtn){
-    e.stopPropagation();
-    const id = delBtn.dataset.del;
-    if(!confirm('このメモを削除しますか?')) return;
-    s.memos = s.memos.filter(m => m.id!==id);
-    checkedMemoIds.delete(id);
-    saveState(); renderMemos(); updateCheckedPreview(); renderChips(); renderProgress();
-    return;
-  }
-
-  // 保存
-  const saveBtn = e.target.closest('[data-save]');
-  if(saveBtn){
-    e.stopPropagation();
-    const id = saveBtn.dataset.save;
-    const ta = els.memoList.querySelector('[data-edit="'+id+'"]');
-    const memo = s.memos.find(m => m.id===id);
-    if(memo && ta){ memo.text = ta.value; saveState(); renderMemos(); updateCheckedPreview(); toast('メモを保存しました'); }
-    return;
-  }
-
-  // チェック（ヘッダークリック）
-  const header = e.target.closest('.memo-header');
-  if(header){
-    const item = header.closest('.memo-item');
-    const id = item.dataset.id;
-    if(checkedMemoIds.has(id)){ checkedMemoIds.delete(id); item.classList.remove('checked'); }
-    else{ checkedMemoIds.add(id); item.classList.add('checked'); }
-    // open/close
-    item.classList.toggle('open', !item.classList.contains('open'));
-    updateSelectHint();
-    updateCheckedPreview();
-    return;
-  }
-});
-
-// ---------- チェック済みプレビュー ----------
-function updateCheckedPreview(){
-  const s = cur(); if(!s){ return; }
-  const checked = s.memos.filter(m => checkedMemoIds.has(m.id))
-    .sort((a,b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-  if(checked.length===0){
-    els.checkedPreview.textContent = 'メモにチェックを入れると内容が表示されます';
-    els.checkedPreview.classList.add('empty');
-    els.checkedMeta.textContent = 'チェックしたメモが下に表示されます';
-  } else {
-    const text = checked.map(m => '【'+m.date+'】\n'+m.text).join('\n\n');
-    els.checkedPreview.textContent = text;
-    els.checkedPreview.classList.remove('empty');
-    els.checkedMeta.textContent = checked.length+'件のメモを選択中 ↓';
-  }
-}
-
-// ---------- 完成文 ----------
-function updateShokenCounts(){
-  els.charNow.textContent = els.shokenDraft.value.length;
-}
-els.shokenDraft.addEventListener('input', () => {
-  const s = cur(); if(!s) return;
-  s.shoken = els.shokenDraft.value;
-  saveState(); updateShokenCounts(); renderChips(); renderProgress();
-});
-els.doneBtn.addEventListener('click', () => {
-  const s = cur(); if(!s) return;
-  s.done = !s.done; saveState();
-  els.doneBtn.classList.toggle('on', s.done);
-  renderChips(); renderProgress();
-  if(s.done) toast('「済」にしました');
-});
-
-// ---------- 音声入力 ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null;
-let wantRec = false;
-let recBusy = false;
-
-if(!SR){
-  els.micBtn.style.display='none';
-  els.micLabel.textContent='このブラウザは音声入力非対応です(Chrome/Edgeを使用してください)';
-} else {
-  rec = new SR();
-  rec.lang = 'ja-JP';
-  rec.continuous = false;
-  rec.interimResults = true;
-  rec.maxAlternatives = 1;
-  rec.onstart = () => { recBusy = true; };
-  rec.onresult = e => {
-    let interim = '';
-    for(let i = e.resultIndex; i < e.results.length; i++){
-      const r = e.results[i];
-      if(r.isFinal){ appendSpeech(r[0].transcript); }
-      else { interim += r[0].transcript; }
-    }
-    els.interim.textContent = interim;
-  };
-  rec.onend = () => {
-    recBusy = false;
-    if(wantRec){
-      setTimeout(() => {
-        if(wantRec && !recBusy){ try{ rec.start(); }catch(e){ stopRec(); } }
-      }, 120);
-    } else { updateMicUI(); }
-  };
-  rec.onerror = e => {
-    recBusy = false;
-    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
-      wantRec = false; updateMicUI();
-      toast('マイクの許可が必要です。アドレスバー横の設定からマイクを許可してください', 'error');
-    }
-  };
-}
-
-function appendSpeech(t){
-  const clean = t.replace(/[\s\u3000]+/g, ''); if(!clean) return;
-  if(!cur()) return;
-  els.inputArea.value += clean;
-  updateMaskInfo();
-}
-function updateMicUI(){
-  els.micBtn.classList.toggle('rec', wantRec);
-  els.micLabel.classList.toggle('rec', wantRec);
-  els.micLabel.textContent = wantRec ? '録音中… タップで停止' : 'タップして話す';
-  if(!wantRec) els.interim.textContent = '';
-}
-function startRec(){
-  if(!SR) return;
-  if(!cur()){ toast('先に児童を選択してください'); return; }
-  wantRec = true;
-  updateMicUI();
-  if(!recBusy){ try{ rec.start(); }catch(e){} }
-}
-function stopRec(){
-  if(!wantRec && !recBusy) return;
-  wantRec = false;
-  if(rec && recBusy){ try{ rec.stop(); }catch(e){} }
-  updateMicUI();
-}
-els.micBtn.addEventListener('click', () => { wantRec ? stopRec() : startRec(); });
-
-// ---------- AI推敲 ----------
-function buildSystem(){
-  const n=Number(state.settings.targetChars)||120;
-  const tone=state.settings.tone||'です・ます調';
-  const extra=(state.settings.extra||'').trim();
-  return 'あなたは日本の小学校教員を支援する通知表「所見」専門の推敲アシスタントです。\n\n' +
-  '【絶対に守ること】\n' +
-  '- 下書きにある事実・エピソード・評価だけを使う。新しい事実を創作しない。\n' +
-  '- 「本児」「友達」は主語省略や「友達と」など自然な表現に置き換える。\n' +
-  '- 文体は'+tone+'。通知表として自然で温かく、成長を認める表現にする。\n' +
-  '- 課題・否定的内容は努力の過程や今後への期待が伝わる前向きな表現に。\n' +
-  '- 全体で約'+n+'字(±15%)にまとめる。\n' +
-  '- 出力は所見の本文のみ。見出し・前置き・解説・かぎ括弧・改行は付けない。' +
-  (extra?'\n\n【学校独自の追加指示】\n'+extra:'');
-}
-function apiErrMsg(status,data){
-  const raw=(data&&data.error&&data.error.message)?String(data.error.message).slice(0,160):'';
-  if(status===401) return 'APIキーが認証されませんでした。設定を確認してください。'+(raw?'('+raw+')':'');
-  if(status===429) return 'アクセスが集中しています。少し待ってからお試しください。';
-  if(status===529||status===503) return 'AIが混雑中です。少し待ってからお試しください。';
-  return 'エラー('+status+')'+(raw?': '+raw:'');
-}
-function setRefining(on){
-  els.refineBtn.disabled=on;
-  els.refineBtn.classList.toggle('loading',on);
-  els.refineLabel.textContent=on?'推敲中…':'AIで推敲する';
-}
-async function callApi(body){
-  const res=await fetch('https://api.anthropic.com/v1/messages',{
-    method:'POST',
-    headers:{'content-type':'application/json','x-api-key':state.settings.apiKey.trim(),
-      'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify(body)
-  });
-  const data=await res.json().catch(()=>({}));
-  if(!res.ok) throw new Error(apiErrMsg(res.status,data));
-  return data;
-}
-
-function getCheckedText(){
-  const s = cur(); if(!s) return '';
-  const checked = s.memos.filter(m => checkedMemoIds.has(m.id))
-    .sort((a,b)=>a.date.localeCompare(b.date));
-  if(checked.length===0) return '';
-  return checked.map(m=>m.text).join('\n');
-}
-
-async function refine(){
-  const s = cur(); if(!s) return;
-  const raw = getCheckedText() || els.shokenDraft.value.trim();
-  if(!raw){ toast('メモにチェックを入れるか、完成文欄に内容を入力してください'); return; }
-  stopRec(); setRefining(true);
-  try{
-    const masked = maskText(raw, s.id).masked;
-    const data = await callApi({
-      model:state.settings.model, max_tokens:800, system:buildSystem(),
-      messages:[{role:'user',content:'【所見の下書き】\n'+masked}]
-    });
-    let out=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
-    out=out.replace(/^「/,'').replace(/」$/,'').trim();
-    if(!out) throw new Error('応答が空でした。もう一度お試しください。');
-    resultMap[s.id]=out;
-    els.resultText.textContent=out;
-    els.resultCount.textContent=out.length;
-    els.resultCard.hidden=false;
-    els.resultCard.scrollIntoView({behavior:'smooth',block:'nearest'});
-  }catch(err){
-    toast(err&&err.message?err.message:'通信エラー。接続を確認してください','error');
-  }finally{ setRefining(false); }
-}
-els.refineBtn.addEventListener('click', refine);
-els.againBtn.addEventListener('click', refine);
-
-els.refineCopyBtn.addEventListener('click', () => {
-  const s = cur(); if(!s) return;
-  const raw = getCheckedText() || els.shokenDraft.value.trim();
-  if(!raw){ toast('メモにチェックを入れるか、完成文欄に内容を入力してください'); return; }
-  const masked = maskText(raw, s.id).masked;
-  const n=Number(state.settings.targetChars)||120;
-  const tone=state.settings.tone||'です・ます調';
-  const prompt='以下は通知表の所見の下書きです(氏名マスク済み)。\n'+
-    tone+'で約'+n+'字の所見文に整えてください。\n事実を変えず、通知表として自然で温かい表現にしてください。\n\n【所見の下書き】\n'+masked;
-  copyText(prompt, 'マスク済み下書き(プロンプト付き)');
-});
-
-els.applyBtn.addEventListener('click', () => {
-  const s = cur(); if(!s||!resultMap[s.id]) return;
-  undoBuf = { id:s.id, text:s.shoken||'' };
-  s.shoken = resultMap[s.id];
-  els.shokenDraft.value = s.shoken;
-  saveState(); updateShokenCounts(); renderChips(); renderProgress();
-  els.undoRow.hidden=false;
-  toast('完成文に反映しました。確認して「済」スタンプを');
-});
-els.undoBtn.addEventListener('click', () => {
-  const s = cur(); if(!s||!undoBuf||undoBuf.id!==s.id) return;
-  s.shoken = undoBuf.text;
-  els.shokenDraft.value = s.shoken;
-  saveState(); updateShokenCounts(); renderChips(); renderProgress();
-  els.undoRow.hidden=true; undoBuf=null;
-  toast('反映を取り消しました');
-});
-
-// ---------- APIキー切り替え ----------
-function updateRefineMode(){
-  const hasKey = !!state.settings.apiKey.trim();
-  els.refineBtn.hidden = !hasKey;
-  els.refineCopyBtn.hidden = hasKey;
-}
-function fillSettings(){
-  els.apiKey.value = state.settings.apiKey;
-  els.modelSel.value = state.settings.model;
-  if(els.modelSel.value!==state.settings.model) els.modelSel.value='claude-haiku-4-5-20251001';
-  els.targetChars.value = state.settings.targetChars;
-  els.toneSel.value = state.settings.tone;
-  els.extraInst.value = state.settings.extra;
-  updateRefineMode();
-}
-els.keyToggle.addEventListener('click', () => { els.apiKey.type=els.apiKey.type==='password'?'text':'password'; });
-els.saveKeyBtn.addEventListener('click', () => {
-  state.settings.apiKey=els.apiKey.value.trim(); saveState(); updateRefineMode();
-  toast(state.settings.apiKey?'APIキーを保存しました':'APIキーを削除しました');
-});
-els.testKeyBtn.addEventListener('click', async () => {
-  state.settings.apiKey=els.apiKey.value.trim(); saveState();
-  if(!state.settings.apiKey){ toast('APIキーを入力してください','error'); return; }
-  els.testKeyBtn.disabled=true; els.testKeyBtn.textContent='確認中…';
-  try{
-    await callApi({model:state.settings.model,max_tokens:16,messages:[{role:'user',content:'OKとだけ返してください。'}]});
-    toast('接続OK!使えます');
-  }catch(err){ toast(err&&err.message?err.message:'接続できませんでした','error'); }
-  finally{ els.testKeyBtn.disabled=false; els.testKeyBtn.textContent='接続テスト'; }
-});
-els.modelSel.addEventListener('change', () => { state.settings.model=els.modelSel.value; saveState(); });
-els.targetChars.addEventListener('change', () => {
-  let v=parseInt(els.targetChars.value,10); if(isNaN(v)) v=120;
-  v=Math.min(400,Math.max(40,v)); els.targetChars.value=v;
-  state.settings.targetChars=v; els.charTarget.textContent=v; saveState();
-});
-els.toneSel.addEventListener('change', () => { state.settings.tone=els.toneSel.value; saveState(); });
-els.extraInst.addEventListener('change', () => { state.settings.extra=els.extraInst.value; saveState(); });
-els.clearAllBtn.addEventListener('click', () => {
-  if(!confirm('名簿・メモ・完成文・APIキーをすべて削除します。よろしいですか?')) return;
-  if(!confirm('この操作は元に戻せません。本当に削除しますか?')) return;
-  store.del(); store.del('shabetteShoken_v1');
-  state=loadState(); selectedId=null;
-  Object.keys(resultMap).forEach(k=>delete resultMap[k]);
-  checkedMemoIds.clear();
-  els.rosterInput.value=''; fillSettings(); renderAll();
-  toast('全データを削除しました');
-});
-
-// ---------- 書き出し ----------
-const ST_LABEL = { done:'済', 'has-memo':'記録中', none:'未' };
-function renderExport(){
-  els.exportBody.innerHTML='';
-  if(state.students.length===0){
-    els.exportBody.innerHTML='<tr><td colspan="3" class="hint" style="padding:18px 8px">名簿が未登録です。</td></tr>';
-    return;
-  }
-  state.students.forEach(s => {
-    const tr=document.createElement('tr'); const st=statusOf(s);
-    tr.innerHTML='<td class="nm">'+(s.num?escHtml(s.num)+' ':'')+escHtml(s.name)+
-      '<span class="st '+st+'">'+ST_LABEL[st]+'</span></td>'+
-      '<td>'+(s.shoken?escHtml(s.shoken):'<span class="hint">—</span>')+'</td>'+
-      '<td style="white-space:nowrap">'+
-        '<button class="copy1" data-id="'+s.id+'">そのまま</button> '+
-        '<button class="copy1m" data-id="'+s.id+'">🔒マスク</button></td>';
-    els.exportBody.appendChild(tr);
-  });
-}
-els.exportBody.addEventListener('click', e => {
-  const btn=e.target.closest('.copy1,.copy1m'); if(!btn) return;
-  const s=state.students.find(x=>x.id===btn.dataset.id); if(!s) return;
-  if(btn.classList.contains('copy1m')){
-    copyText(maskText(s.shoken||'',s.id).masked, s.name+'の所見(氏名マスク済み)');
-  } else {
-    copyText(s.shoken||'', s.name+'の所見');
-  }
-});
-
-async function copyText(text, label){
-  try{
-    await navigator.clipboard.writeText(text); toast(label+'をコピーしました');
-  }catch(e){
-    const ta=document.createElement('textarea'); ta.value=text;
-    ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
-    let ok=false; try{ ok=document.execCommand('copy'); }catch(e2){} ta.remove();
-    toast(ok?label+'をコピーしました':'コピーできませんでした',ok?undefined:'error');
-  }
-}
-
-els.copyAllBtn.addEventListener('click', () => {
-  if(state.students.length===0){ toast('名簿が未登録です','error'); return; }
-  const tsv=state.students.map(s=>s.name+'\t'+(s.shoken||'').replace(/[\t\n\r]+/g,' ')).join('\n');
-  copyText(tsv, '全員分('+state.students.length+'名)');
-});
-
-function buildMaskedAllMemos(withPrompt){
-  const n=Number(state.settings.targetChars)||120;
-  const tone=state.settings.tone||'です・ます調';
-  const lines=state.students.filter(s=>(s.memos||[]).length>0).map((s,i)=>{
-    const allText=s.memos.map(m=>m.text).join('\n');
-    return '【児童'+(i+1)+'】\n'+maskText(allText,s.id).masked;
-  });
-  if(lines.length===0) return null;
-  const body=lines.join('\n\n');
-  if(!withPrompt) return body;
-  return '以下は通知表の所見の下書きです(氏名マスク済み)。\n各【児童N】の内容を、'+
-    tone+'で約'+n+'字の所見文に整えてください。\n事実を変えず、通知表として自然で温かい表現にしてください。\n\n'+body;
-}
-
-els.copyMaskedAllBtn.addEventListener('click', () => {
-  if(state.students.length===0){ toast('名簿が未登録です','error'); return; }
-  const text=buildMaskedAllMemos(false);
-  if(!text){ toast('メモがある児童がいません','error'); return; }
-  const n=state.students.filter(s=>(s.memos||[]).length>0).length;
-  copyText(text, '氏名マスク済みメモ('+n+'名)');
-});
-els.copyMaskedWithPromptBtn.addEventListener('click', () => {
-  if(state.students.length===0){ toast('名簿が未登録です','error'); return; }
-  const text=buildMaskedAllMemos(true);
-  if(!text){ toast('メモがある児童がいません','error'); return; }
-  const n=state.students.filter(s=>(s.memos||[]).length>0).length;
-  copyText(text, 'プロンプト付き氏名マスク済みメモ('+n+'名)');
-});
-
-els.downloadBtn.addEventListener('click', () => {
-  const payload={ app:'shabette-shoken', version:2, exportedAt:new Date().toISOString(),
-    students:state.students.map(s=>({num:s.num,name:s.name,memos:s.memos||[],shoken:s.shoken||'',done:s.done})),
-    settings:{model:state.settings.model,targetChars:state.settings.targetChars,tone:state.settings.tone,extra:state.settings.extra}
-  };
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  const d=new Date(); const pad=x=>String(x).padStart(2,'0');
-  a.href=URL.createObjectURL(blob);
-  a.download='shoken_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.json';
-  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  toast('JSONを保存しました');
-});
-els.importBtn.addEventListener('click', () => els.importFile.click());
-els.importFile.addEventListener('change', () => {
-  const f=els.importFile.files&&els.importFile.files[0]; if(!f) return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    try{
-      const j=JSON.parse(String(reader.result));
-      if(!j||!Array.isArray(j.students)) throw new Error('bad');
-      if(state.students.length>0&&!confirm('現在のデータを読み込んだ内容で置き換えます。よろしいですか?')) return;
-      state.students=j.students.map(s=>({
-        id:uid(), num:String(s.num||''), name:String(s.name||'').trim(),
-        memos:(s.memos||[]).map(m=>({id:m.id||uid(),date:m.date||todayStr(),text:String(m.text||'')})),
-        shoken:String(s.shoken||''), done:!!s.done
-      })).filter(s=>s.name);
-      if(j.settings){ const keep=state.settings.apiKey; state.settings=Object.assign({},DEFAULT_SETTINGS,j.settings,{apiKey:keep}); }
-      selectedId=null; checkedMemoIds.clear();
-      saveState(); fillSettings(); renderAll();
-      toast(state.students.length+'名を読み込みました');
-    }catch(e){ toast('読み込めませんでした','error'); }
-    finally{ els.importFile.value=''; }
-  };
-  reader.readAsText(f);
-});
-
-// ---------- 初期化 ----------
-function renderAll(){
-  renderProgress(); renderChips(); renderEditor(); renderExport();
-}
-fillSettings(); renderAll();
-</script>
+<script src="./core.js"></script>
+<script src="./app.js"></script>
 </body>
 </html>
