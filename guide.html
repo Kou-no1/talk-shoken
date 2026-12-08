@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#235b75"><meta name="referrer" content="no-referrer">
+<title>使い方・練習 | しゃべって所見</title><link rel="icon" href="./icons/icon-48.png" type="image/png">
+<style>
+:root{color-scheme:light;--ink:#172b36;--muted:#4e626d;--brand:#235b75;--deep:#17465d;--line:#718b99;--paper:#f3f6f8;--light:#e8f3f8;--gold:#fff4da}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+[hidden]{display:none!important}button,a{touch-action:manipulation}button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:not-allowed;background:#e8edf0;color:#4e626d;border-color:var(--line)}a{color:var(--deep)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #a83f32;outline-offset:3px}
+header{background:var(--brand);color:white;padding:16px}header>div{max-width:1024px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header p{margin:0;font-weight:800}header a{color:white;text-decoration:underline;display:inline-flex;align-items:center;min-height:48px}
+main{max-width:1024px;margin:auto;padding:16px 14px 40px}h1{font-size:clamp(24px,3.8vw,34px);line-height:1.3;margin:0 0 8px}h2{font-size:20px;line-height:1.45;margin:0 0 10px}h3{font-size:16px;margin:14px 0 6px}p{margin:6px 0}.hint{font-size:13px;color:var(--muted)}
+.intro{display:grid;gap:8px;margin-bottom:16px}.notice{background:var(--gold);border:1px solid #947540;border-radius:12px;padding:12px;color:#523c1c;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{min-width:0;background:white;border:1px solid #c6d3db;border-radius:16px;padding:18px;box-shadow:0 3px 12px #172b360a}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;margin:0 0 14px;padding:0}
+.flow li{min-width:0;padding:8px 5px;border:1px solid var(--line);border-radius:9px;font-size:12px;text-align:center;font-weight:700;overflow-wrap:anywhere}
+.flow li[aria-current="step"]{background:var(--brand);color:white;border-color:var(--brand)}
+.flow li[data-complete=true]{background:var(--light);color:var(--deep)}.flow li[data-complete=true]::before{content:"✓ "}
+.choices{display:grid;gap:8px;margin:12px 0}.choice{width:100%;text-align:left;min-height:52px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:white;overflow-wrap:anywhere}
+.choice[aria-pressed=true]{border:2px solid var(--brand);background:var(--light);font-weight:700}.choice[aria-pressed=true]::before{content:"✓ "}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:white;font-weight:700;text-align:center;text-decoration:none}
+.primary{background:var(--brand);color:white;border-color:var(--brand)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions .primary{flex:1 1 170px}
+.example{padding:12px;border-left:4px solid var(--brand);background:var(--light);border-radius:0 10px 10px 0;overflow-wrap:anywhere}
+#practiceMessage{min-height:3em;color:var(--deep);font-weight:600;font-size:14px}
+.guide-details details{border-top:1px solid #d0dce3;padding:8px 0}.guide-details summary{display:list-item;min-height:48px;padding:10px 2px;font-weight:700;cursor:pointer}
+.guide-details ol{margin:4px 0 10px;padding-left:23px}.guide-details li{margin:5px 0}
+.table-wrap{max-width:100%;overflow:auto}table{width:100%;border-collapse:collapse;min-width:260px;font-size:13px}th,td{text-align:left;vertical-align:top;padding:8px;border:1px solid #b6c8d4;overflow-wrap:anywhere}th{background:var(--light);color:var(--deep)}
+footer{padding:10px 14px 24px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:12px}.card{padding:14px}main{padding:12px 10px 32px}header{padding:9px 12px}.flow{gap:5px}.flow li{font-size:11px}.actions .btn{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div><p>しゃべって所見 ｜ 使い方</p><a href="./index.html">本体のホームへ</a></div></header>
+<main><div class="intro"><h1>3分で、所見作成の流れを体験</h1><p>架空の児童で、観察した事実を記録し、文章を確認して仕上げる流れを練習できます。</p><p class="notice"><strong>練習専用：</strong>このページは実際の名簿を読み込まず、データを保存・送信・クリップボードへコピーしません。選択内容はページを閉じると消えます。</p></div>
+<div class="grid">
+<section class="card" aria-labelledby="practiceTitle">
+<h2 id="practiceTitle">操作を試す</h2>
+<ol class="flow" aria-label="練習の進み具合"><li id="flow1" aria-current="step">1 児童選択</li><li id="flow2">2 記録</li><li id="flow3">3 文章確認</li><li id="flow4">4 書き出し</li></ol>
+<section id="practice1"><h3>どの児童の記録をつけますか？</h3><p class="hint">名簿から記録対象を選ぶ操作です。表示される児童はすべて架空です。</p><div class="choices" id="studentChoices"><button type="button" class="choice" data-student="A" aria-pressed="false">1番　練習児童A</button><button type="button" class="choice" data-student="B" aria-pressed="false">2番　練習児童B</button></div><div class="actions"><button class="btn primary" type="button" id="practiceNext1" disabled>児童を選んで記録へ</button></div></section>
+<section id="practice2" hidden><h3>今日、実際に見た行動を残す</h3><p id="practiceStudent" class="hint"></p><div class="choices" id="recordChoices"></div><p class="hint">本体では、名前を話さずに音声入力するか、手入力して「この記録を保存」を押します。練習では例から選択します。</p><div class="actions"><button class="btn" type="button" id="practiceBack2">前へ</button><button class="btn primary" type="button" id="practiceNext2" disabled>この観察記録を保存（練習）</button></div></section>
+<section id="practice3" hidden><h3>観察した事実に沿う所見を選ぶ</h3><div class="example"><strong>選んだ観察記録</strong><p id="practiceEvidence"></p></div><div class="choices" id="draftChoices"></div><p class="hint">記録にない成果・性格評価を足さず、実際の行動と照合します。下の例はAI生成結果ではありません。</p><div class="actions"><button class="btn" type="button" id="practiceBack3">記録へ戻る</button><button class="btn primary" type="button" id="practiceNext3" disabled>事実を確認して完成（練習）</button></div></section>
+<section id="practice4" hidden><h3>書き出しイメージ</h3><p class="hint">本体では、完成文だけを選んでExcelへコピーできます。この練習では見本を表示するだけです。</p><div class="table-wrap"><table><thead><tr><th>氏名</th><th>完成文</th></tr></thead><tbody><tr><td id="exportStudent"></td><td id="exportDraft"></td></tr></tbody></table></div><div class="actions"><button class="btn" type="button" id="practiceRestart">別の例で練習</button><a href="./index.html" class="btn primary">本体を使う</a></div></section>
+<p id="practiceMessage" aria-live="polite" role="status">架空の児童を選んでください。</p>
+<noscript><p>練習にはJavaScriptが必要です。右側の使い方ガイドは閲覧できます。</p></noscript>
+</section>
+<section class="card guide-details" aria-labelledby="guideTitle"><h2 id="guideTitle">機能別の使い方</h2><p class="hint">必要な項目だけ開いて確認できます。</p>
+<details open><summary>最初に：年度・学級・学期と名簿</summary><ol><li>「年度・学級・学期を切り替える」で対象を指定します。</li><li>「児童名簿を登録する」で出席番号と氏名を1行ずつ貼り付けます。Excelからも貼り付けられます。</li><li>旧版は引き継ぎ学級・未分類に保存されます。年度や学期を推測して移動しません。</li></ol></details>
+<details><summary>日々の記録：音声・手入力</summary><ol><li>児童と分類を選択します。</li><li>観察した行動や発言を記録します。音声認識は外部に送られる場合があるため、学校の規程を守り実名・識別情報を話しません。</li><li>「この記録を保存」。途中の入力も児童ごとに保持します。年間観察記録で過去の記録を閲覧できます。</li></ol></details>
+<details><summary>学期末：所見を仕上げる</summary><ol><li>対象学期を確認し、使う記録を選びます。</li><li>「選択メモを下書きへ」または手入力。許可された外部AIは任意です。</li><li>字数・表記・事実・児童を確認し、「確認して完成にする」。編集すると作業中に戻ります。</li></ol></details>
+<details><summary>一括推敲：AI回答を取り込む</summary><ol><li>一括確認で推敲用データを作成。氏名マスクは完全な匿名化ではないので、識別情報が残っていないか送信前に確認します。</li><li>学校で承認された外部AIへ貼り付け、今回の処理IDを含むJSON回答を取得します。</li><li>回答を貼り付け、児童コードを照合。一人ずつ観察記録と確認して反映します。自動完成はしません。</li></ol></details>
+<details><summary>校正：字数・表記・類似文章</summary><p>個別の所見チェックまたは一括確認で確認候補を表示します。設定では学校の表記ルールを登録できます。候補は機械的な検出であり、正誤や評価の自動判定ではありません。</p></details>
+<details><summary>書き出し・暗号化バックアップ</summary><ol><li>書き出し対象の学級・学期を確認し、完成分をコピーします。</li><li>全年度の保全は「パスワード付きで保存」。パスワードは別途安全に保管し、忘れた場合は復元できません。</li><li>復元は全データの置き換えです。現在のバックアップを先に保存し、復号と内容確認を行います。</li></ol><p class="notice">暗号化されるのはバックアップファイルです。ブラウザ内保存・Excel・クリップボードは暗号化されません。</p></details>
+<details><summary>オフライン利用・困ったとき</summary><p>初回はHTTPSでオンライン読み込み。設定でオフライン準備を確認して開き直します。通信なしでは手入力・校正・保存が中心です。外部AI・音声認識は停止します。保存エラー時はページを閉じる前に安全な保存先へバックアップしてください。別タブ同時編集は避けます。</p></details>
+</section></div></main>
+<footer>まなびたね ｜ しゃべって所見 v4.4 ｜ 架空データのみの操作練習</footer>
+<script src="./guide.js"></script>
+</body></html>

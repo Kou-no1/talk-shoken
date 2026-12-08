@@ -364,6 +364,12 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 #schoolRules{min-height:120px;margin-top:8px}
 .install-help{margin:12px 0}.install-help summary{min-height:48px;padding:10px 0;cursor:pointer;color:var(--green-deep);font-weight:700}
 #pwaStatus{font-weight:700;color:var(--green-deep)}
+
+.guide-link{display:flex;flex:1;align-items:center;gap:12px;min-height:64px;padding:12px 14px;background:#fff;border:1.5px solid var(--control-line);border-radius:12px;color:var(--green-deep);text-decoration:none;min-width:0}
+.guide-link:hover{background:var(--green-tint)}.guide-link:focus-visible{outline:3px solid #b54a23;outline-offset:3px}
+.guide-link>span:nth-child(2){flex:1;min-width:0;display:grid;gap:3px}.guide-link strong{font-size:15px;line-height:1.45}.guide-link small{font-size:12px;color:var(--muted);line-height:1.5}
+.guide-link-preview{flex:none;padding:8px;border-radius:8px;background:#e8f3f8;color:#17465d;font-size:12px;font-weight:700}
+@media(max-width:480px){.guide-link{gap:8px;padding:10px}.guide-link-preview{display:none}}
 </style>
 </head>
 <body>
@@ -400,6 +406,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
     <button type="button" class="action-card" id="homeExport"><span class="action-preview export-preview" aria-hidden="true"><span class="preview-meta">Excel転記（見本）</span><span class="preview-table"><span>氏名</span><span>完成文</span><span>児童A</span><span>理科の実験では…</span><span>児童B</span><span>友達と協力して…</span></span></span><span class="action-label">完成文を書き出す <span aria-hidden="true">→</span></span><span class="action-desc">Excel・一括コピー・バックアップ</span></button>
   </div>
   <div class="home-secondary"><button type="button" class="action-card review-entry" id="homeReview"><span class="action-preview review-preview" aria-hidden="true"><span class="preview-meta">所見確認（見本）</span><span class="preview-paper">児童A　120字　確認済み<br>児童B　字数を確認<br>児童C　表記を確認</span></span><span class="action-label">一括推敲・所見チェック <span aria-hidden="true">→</span></span><span class="action-desc">回答を照合し、似た文章や表記を見直す</span></button></div>
+<div class="home-secondary"><a class="guide-link" href="./guide.html" target="_blank" rel="noopener noreferrer"><span class="guide-link-preview" aria-hidden="true">1 → 2 → 3 → 4</span><span><strong>使い方を見る・架空の児童で練習する</strong><small>実際の名簿や記録には触れません（別タブ）</small></span><span aria-hidden="true">↗</span></a></div>
 <div class="home-secondary"><button class="btn btn-ghost" type="button" id="homeSettings">所見の字数・文体を設定</button><p class="hint">手入力はAIキー不要。保存は端末内（暗号化なし）。外部AI・音声認識は学校の利用ルールに従ってください。</p></div>
 </section>
 
@@ -626,7 +633,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.3<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.4<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>
