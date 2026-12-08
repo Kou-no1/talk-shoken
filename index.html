@@ -33,7 +33,7 @@ header{background:var(--green);color:#fff;padding:14px 16px 0;}
 .progress b{font-size:16px}
 nav.tabs{max-width:720px;margin:10px auto 0;display:flex;gap:2px}
 .tabbtn{flex:1;padding:9px 4px 10px;color:rgba(255,255,255,.78);font-weight:500;font-size:13.5px;letter-spacing:.05em;border-radius:10px 10px 0 0;}
-.tabbtn[aria-selected="true"]{background:var(--paper);color:var(--green-deep);font-weight:700}
+.tabbtn[aria-current="page"]{background:var(--paper);color:var(--green-deep);font-weight:700}
 
 /* layout */
 main{max-width:720px;margin:0 auto;padding:18px 14px 56px}
@@ -261,6 +261,61 @@ dialog label{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:1
 dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
 @media(max-width:760px){#tab-create:not([hidden]){grid-template-columns:1fr}#tab-create>.card:first-child{position:static;max-height:none}.chips{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));max-height:260px;overflow:auto}.card{padding:14px}main{padding:12px 10px 42px}.stu-name{font-size:18px}.chip{font-size:13px}.chip-status{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+/* v3.1: workflow-specific action cards, not decorative image buttons */
+:root{--control-line:#718b99;--green:#235b75;--green-deep:#17465d}
+nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8px;font-size:13px;color:#fff}
+.tabbtn[aria-current=page]{background:var(--paper);color:var(--green-deep);font-weight:700}
+.home-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,290px);gap:16px;margin:12px 0 18px;align-items:center}
+.home-intro h2{font-size:clamp(20px,3vw,29px);line-height:1.35;margin:3px 0 6px}
+.home-intro p{font-size:14px;color:var(--muted)}
+.home-kicker{font-weight:700;color:var(--green-deep)!important}
+.home-progress{display:grid;gap:6px;padding:12px 15px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.home-progress progress{width:100%;height:10px;accent-color:var(--green)}
+.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.action-card{display:flex;flex-direction:column;gap:8px;text-align:left;border:2px solid var(--control-line);background:#fff;padding:14px;border-radius:16px;min-width:0;box-shadow:0 2px 5px #172b3610;transition:transform .1s,box-shadow .1s}
+.action-card:hover{box-shadow:0 5px 18px #172b3620;border-color:var(--green)}
+.action-card:active{transform:translateY(2px)}
+.action-card:focus-visible,.btn:focus-visible,.tabbtn:focus-visible{outline:3px solid #b54a23;outline-offset:3px}
+.action-card[data-primary=true]{border:3px solid var(--green);padding:13px}
+.action-card[data-primary=true] .action-label{background:var(--green);color:#fff;border-radius:8px;padding:8px 10px}
+.action-label{font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:6px 4px;line-height:1.4}
+.action-label>span{font-size:19px;flex:none}
+.action-desc{font-size:13px;color:var(--muted);line-height:1.5;padding:0 4px}
+.action-preview{display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:115px;padding:10px 12px;border-radius:10px;background:#e8f3f8;color:#17465d;overflow-wrap:anywhere}
+.finish-preview{background:#eaf3ec;color:#245338}.roster-preview{background:#f3eee5;color:#61492f}.export-preview{background:#ebeff8;color:#364c73}
+.preview-meta{font-size:11px;font-weight:700;letter-spacing:.04em}
+.mini-record{display:flex;align-items:center;gap:12px;font-size:12px;background:#fff;padding:8px;border-radius:8px}
+.wave{display:flex;align-items:center;gap:3px;flex:none;height:26px;padding:5px;background:#235b75;border-radius:6px}
+.wave i{width:3px;border-radius:3px;background:#fff;height:10px}.wave i:nth-child(2),.wave i:nth-child(4){height:16px}.wave i:nth-child(3){height:23px}
+.preview-tag{font-size:11px;font-weight:700}
+.preview-paper{background:white;border:1px solid #b8cfc0;border-radius:6px;padding:8px;font-size:12px;line-height:1.5}
+.preview-list{display:grid;background:white;border-radius:6px;font-size:12px}.preview-list span{border-bottom:1px solid #dfd6c6;padding:3px 8px}
+.preview-table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);background:#fff;border:1px solid #b8c3d5;font-size:11px}
+.preview-table span{padding:3px 5px;min-width:0;border:1px solid #cbd4e0;overflow-wrap:anywhere}
+.preview-table span:nth-child(-n+2){background:#364c73;color:#fff;font-weight:700}
+.home-secondary{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.home-secondary p{flex:1 1 240px}
+.editor-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.editor-modes button{min-height:48px;border:1.5px solid var(--control-line);border-radius:9px;font-size:15px;font-weight:700;padding:8px;background:#fff}
+.editor-modes button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.choice-row button,.workflow-tools button,.memo-del,.memo-save,.copy1,.copy1m,.btn-sub,.done-stamp,.btn{min-height:48px}
+.choice-row button,.workflow-tools button,.btn-ghost,.chip,.memo-del,.memo-save,.copy1,.copy1m{border-color:var(--control-line)}
+.choice-row button[aria-pressed=true]::before{content:"✓ ";font-weight:800}
+.mic-btn{width:auto;min-height:60px;height:auto;padding:10px 18px;gap:10px;border-radius:12px;font-weight:700;font-size:15px}
+.mic-btn svg{flex:none;width:24px;height:24px}.mic-row{align-items:center}
+.mic-btn:disabled,.btn:disabled,.workflow-tools button:disabled,.editor-modes button:disabled{opacity:.66;cursor:not-allowed}
+.btn-primary:disabled{background:#536b77;color:#fff}
+.finish-actions{display:grid;gap:8px;border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+.finish-actions button{width:100%}
+.done-stamp{min-width:104px}
+#refineCopyBtn.copy-primary{background:var(--green);color:#fff;border-color:var(--green);flex:1}
+#refineCopyBtn{max-width:100%;white-space:normal;text-align:center}
+#addMemoBtn{margin-left:auto;min-height:48px}
+#editor .stu-head{gap:8px}
+@media(max-width:760px){.home-intro{grid-template-columns:1fr;gap:8px;margin:6px 0 12px}.home-progress{padding:8px 12px;gap:4px}.home-intro h2{font-size:22px}.home-intro p{font-size:13px}.action-grid{gap:8px}.action-card{padding:9px;border-radius:12px;gap:5px}.action-card[data-primary=true]{padding:8px}.action-preview{min-height:94px;padding:6px;gap:4px}.action-label{font-size:14px;padding:4px 2px;min-height:48px}.action-label>span{font-size:15px}.action-desc{font-size:12px;padding:0 2px}.preview-meta{font-size:10px}.preview-paper,.mini-record,.preview-list{font-size:11px}.mini-record{gap:5px;padding:5px}.wave{gap:2px;padding:3px}.wave i{width:2px}.preview-table{font-size:10px}.home-secondary{gap:8px}.mic-row{flex-wrap:wrap}.mic-state{flex:1 1 100px}}
+@media(max-width:360px){.tabbtn{flex-basis:52px;font-size:12px;padding:6px 3px}nav.tabs{gap:4px}.action-label{font-size:13px}.action-preview{min-height:100px}.action-grid{gap:8px}}
+@media(prefers-reduced-motion:reduce){.action-card{transition:none}.action-card:active{transform:none}}
 </style>
 </head>
 <body>
@@ -274,20 +329,31 @@ dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
       </div>
       <div class="progress"><span class="hanko">済</span><b id="doneCount">0</b><span>/</span><span id="totalCount">0</span></div>
     </div>
-    <nav class="tabs" role="tablist">
-      <button class="tabbtn" data-tab="create" role="tab" aria-selected="true">作成</button>
-      <button class="tabbtn" data-tab="roster" role="tab" aria-selected="false">名簿</button>
-      <button class="tabbtn" data-tab="settings" role="tab" aria-selected="false">設定</button>
-      <button class="tabbtn" data-tab="export" role="tab" aria-selected="false">書き出し</button>
+    <nav class="tabs" aria-label="主な画面">
+      <button class="tabbtn" data-tab="home" aria-current="page">ホーム</button>
+      <button class="tabbtn" data-tab="create" aria-current="false">記録・所見</button>
+      <button class="tabbtn" data-tab="roster" aria-current="false">名簿</button>
+      <button class="tabbtn" data-tab="settings" aria-current="false">設定</button>
+      <button class="tabbtn" data-tab="export" aria-current="false">書き出し</button>
     </nav>
   </div>
 </header>
 
 <main>
   <p id="storageStatus" role="status">端末内保存</p>
+<section id="tab-home" aria-labelledby="homeTitle">
+  <div class="home-intro"><div><p class="home-kicker">先生の観察記録手帳</p><h2 id="homeTitle" tabindex="-1">気づいたその日に、成長を残す。</h2><p>話す・記録する・所見にまとめる。今日の作業を選んでください。</p></div><div class="home-progress"><strong id="homeProgress">名簿未登録</strong><progress id="homeProgressBar" value="0" max="1" aria-label="所見完成の進捗"></progress><span id="homeNext" class="hint"></span></div></div>
+  <div class="action-grid">
+    <button type="button" class="action-card" id="homeRecord"><span class="action-preview record-preview" aria-hidden="true"><span class="preview-meta">今日の観察メモ（見本）</span><span class="mini-record"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span>理科の実験で、<br>進んで友達と協力した。</span></span><span class="preview-tag">学習 ・ 記録</span></span><span class="action-label">今日の成長を記録する <span aria-hidden="true">→</span></span><span class="action-desc">児童を選んで音声・手入力</span></button>
+    <button type="button" class="action-card" id="homeFinish"><span class="action-preview finish-preview" aria-hidden="true"><span class="preview-meta">所見の完成文（見本）</span><span class="preview-paper">理科の実験では、友達と協力して取り組む姿が見られました。</span><span class="preview-tag">確認して完成 ✓</span></span><span class="action-label">所見を仕上げる <span aria-hidden="true">→</span></span><span class="action-desc">記録を選び、文章を推敲・確認</span></button>
+    <button type="button" class="action-card" id="homeRoster"><span class="action-preview roster-preview" aria-hidden="true"><span class="preview-meta">児童名簿（架空の見本）</span><span class="preview-list"><span>01　児童A</span><span>02　児童B</span><span>03　児童C</span></span></span><span class="action-label">児童名簿を登録する <span aria-hidden="true">→</span></span><span class="action-desc">Excelからまとめて貼り付け</span></button>
+    <button type="button" class="action-card" id="homeExport"><span class="action-preview export-preview" aria-hidden="true"><span class="preview-meta">Excel転記（見本）</span><span class="preview-table"><span>氏名</span><span>完成文</span><span>児童A</span><span>理科の実験では…</span><span>児童B</span><span>友達と協力して…</span></span></span><span class="action-label">完成文を書き出す <span aria-hidden="true">→</span></span><span class="action-desc">Excel・一括コピー・バックアップ</span></button>
+  </div>
+  <div class="home-secondary"><button class="btn btn-ghost" type="button" id="homeSettings">所見の字数・文体を設定</button><p class="hint">手入力はAIキー不要。保存は端末内（暗号化なし）。外部AI・音声認識は学校の利用ルールに従ってください。</p></div>
+</section>
 
   <!-- ======== 作成 ======== -->
-  <section id="tab-create">
+  <section id="tab-create" hidden>
     <div class="card">
       <div class="eyebrow">1　児童を選ぶ</div>
       <label class="hint" for="studentSearch">氏名・出席番号で検索</label><input id="studentSearch" type="search" placeholder="例：12、山田" autocomplete="off">
@@ -300,6 +366,7 @@ dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
     </div>
 
     <div class="card" id="editor" hidden>
+      <div class="editor-modes" aria-label="作業の切り替え"><button type="button" id="recordMode" aria-pressed="true">1 記録する</button><button type="button" id="finishMode" aria-pressed="false">2 所見を仕上げる</button></div>
       <!-- 児童名 + 済スタンプ -->
       <div class="stu-head">
         <div class="stu-name"><span class="num" id="stuNum"></span><span id="stuName"></span></div>
@@ -307,12 +374,13 @@ dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
       </div>
 
       <div class="workflow-tools"><button id="prevStudent" type="button">← 前の児童</button><button id="nextStudent" type="button">次の児童 →</button><button id="nextUnfinished" type="button">次の未完成</button></div>
-      <p class="step-label">2　今日の記録</p>
+      <div id="recordPanel">
+      <p class="step-label" id="recordHeading" tabindex="-1">今日の記録</p>
       <div class="choice-row" id="memoCategories" aria-label="記録の分類"></div>
       <!-- 音声入力エリア -->
       <div class="mic-row">
         <button class="mic-btn" id="micBtn" aria-label="音声入力の開始・停止">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg><span id="micAction">話して記録する</span>
         </button>
         <div class="mic-state">
           <div class="mic-label" id="micLabel">タップして話す</div>
@@ -324,21 +392,22 @@ dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
       <textarea class="input-area" id="inputArea" aria-label="記録メモの入力" placeholder="話した内容がここに入ります。手入力・手修正もできます。"></textarea>
       <div class="input-actions">
         <span class="mask-info none" id="maskInfo">氏名マスクは推敲・コピー時に確認</span>
-        <button class="btn btn-primary" id="addMemoBtn" style="flex:none;padding:10px 18px;font-size:13.5px;">＋ メモに追加</button>
+        <button class="btn btn-primary" id="addMemoBtn" style="flex:none;padding:10px 18px;font-size:13.5px;">この記録を保存</button>
       </div>
 
+      </div><!-- recordPanel -->
       <!-- メモ一覧 -->
       <div class="memo-section">
         <div class="memo-section-head">
           <div class="memo-section-title" style="flex:1">記録メモ</div>
           <span class="select-hint" id="selectHint"></span>
         </div>
-        <div class="workflow-tools"><button id="selectAllMemos" type="button">全選択</button><button id="clearMemos" type="button">選択解除</button><button id="useMemos" type="button">選択メモを下書きへ</button></div><div id="memoList"></div>
+        <div class="workflow-tools"><button id="selectAllMemos" type="button">全選択</button><button id="clearMemos" type="button">選択解除</button><button id="useMemos" type="button">選択メモを下書きへ</button><button id="toFinish" type="button">所見作成へ進む →</button></div><div id="memoList"></div>
       </div>
 
       <!-- 所見生成パネル -->
       <div class="shoken-panel" id="shokenPanel">
-        <div class="shoken-panel-title">3　所見をつくる</div><p id="draftKind" class="hint"></p>
+        <div class="shoken-panel-title" id="finishHeading" tabindex="-1">所見を仕上げる</div><p id="draftKind" class="hint"></p>
         <div class="checked-meta" id="checkedMeta">チェックしたメモが下に表示されます</div>
         <div class="checked-preview empty" id="checkedPreview">メモにチェックを入れると内容が表示されます</div>
 
@@ -349,7 +418,7 @@ dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
 
         <div class="refine-row">
           <button class="btn btn-primary" id="refineBtn"><span class="spinner"></span><span id="refineLabel">AIで推敲する</span></button>
-          <button class="btn btn-green-outline" id="refineCopyBtn" hidden>外部AI用にコピー</button>
+          <button class="btn btn-green-outline" id="refineCopyBtn" hidden>外部AI用の文章を確認・コピー</button>
         </div>
 
         <div class="result-card" id="resultCard" hidden>
@@ -366,6 +435,7 @@ dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
         <div class="undo-row" id="undoRow" hidden>
           <button class="btn-sub" id="undoBtn">↩ 反映を取り消す</button>
         </div>
+        <div class="finish-actions"><p id="finishReason" class="hint" aria-live="polite"></p><button type="button" class="btn btn-primary" id="completeDraft">確認して完成にする</button></div>
       </div>
     </div>
   </section>
@@ -404,10 +474,10 @@ dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
       <div class="row2">
         <div class="field">
           <label for="modelSel">モデル</label>
-          <select id="modelSel">
+          <select id="modelSel" hidden aria-hidden="true" tabindex="-1">
             <option value="claude-haiku-4-5-20251001">Haiku 4.5(高速・推奨)</option>
             <option value="claude-sonnet-4-6">Sonnet 4.6(高品質)</option>
-          </select>
+          </select><div class="choice-row" id="modelChoices" role="group" aria-label="モデル選択"></div>
         </div>
         <div class="field">
           <label for="targetChars">目標字数</label>
@@ -417,10 +487,10 @@ dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
       <div class="row2">
         <div class="field">
           <label for="toneSel">文体</label>
-          <select id="toneSel">
+          <select id="toneSel" hidden aria-hidden="true" tabindex="-1">
             <option value="です・ます調">です・ます調</option>
             <option value="である調(常体)">である調(常体)</option>
-          </select>
+          </select><div class="choice-row" id="toneChoices" role="group" aria-label="文体選択"></div>
         </div>
         <div class="field">
           <label for="extraInst">学校独自の追加指示（個人情報は入力しない）</label>
@@ -493,7 +563,7 @@ dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v3.0<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v3.1<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>

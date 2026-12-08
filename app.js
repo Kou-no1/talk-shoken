@@ -7,7 +7,7 @@ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const empty=()=>({students:[],settings:{...C.defaults}});
 let state=empty(),locked=false,saveFailed=false,sessionKey='',selectedId=null,filter='all',category='その他';
-let activeRequest=null,voice=null,voiceAllowed=false,externalAction=null,toastTimer;
+let activeRequest=null,voice=null,voiceAllowed=false,externalAction=null,toastTimer,workMode='record',activeTab='home';
 const checks=new Map(),results=new Map(),undos=new Map();
 const cur=()=>state.students.find(s=>s.id===selectedId)||null;
 function toast(msg,error=false){$('toast').textContent=msg;$('toast').className=error?'show error':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',3800);}
@@ -31,13 +31,38 @@ function buttonGroup(id,values,current,onClick){
 }
 function switchTab(name){
   abortVoice();cancelAI();closePreview();
-  document.querySelectorAll('.tabbtn').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===name)));
-  ['create','roster','settings','export'].forEach(t=>{$('tab-'+t).hidden=t!==name;});
+  activeTab=name;document.querySelectorAll('.tabbtn').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===name?'page':'false'));
+  ['home','create','roster','settings','export'].forEach(t=>{$('tab-'+t).hidden=t!==name;});
+  if(name==='home')renderHome();
+  if(name==='create')renderMode();
   if(name==='export')renderExport();
   if(name==='settings')fillSettings();
 }
 document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $('goRoster').onclick=()=>switchTab('roster');
+function renderHome(){
+  const total=state.students.length,done=state.students.filter(s=>C.status(s)==='done').length;
+  $('homeProgress').textContent=total?'完成 '+done+' / '+total+'名':'名簿未登録';
+  $('homeProgressBar').max=total||1;$('homeProgressBar').value=done;
+  $('homeNext').textContent=total?(done===total?'全員の所見が完成しました':'あと '+(total-done)+'名。記録・所見を続けられます。'):'初めての利用は名簿登録から';
+  for(const id of ['homeRecord','homeFinish','homeRoster','homeExport'])$(id).dataset.primary=String(id===(total?(done===total?'homeExport':'homeRecord'):'homeRoster'));
+}
+function renderMode(){
+  const recording=workMode==='record';
+  $('recordPanel').hidden=!recording;$('shokenPanel').hidden=recording;
+  $('toFinish').hidden=!recording;$('useMemos').hidden=recording;
+  $('recordMode').setAttribute('aria-pressed',String(recording));$('finishMode').setAttribute('aria-pressed',String(!recording));
+  renderDone();
+}
+function openWork(mode){
+  workMode=mode;
+  if(!state.students.length){switchTab('roster');toast('先に児童名簿を登録してください');return;}
+  if(!cur())selectedId=state.students[0].id;
+  switchTab('create');renderEditor();renderMode();
+}
+$('homeRecord').onclick=()=>openWork('record');$('homeFinish').onclick=()=>openWork('finish');
+$('homeRoster').onclick=()=>switchTab('roster');$('homeExport').onclick=()=>switchTab('export');$('homeSettings').onclick=()=>switchTab('settings');
+$('recordMode').onclick=()=>openWork('record');$('finishMode').onclick=()=>openWork('finish');$('toFinish').onclick=()=>openWork('finish');
 function fillRoster(){$('rosterInput').value=state.students.map(s=>(s.num?s.num+' ':'')+s.name).join('\n');}
 $('rosterSaveBtn').onclick=()=>{
   try{
@@ -46,12 +71,12 @@ $('rosterSaveBtn').onclick=()=>{
     const changed=r.students.filter(s=>{const prev=state.students.find(x=>x.id===s.id);return prev&&(prev.name!==s.name||prev.num!==s.num);});
     if((r.removed.length||changed.length)&&!confirm('名簿の変更：削除 '+r.removed.length+'名（記録・完成文も削除）、氏名・番号変更 '+changed.length+'名。必要なら先にJSONバックアップを保存してください。更新しますか？'))return;
     resetTransient();state.students=r.students;selectedId=state.students.some(s=>s.id===selectedId)?selectedId:state.students[0]?.id??null;
-    const ok=persist();fillRoster();renderAll();switchTab('create');savedMessage(state.students.length+'名を登録しました',ok);
+    workMode='record';const ok=persist();fillRoster();renderAll();switchTab('create');savedMessage(state.students.length+'名を登録しました',ok);
   }catch(e){toast(e.message||'名簿を確認してください',true);}
 };
 function selectedMemos(s){if(!checks.has(s.id))checks.set(s.id,new Set(s.memos.map(m=>m.id)));return checks.get(s.id);}
 function markChanged(s){s.done=false;results.delete(s.id);undos.delete(s.id);if(activeRequest?.sid===s.id)cancelAI();}
-function renderProgress(){$('totalCount').textContent=state.students.length;$('doneCount').textContent=state.students.filter(s=>C.status(s)==='done').length;}
+function renderProgress(){$('totalCount').textContent=state.students.length;$('doneCount').textContent=state.students.filter(s=>C.status(s)==='done').length;renderHome();}
 const labels={done:'完成',draft:'作業中',none:'未記録'};
 function renderChips(){
   const list=$('chips');list.replaceChildren();$('emptyRoster').hidden=state.students.length>0;
@@ -81,7 +106,9 @@ $('nextUnfinished').onclick=()=>{
 function renderCategories(){buttonGroup('memoCategories',C.categories,category,v=>{category=v;renderCategories();});}
 function renderDone(){
   const s=cur();if(!s)return;const done=C.status(s)==='done';
-  $('doneBtn').classList.toggle('on',done);$('doneBtn').textContent=done?'完成 ✓':'完成にする';$('doneBtn').setAttribute('aria-pressed',String(done));
+  $('doneBtn').classList.toggle('on',done);$('doneBtn').textContent=done?'完成 ✓':'作業中';$('doneBtn').setAttribute('aria-pressed',String(done));$('doneBtn').hidden=workMode==='record';$('doneBtn').disabled=!done;
+  const reason=done?'確認済み。編集すると作業中に戻ります。':s.pending.trim()?'入力途中の記録を保存してから完成にしてください。':!s.shoken.trim()?'所見の下書きを入力してください。':voice?'音声認識を停止してください。':'事実・児童・表記・字数を確認してください。';
+  $('finishReason').textContent=reason;$('completeDraft').textContent=done?'完成済み ✓':'確認して完成にする';$('completeDraft').disabled=done||!s.shoken.trim()||!!s.pending.trim()||!!voice;
 }
 function renderResult(){
   const s=cur(),r=s&&results.get(s.id);$('resultCard').hidden=!r;
@@ -92,7 +119,7 @@ function renderEditor(){
   $('stuName').textContent=s.name;$('stuNum').textContent=s.num?s.num+'番':'';
   $('inputArea').value=s.pending;$('shokenDraft').value=s.shoken;$('interim').textContent='';
   const i=state.students.indexOf(s);$('prevStudent').disabled=i<=0;$('nextStudent').disabled=i>=state.students.length-1;
-  renderDone();renderCategories();renderMemos();renderPreview();renderCount();renderMask();renderResult();updateMode();renderMic();
+  renderDone();renderCategories();renderMemos();renderPreview();renderCount();renderMask();renderResult();updateMode();renderMic();renderMode();
 }
 function renderMask(){
   const s=cur(),r=C.mask($('inputArea').value,state.students,s?.id);
@@ -148,12 +175,13 @@ $('doneBtn').onclick=()=>{
   else{if(!s.shoken.trim()){toast('完成文が空欄です',true);return;}if(s.pending.trim()||voice){toast('未記録の入力をメモに追加し、音声入力を停止してください',true);return;}if(!confirm('文章の事実・児童の取り違え・表記・字数を確認しましたか？'))return;s.done=true;}
   const ok=persist();renderDone();renderProgress();renderChips();savedMessage(s.done?'完成にしました':'作業中に戻しました',ok);
 };
+$('completeDraft').onclick=()=>$('doneBtn').onclick();
 $('copyDraft').onclick=()=>{const s=cur();if(s?.shoken.trim())copyText(s.shoken,'完成文');else toast('所見が空欄です',true);};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function renderMic(){
   $('micBtn').disabled=!SR||!cur();$('micBtn').classList.toggle('rec',!!voice&&!voice.stopping);$('micBtn').setAttribute('aria-pressed',String(!!voice&&!voice.stopping));
   $('micLabel').textContent=!SR?'音声認識非対応・手入力できます':voice?(voice.stopping?'停止処理中…':'音声認識中… タップして停止'):'タップして話す';
-  $('micLabel').classList.toggle('rec',!!voice&&!voice.stopping);
+  $('micLabel').classList.toggle('rec',!!voice&&!voice.stopping);$('micAction').textContent=voice?(voice.stopping?'停止処理中':'話すのを止める'):'話して記録する';renderDone();
 }
 function abortVoice(){
   const v=voice;voice=null;if(v){try{v.rec.abort();}catch(e){}}$('interim').textContent='';renderMic();
@@ -188,7 +216,7 @@ function maskedSource(s){
   return '【観察記録・下書き】\n'+C.mask(raw,state.students,s.id).masked+(extra?'\n\n【学校の追加条件】\n'+C.mask(extra,state.students,s.id).masked:'');
 }
 function updateMode(){
-  $('refineBtn').hidden=!sessionKey;$('refineCopyBtn').hidden=false;$('refineBtn').disabled=!!activeRequest;$('againBtn').disabled=!!activeRequest;
+  $('refineBtn').hidden=!sessionKey;$('refineCopyBtn').hidden=false;$('refineCopyBtn').classList.toggle('copy-primary',!sessionKey);$('refineBtn').disabled=!!activeRequest;$('againBtn').disabled=!!activeRequest;
   $('refineBtn').classList.toggle('loading',!!activeRequest);$('refineLabel').textContent=activeRequest?'推敲中…':'AIで推敲する';
 }
 function cancelAI(){const r=activeRequest;activeRequest=null;if(r)r.controller.abort();updateMode();}
@@ -232,6 +260,8 @@ $('undoBtn').onclick=()=>{const s=cur();if(!s||!undos.has(s.id))return;const pre
 function fillSettings(){
   $('apiKey').value=sessionKey;$('apiKey').type='password';$('modelSel').value=state.settings.model;$('targetChars').value=state.settings.targetChars;$('toneSel').value=state.settings.tone;$('extraInst').value=state.settings.extra;
   buttonGroup('kindChoices',C.kinds,state.settings.kind,v=>{state.settings.kind=v;changeSettings();});
+  buttonGroup('modelChoices',['高速・Haiku','高品質・Sonnet'],state.settings.model===C.models[0]?'高速・Haiku':'高品質・Sonnet',v=>{state.settings.model=C.models[v==='高速・Haiku'?0:1];changeSettings();});
+  buttonGroup('toneChoices',['です・ます調','である調(常体)'],state.settings.tone,v=>{state.settings.tone=v;changeSettings();});
   buttonGroup('charChoices',[60,80,100,120,150,200,250,300],state.settings.targetChars,v=>{state.settings.targetChars=v;changeSettings();});updateMode();
 }
 function changeSettings(){const draftKey=$('apiKey').value;cancelAI();results.clear();persist();fillSettings();$('apiKey').value=draftKey;renderCount();renderResult();}
@@ -308,5 +338,5 @@ window.addEventListener('beforeunload',e=>{if(saveFailed&&state.students.length)
 window.addEventListener('pagehide',()=>{abortVoice();cancelAI();sessionKey='';$('apiKey').value='';});
 window.addEventListener('storage',e=>{if((e.key===KEY||e.key===OLD||e.key===null)&&!locked){locked=true;saveFailed=true;storageMessage('別のタブで保存内容が変わりました。上書きを停止しました。必要ならJSONを保存してから再読み込みしてください。',true);}});
 function renderAll(){renderProgress();renderChips();renderEditor();renderExport();}
-load();selectedId=state.students[0]?.id??null;fillRoster();fillSettings();renderAll();
+load();selectedId=state.students[0]?.id??null;fillRoster();fillSettings();renderAll();switchTab('home');
 })();

@@ -18,7 +18,7 @@ function makeHarness(app,core,html){
     close(){this.open=false;}
   }
   const els=Object.fromEntries(ids.map(id=>[id,new E()]));
-  const tabs=['create','roster','settings','export'].map(t=>{const e=new E();e.dataset.tab=t;return e;});
+  const tabs=['home','create','roster','settings','export'].map(t=>{const e=new E();e.dataset.tab=t;return e;});
   const doc={getElementById:id=>els[id],querySelectorAll:s=>s==='.tabbtn'?tabs:[],createElement:()=>new E(),body:new E()};
   const m={exports:{}};new Function('module','window',core)(m,{});
   const recs=[];
@@ -39,6 +39,10 @@ function makeHarness(app,core,html){
 async function checkWorkflow(h,assert){
   const {els:e,recs,st,pending,copied,approve,speech}=h;
   assert(st().settings.apiKey===undefined,'legacy key removed');
+  assert(!e['tab-home'].hidden&&e['tab-create'].hidden,'home is initial screen');
+  e.homeRecord.onclick();assert(!e['tab-create'].hidden&&!e.recordPanel.hidden&&e.shokenPanel.hidden,'record destination');
+  e.finishMode.onclick();assert(e.recordPanel.hidden&&!e.shokenPanel.hidden,'finish destination');
+  e.recordMode.onclick();assert(!e.recordPanel.hidden&&e.shokenPanel.hidden,'return to recording');
   e.micBtn.onclick();speech(recs[0],'甲の観察');e.nextStudent.onclick();
   assert(recs[0].aborted,'previous recognition aborted');
   speech(recs[0],'遅延した甲の発言');
