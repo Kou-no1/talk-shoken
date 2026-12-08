@@ -94,6 +94,15 @@ function createCore(){
   }
   function className(c){return (c.year?c.year+'年度':'年度未設定')+' ／ '+c.label;}
   function newClass(year,label,makeId){return {id:makeId(),...validateClass(year,label),students:[]};}
+  function cloneRosterClass(a,year,label,makeId){
+    const info=validateClass(year,label);if(!info.year)throw Error('引き継ぎ先の年度を指定してください');
+    if(a.classes.length>=200)throw Error('学級は200件までです');
+    if(a.classes.some(c=>c.year===info.year&&c.label===info.label))throw Error('同じ年度・学級名があります');
+    const old=activeClass(a);if(!old.students.length)throw Error('引き継ぐ名簿がありません');
+    const used=new Set(a.classes.flatMap(c=>[c.id,...c.students.flatMap(s=>[s.id,...Object.values(s.periods).flatMap(p=>p.memos.map(m=>m.id))])]));
+    function next(){let id=makeId();while(used.has(id))id=makeId();used.add(id);return id;}
+    return {id:next(),...info,students:old.students.map(s=>({id:next(),name:s.name,num:s.num,periods:{}}))};
+  }
   function newArchive(makeId,date){
     const c=newClass(fiscalYear(date),'学級1',makeId);
     return {schemaVersion:4,activeClassId:c.id,activeTerm:'未分類',classes:[c],settings:{...defaults}};
@@ -206,6 +215,6 @@ function createCore(){
     near.sort((a,b)=>b.score-a.score);
     return {rows,variations,exact,near:near.slice(0,100),nearTotal:near.length,nearScanned:sample.length,nearEligible:eligible.length,threshold};
   }
-  return {defaults,kinds,categories,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass};
+  return {defaults,kinds,categories,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass};
 }
 if(typeof module==='object'&&module.exports)module.exports=createCore();else window.ShokenCore=createCore();

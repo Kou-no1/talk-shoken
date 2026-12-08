@@ -345,6 +345,14 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 .review-pair p{width:100%}.review-pair .btn{flex:1 1 140px;white-space:normal;overflow-wrap:anywhere}
 #qualityResults{margin-top:10px}
 @media(max-width:760px){.review-entry{grid-template-columns:minmax(100px,130px) minmax(0,1fr)}.review-entry .action-preview{min-height:100px}.review-item{padding:10px}}
+
+.backup-preview{padding:12px;margin:10px 0;border:1px solid var(--control-line);border-radius:10px;background:var(--green-tint);display:grid;gap:8px}
+.backup-preview strong{color:var(--green-deep);font-size:15px}
+#backupDialog .field{margin-top:14px}#backupDialog input{min-height:48px}
+.backup-error{color:var(--shu-deep);font-size:14px;min-height:22px;overflow-wrap:anywhere}
+#backupAvailability{margin:8px 0}
+#cloneRoster{width:100%;white-space:normal}
+@media(max-width:760px){#encryptedBackupBtn,#importBtn{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -582,13 +590,15 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
       </table></div>
     </div>
     <div class="card">
-      <div class="eyebrow">バックアップ</div>
-      <p class="hint" style="margin-bottom:10px"><b>児童名を含むため、ファイルの保管場所に注意してください。</b></p>
+      <div class="eyebrow">バックアップ・復元</div>
+      <div class="backup-preview"><strong>全年度・全学級・全学期</strong><p class="hint">名簿・観察記録・完成文をまとめて保管。ファイルだけを暗号化します。ブラウザ内の保存データは暗号化されません。</p></div>
+      <p class="hint" id="backupAvailability"></p>
       <div class="exp-btns">
-        <button class="btn btn-ghost" id="downloadBtn">全学級のJSONを保存</button>
-        <button class="btn btn-ghost" id="importBtn">JSONを読み込み</button>
+        <button type="button" class="btn btn-primary" id="encryptedBackupBtn">パスワード付きで保存（推奨）</button>
+        <button type="button" class="btn btn-green-outline" id="importBtn">バックアップを復元</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
+      <details><summary class="step-label">従来の暗号化なしJSON</summary><p class="hint">氏名・記録がそのまま含まれます。学校指定の安全な保存先だけを使用してください。</p><button type="button" class="btn btn-ghost" id="downloadBtn">暗号化なしで全学級のJSONを保存</button></details>
     </div>
   </section>
 
@@ -601,7 +611,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.1<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.2<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>
@@ -615,10 +625,17 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 <div class="field"><label for="classYear">年度（西暦・不明なら空欄）</label><input type="text" id="classYear" inputmode="numeric" maxlength="4" placeholder="2026"></div>
 <div class="field"><label for="classLabel">学級名</label><input type="text" id="classLabel" maxlength="60" placeholder="5年1組"></div>
 <div class="refine-row"><button type="button" class="btn btn-primary" id="addClass">新しい学級を作る</button><button type="button" class="btn btn-ghost" id="renameClass">現在の学級名・年度を変更</button></div>
-<p class="hint">新しい学級には既存の児童・記録はコピーされません。</p></details>
+<p class="hint">新しい学級には既存の児童・記録はコピーされません。</p><div class="backup-preview"><strong>進級・年度更新</strong><p class="hint">上の欄に新しい年度・学級名を入力し、現在の学級の名簿だけを複製できます。記録や所見は旧学級に残ります。</p><button type="button" class="btn btn-green-outline" id="cloneRoster">名簿だけを新年度・学級に引き継ぐ</button></div></details>
 <button type="button" class="btn btn-ghost" id="contextClose">閉じる</button>
 </dialog>
+<dialog id="backupDialog" aria-labelledby="backupTitle">
+<h2 id="backupTitle">暗号化バックアップ</h2><p class="hint" id="backupExplanation"></p>
+<div class="field"><label for="backupPassword">パスワード</label><input id="backupPassword" type="password" maxlength="1024" autocomplete="new-password"></div>
+<div class="field" id="backupRepeatField"><label for="backupRepeat">確認用パスワード</label><input id="backupRepeat" type="password" maxlength="1024" autocomplete="new-password"></div>
+<p class="backup-error" id="backupError" role="status"></p><div class="refine-row"><button type="button" class="btn btn-ghost" id="backupCancel">キャンセル</button><button type="button" class="btn btn-primary" id="backupSubmit">暗号化して保存</button></div>
+</dialog>
 <script src="./core.js"></script>
+<script src="./backup.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

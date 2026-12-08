@@ -34,7 +34,7 @@ function makeHarness(app,core,html){
   const archive=()=>JSON.parse(storage.getItem('shabetteShoken_v4'));const st=()=>m.exports.project(archive());
   const approve=()=>{els.externalConsent.checked=true;els.externalConsent.onchange();els.externalApprove.onclick();};
   const speech=(r,t)=>r.onresult({resultIndex:0,results:[{isFinal:true,0:{transcript:t}}]});
-  return {els,tabs,recs,st,archive,pending,copied,approve,speech};
+  return {els,tabs,recs,st,archive,pending,copied,approve,speech,storage,win};
 }
 async function checkWorkflow(h,assert){
   const {els:e,recs,st,pending,copied,approve,speech}=h;
@@ -98,5 +98,22 @@ async function checkWorkflow(h,assert){
   e.runQuality.onclick();assert(e.qualityResults.children.length>0,'local checks displayed');
   e.contextButton.onclick();e.termChoices.children[1].onclick();e.homeReview.onclick();
   assert(e.batchPaste.disabled&&e.batchResult.children.length===0,'batch erased across term switch');
+  const old=h.archive(),oldId=old.activeClassId,oldClass=old.classes.find(c=>c.id===oldId);
+  e.contextButton.onclick();e.classYear.value='2027';e.classLabel.value='6年1組';e.cloneRoster.onclick();
+  const next=h.archive(),newClass=next.classes.find(c=>c.id===next.activeClassId);
+  assert(next.classes.length===old.classes.length+1&&newClass.year==='2027','new year class created');
+  assert(newClass.students.length===oldClass.students.length&&newClass.students[0].id!==oldClass.students[0].id,'new IDs for roster only');
+  assert(st().students.every(s=>!s.shoken&&!s.pending&&!s.memos.length&&!s.done),'new class data blank');
+  assert(JSON.stringify(next.classes.find(c=>c.id===oldId))===JSON.stringify(oldClass),'previous class preserved');
+  // The real crypto code is independently tested with Node Web Crypto; here verify restore persistence guards.
+  e.homeExport.onclick();assert(e.encryptedBackupBtn.disabled,'no crypto API means encrypted button disabled');
+  const before=h.storage.getItem('shabetteShoken_v4'),originalSet=h.storage.setItem;
+  e.importFile.files=[{size:10,text:async()=>JSON.stringify({app:'shabette-shoken',version:4,...next})}];
+  h.storage.setItem=()=>{throw Error('quota');};await e.importFile.onchange();h.storage.setItem=originalSet;
+  assert(h.storage.getItem('shabetteShoken_v4')===before&&st().students.length===newClass.students.length,'quota failure leaves previous data');
+  e.importFile.files=[{size:10,text:async()=>JSON.stringify({app:'shabette-shoken',version:4,schemaVersion:4,classes:[]})}];await e.importFile.onchange();
+  assert(h.storage.getItem('shabetteShoken_v4')===before,'malformed restore leaves storage');
+  e.importFile.files=[{size:10,text:async()=>JSON.stringify({app:'shabette-shoken',version:4,...old})}];await e.importFile.onchange();
+  assert(h.archive().classes.length===old.classes.length&&h.archive().activeClassId===oldId,'verified restore replaces full archive');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});
