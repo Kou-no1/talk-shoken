@@ -1,0 +1,116 @@
+'use strict';
+// Real-browser QA: local HTTP on loopback, fictional records only, no deployment.
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const root=path.join(__dirname,'..'),output=path.join(root,'qa-output');
+const allowed=new Set(['index.html','core.js','backup.js','app.js','pwa.js','sw.js','manifest.webmanifest','guide.html','guide.js','icons/icon-48.png','icons/icon-192.png','icons/icon-512.png']);
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json'};
+const server=http.createServer((req,res)=>{
+  const u=new URL(req.url,'http://127.0.0.1'),file=u.pathname==='/'?'index.html':u.pathname.slice(1);
+  if(!allowed.has(file)){res.writeHead(404);res.end();return;}
+  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(root,file)));
+});
+const results=[];
+async function run(label,fn){try{await fn();results.push({label,passed:true});console.log('PASS '+label);}catch(e){results.push({label,passed:false,error:e.message});console.error('FAIL '+label+': '+e.message);}}
+async function visible(p,id){await p.locator('#'+id).waitFor({state:'visible'});}
+async function click(p,id){await p.locator('#'+id).click();}
+async function noOverflow(p,label){
+  const x=await p.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));
+  assert(x.scroll<=x.width+2,label+': horizontal overflow '+x.scroll+' > '+x.width);
+}
+async function primarySize(p,ids){
+  for(const id of ids){
+    const e=p.locator('#'+id),b=await e.boundingBox();assert(b&&b.width>=48&&b.height>=48,id+' touch target '+JSON.stringify(b));
+  }
+}
+async function snapshot(p,name){await p.screenshot({path:path.join(output,name+'.png'),fullPage:true,animations:'disabled'});}
+async function getArchive(p){return p.evaluate(()=>JSON.parse(localStorage.getItem('shabetteShoken_v4')));}
+async function main(){
+  fs.mkdirSync(output,{recursive:true});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const origin='http://127.0.0.1:'+server.address().port;
+  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  try{
+    const context=await browser.newContext({viewport:{width:1024,height:768},reducedMotion:'reduce'});
+    await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+    const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+    p.on('dialog',d=>d.accept());
+    await p.goto(origin+'/');await visible(p,'tab-home');
+    await run('ホーム6幅・横画面・主要CTAタッチ領域',async()=>{
+      for(const [w,h] of [[320,700],[375,812],[390,844],[768,1024],[1024,768],[1440,900],[844,390]]){
+        await p.setViewportSize({width:w,height:h});
+        await noOverflow(p,'home '+w+'x'+h);
+        await primarySize(p,['homeRecord','homeFinish','homeRoster','homeExport','homeReview','contextButton']);
+        await snapshot(p,'home-'+w+'x'+h);
+      }
+    });
+    await run('名簿登録・児童別入力保持・所見の完成・再読み込み',async()=>{
+      await p.setViewportSize({width:390,height:844});
+      await click(p,'homeRoster');await p.locator('#rosterInput').fill('1 架空 甲\n2 架空 乙');await click(p,'rosterSaveBtn');await visible(p,'recordPanel');
+      await p.locator('#inputArea').fill('実験で友達に器具の使い方を説明した。');
+      await click(p,'nextStudent');assert.equal(await p.locator('#inputArea').inputValue(),'');
+      await p.locator('#inputArea').fill('係活動で道具を片づけた。');
+      await click(p,'prevStudent');assert.equal(await p.locator('#inputArea').inputValue(),'実験で友達に器具の使い方を説明した。');
+      await click(p,'addMemoBtn');await click(p,'toFinish');await visible(p,'shokenPanel');
+      await p.locator('#shokenDraft').fill('理科の実験では、友達に器具の使い方を説明しました。');
+      await click(p,'checkOneDraft');await visible(p,'oneDraftIssues');
+      await click(p,'completeDraft');
+      let a=await getArchive(p),s=a.classes.find(c=>c.id===a.activeClassId).students[0];assert.equal(s.periods[a.activeTerm].done,true);
+      await noOverflow(p,'finish');await snapshot(p,'finish-390');
+      await p.reload();await visible(p,'tab-home');await click(p,'homeFinish');await visible(p,'shokenPanel');
+      assert.equal(await p.locator('#shokenDraft').inputValue(),'理科の実験では、友達に器具の使い方を説明しました。');
+    });
+    await run('学期切替と旧学期の保持',async()=>{
+      await click(p,'contextButton');await p.locator('#termChoices button').filter({hasText:'1学期'}).click();
+      await click(p,'homeFinish');assert.equal(await p.locator('#shokenDraft').inputValue(),'');
+      await click(p,'contextButton');await p.locator('#termChoices button').filter({hasText:'未分類'}).click();
+      await click(p,'homeFinish');assert.equal(await p.locator('#shokenDraft').inputValue(),'理科の実験では、友達に器具の使い方を説明しました。');
+    });
+    await run('学校ルール・端末内校正',async()=>{
+      await p.locator('[data-tab=settings]').click();await p.locator('#schoolRules').fill('友だち → 友達');await click(p,'saveSchoolRules');
+      await p.locator('[data-tab=create]').click();await click(p,'finishMode');
+      await p.locator('#shokenDraft').fill('友だちと協力しました。');await click(p,'checkOneDraft');
+      assert((await p.locator('#oneDraftIssues').textContent()).includes('学校の表記ルール'));
+      await p.locator('[data-tab=review]').click();await click(p,'runQuality');assert((await p.locator('#qualityResults').textContent()).includes('学校の表記ルール'));
+      await snapshot(p,'review-390');
+    });
+    await run('実Web Crypto・誤パスワード・改ざん検出',async()=>{
+      const ok=await p.evaluate(async()=>{
+        const b=window.ShokenBackup,pw='架空データのテスト専用パスワード123',payload={students:[{name:'練習児童',text:'記録'}]};
+        if(!b.available())return false;
+        const a=await b.encrypt(payload,pw),x=await b.decrypt(a,pw),other=await b.encrypt(payload,pw);
+        let wrong=false,changed=false;
+        try{await b.decrypt(a,'incorrect password');}catch(e){wrong=true;}
+        const raw=atob(a.data),tampered=btoa(String.fromCharCode(raw.charCodeAt(0)^1)+raw.slice(1));
+        try{await b.decrypt({...a,data:tampered},pw);}catch(e){changed=true;}
+        return JSON.stringify(x)===JSON.stringify(payload)&&a.salt!==other.salt&&a.iv!==other.iv&&wrong&&changed&&!JSON.stringify(a).includes('練習児童');
+      });assert.equal(ok,true);
+    });
+    await run('練習ページを完了しても実データを変えない',async()=>{
+      const before=JSON.stringify(await getArchive(p));
+      const g=await context.newPage();g.on('pageerror',e=>errors.push(e.message));await g.goto(origin+'/guide.html');await g.setViewportSize({width:320,height:700});
+      await noOverflow(g,'guide');assert(await g.locator('#practiceNext1').isDisabled());
+      await g.locator('[data-student=A]').click();await click(g,'practiceNext1');await g.locator('#recordChoices button').first().click();await click(g,'practiceNext2');
+      await g.locator('#draftChoices button').first().click();assert(await g.locator('#practiceNext3').isDisabled());
+      await g.locator('#draftChoices button').last().click();await click(g,'practiceNext3');await visible(g,'practice4');assert((await g.locator('#exportStudent').textContent()).includes('練習児童A'));
+      await snapshot(g,'guide-320');await click(g,'practiceRestart');await visible(g,'practice1');await g.close();
+      assert.equal(JSON.stringify(await getArchive(p)),before);
+    });
+    await run('Service Worker・通信断・再起動・手入力',async()=>{
+      await p.evaluate(async()=>{await navigator.serviceWorker.ready;});
+      await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+      await p.evaluate(async()=>{const names=await caches.keys();const name=names.find(k=>k.startsWith('talk-shoken-shell:'));if(!name)throw Error('cache missing');const cache=await caches.open(name);const entries=await cache.keys();if(entries.length!==11||entries.some(r=>r.url.includes('anthropic')))throw Error('cache contents');});
+      await context.setOffline(true);
+      try{
+        await p.reload();await visible(p,'tab-home');await click(p,'homeRecord');assert(await p.locator('#micBtn').isDisabled());
+        await p.locator('#inputArea').fill('通信断でも記録できる。');await click(p,'addMemoBtn');
+        const a=await getArchive(p),s=a.classes.find(c=>c.id===a.activeClassId).students[0];assert(s.periods[a.activeTerm].memos.some(m=>m.text==='通信断でも記録できる。'));
+        const g=await context.newPage();await g.goto(origin+'/guide.html');await visible(g,'practice1');await g.close();
+      }finally{await context.setOffline(false);}
+    });
+    await run('JavaScript実行エラーなし',async()=>assert.deepEqual(errors,[]));
+    await context.close();
+  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));fs.writeFileSync(path.join(output,'results.json'),JSON.stringify(results,null,2));}
+  if(results.some(r=>!r.passed))process.exitCode=1;
+}
+main().catch(e=>{console.error(e);server.close();process.exitCode=1;});

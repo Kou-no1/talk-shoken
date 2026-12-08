@@ -1,0 +1,35 @@
+name: Release candidate QA (no deployment)
+on:
+  push:
+    branches:
+      - rebuild/talk-shoken-v3
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit, crypto and simulated tests
+        run: node --test tests/*.test.cjs
+      - name: Install isolated browser test dependency
+        run: npm install --no-save --package-lock=false playwright@1.51.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser QA with fictional data only
+        run: node qa/browser.cjs
+      - name: Synthetic screenshot and QA logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-qa
+          path: qa-output/
+          if-no-files-found: ignore
+          retention-days: 7
