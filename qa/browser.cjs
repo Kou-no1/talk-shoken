@@ -34,7 +34,7 @@ async function main(){
     const context=await browser.newContext({viewport:{width:1024,height:768},reducedMotion:'reduce'});
     await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
     const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
-    p.on('dialog',d=>d.accept());
+    let acceptDialogs=true;p.on('dialog',d=>acceptDialogs?d.accept():d.dismiss());
     await p.goto(origin+'/');await visible(p,'tab-home');
     await run('ホーム6幅・横画面・主要CTAタッチ領域',async()=>{
       for(const [w,h] of [[320,700],[375,812],[390,844],[768,1024],[1024,768],[1440,900],[844,390]]){
@@ -85,6 +85,45 @@ async function main(){
         try{await b.decrypt({...a,data:tampered},pw);}catch(e){changed=true;}
         return JSON.stringify(x)===JSON.stringify(payload)&&a.salt!==other.salt&&a.iv!==other.iv&&wrong&&changed&&!JSON.stringify(a).includes('練習児童');
       });assert.equal(ok,true);
+    });
+    await run('暗号化バックアップの画面操作・誤パスワード・取消・完全復元',async()=>{
+      await p.locator('[data-tab=export]').click();
+      const original=await getArchive(p),pw='架空データ専用パスワード2026';
+      await click(p,'encryptedBackupBtn');await visible(p,'backupDialog');
+      await p.locator('#backupPassword').fill(pw);await p.locator('#backupRepeat').fill('別のパスワード');
+      await click(p,'backupSubmit');await p.locator('#backupError').filter({hasText:'一致しません'}).waitFor();
+      await p.locator('#backupRepeat').fill(pw);
+      const downloaded=p.waitForEvent('download');await click(p,'backupSubmit');const download=await downloaded;
+      const raw=fs.readFileSync(await download.path(),'utf8');
+      assert(!raw.includes('架空 甲'));assert.equal(JSON.parse(raw).cipher,'AES-256-GCM');
+      await p.locator('#backupDialog').waitFor({state:'hidden'});
+      await p.locator('[data-tab=create]').click();await click(p,'recordMode');await visible(p,'recordPanel');
+      // Add an unsaved synthetic change after exporting, then verify refusal paths keep it.
+      await p.locator('#inputArea').fill('バックアップ作成後の架空メモ');
+      const changed=await getArchive(p);assert.notDeepEqual(changed,original);
+      await p.locator('[data-tab=export]').click();
+      const restoreFile={name:'synthetic.encrypted.json',mimeType:'application/json',buffer:Buffer.from(raw)};
+      await p.locator('#importFile').setInputFiles(restoreFile);await visible(p,'backupDialog');
+      await p.locator('#backupPassword').fill('wrong-password');await click(p,'backupSubmit');
+      await p.locator('#backupError').filter({hasText:'復号できません'}).waitFor();
+      assert.deepEqual(await getArchive(p),changed);
+      acceptDialogs=false;
+      try{
+        await p.locator('#backupPassword').fill(pw);await click(p,'backupSubmit');await p.locator('#backupDialog').waitFor({state:'hidden'});
+        assert.deepEqual(await getArchive(p),changed);
+      }finally{acceptDialogs=true;}
+      await p.locator('#importFile').setInputFiles(restoreFile);await visible(p,'backupDialog');
+      await p.locator('#backupPassword').fill(pw);await click(p,'backupSubmit');await p.locator('#backupDialog').waitFor({state:'hidden'});
+      assert.deepEqual(await getArchive(p),original);
+      assert.equal(await p.locator('#backupPassword').inputValue(),'');
+      await p.reload();await visible(p,'tab-home');assert.deepEqual(await getArchive(p),original);
+    });
+    await run('キーボードで主要入口・記録と仕上げを移動',async()=>{
+      await p.locator('[data-tab=home]').click();await p.locator('#homeRecord').focus();
+      assert.equal(await p.evaluate(()=>document.activeElement.id),'homeRecord');
+      await p.keyboard.press('Enter');await visible(p,'recordPanel');
+      await p.locator('#finishMode').focus();await p.keyboard.press('Space');await visible(p,'shokenPanel');
+      await p.locator('[data-tab=home]').focus();await p.keyboard.press('Enter');await visible(p,'tab-home');
     });
     await run('練習ページを完了しても実データを変えない',async()=>{
       const before=JSON.stringify(await getArchive(p));
