@@ -114,8 +114,8 @@ async function main(){
       await p.locator('#presetSubjects button').filter({hasText:/^理科$/}).click();
       await p.locator('#presetUnit').fill('物のとけ方');await click(p,'savePreset');
       await p.locator('[data-tab=home]').click();await click(p,'homeRecord');await visible(p,'recordPanel');
-      if(!(await p.locator('#recordTags').evaluate(e=>e.open)))await p.locator('#recordTagsSummary').click();
-      await click(p,'applyRecordPreset');assert.equal(await p.locator('#memoUnit').inputValue(),'物のとけ方');
+      if(await p.locator('#recordTags').evaluate(e=>e.open))await p.locator('#recordTagsSummary').click();
+      await visible(p,'applyRecordPreset');await click(p,'applyRecordPreset');assert.equal(await p.locator('#memoUnit').inputValue(),'物のとけ方');
       await p.locator('#inputArea').fill('架空の単元別観察');await click(p,'addMemoBtn');
       const a=await getArchive(p),s=a.classes.find(c=>c.id===a.activeClassId).students[0],m=s.periods[a.activeTerm].memos.find(m=>m.text==='架空の単元別観察');
       assert.equal(m.tags.unit,'物のとけ方');
@@ -123,7 +123,7 @@ async function main(){
       await p.locator('#tagEditUnit').fill('変更した単元');await click(p,'tagEditSave');await p.locator('#tagEditDialog').waitFor({state:'hidden'});
       const b=await getArchive(p),newMemo=b.classes.find(c=>c.id===b.activeClassId).students[0].periods[b.activeTerm].memos.find(x=>x.id===m.id);
       assert.equal(newMemo.tags.unit,'変更した単元');assert.equal(newMemo.text,m.text);assert.equal(newMemo.date,m.date);
-      await p.locator('[data-tab=home]').click();await click(p,'homeCoverage');await p.locator('#coverageUnit').fill('変更した単元');
+      await p.locator('[data-tab=home]').click();await click(p,'homeCoverage');await click(p,'coverageClear');await p.locator('#coverageUnit').fill('変更した単元');
       assert.equal(await p.locator('#coverageTotal').textContent(),'1件');await noOverflow(p,'unit coverage');await snapshot(p,'unit-coverage-390');
       await click(p,'coverageBack');
     });
