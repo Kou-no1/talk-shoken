@@ -5,7 +5,10 @@ const engine=process.argv[2];if(!['firefox','webkit'].includes(engine))throw Err
 const root=path.join(__dirname,'..'),out=path.join(root,'qa-compat-'+engine);
 const files=new Set(['index.html','app.js','core.js','backup.js','pwa.js','sw.js','manifest.webmanifest','guide.html','guide.js','icons/icon-48.png','icons/icon-192.png','icons/icon-512.png']);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json'};
+let originDown=false,served=0;
 const server=http.createServer((req,res)=>{
+  if(originDown){req.socket.destroy();return;}
+  served++;
   const p=new URL(req.url,'http://127.0.0.1').pathname,rel=p==='/'?'index.html':p.slice(1);
   if(!files.has(rel)){res.writeHead(404);res.end();return;}
   res.writeHead(200,{'Content-Type':mime[path.extname(rel)]||'application/octet-stream','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(root,rel)));
@@ -55,8 +58,28 @@ async function main(){
     await run('Service Worker・オフライン再起動・手入力',async()=>{
       await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,null,{timeout:20000});
       await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:20000});
+      const cacheOK=await p.evaluate(async()=>{const keys=await caches.keys(),key=keys.find(k=>k.startsWith('talk-shoken-shell:'));if(!key)return false;const c=await caches.open(key);return (await c.keys()).length===11;});
+      assert(cacheOK,'static shell must be cached before interruption');
+      // Playwright setOffline can short-circuit navigation before the service worker in some engines.
+      // Instead make the real local origin unreachable, keeping the browser's SW network path intact.
+      // No successful HTTP responses can come from the origin during this test.
+      const baseline=served;originDown=true;server.closeAllConnections();
+      try{
+        await p.goto(origin+'/index.html');await show(p,'tab-home');
+        assert(await p.evaluate(()=>!!navigator.serviceWorker.controller));
+        await click(p,'homeRecord');await p.locator('#inputArea').fill('通信断での架空観察');await click(p,'addMemoBtn');
+        const saved=await archive(p);assert(saved.classes[0].students[0].periods[saved.activeTerm].memos.some(m=>m.text==='通信断での架空観察'));
+        assert.equal(served,baseline,'origin must not serve anything during outage');
+      }finally{originDown=false;}
+    });
+    await run('ブラウザ通信断状態で開いている画面から手入力',async()=>{
       await context.setOffline(true);
-      try{await p.reload();await show(p,'tab-home');await click(p,'homeRecord');await p.locator('#inputArea').fill('通信断での架空観察');await click(p,'addMemoBtn');const saved=await archive(p);assert(saved.classes[0].students[0].periods[saved.activeTerm].memos.some(m=>m.text==='通信断での架空観察'));}finally{await context.setOffline(false);}
+      try{
+        await p.waitForFunction(()=>navigator.onLine===false,null,{timeout:10000});
+        await p.locator('#inputArea').fill('オフライン状態で追記');await click(p,'addMemoBtn');
+        const saved=await archive(p);assert(saved.classes[0].students[0].periods[saved.activeTerm].memos.some(m=>m.text==='オフライン状態で追記'));
+        assert(await p.locator('#micBtn').isDisabled());
+      }finally{await context.setOffline(false);}
     });
     await run('JavaScriptエラーなし',async()=>assert.deepEqual(errors,[]));
   }finally{if(context)await context.close();if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(results,null,2));}

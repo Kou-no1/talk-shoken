@@ -14,3 +14,5 @@ node qa/browser.cjs
 専科向け操作紹介動画：`node qa/demo-video.cjs --specialist`。架空の5・6年学級で授業プリセット、理科所見、記録集計・完成状況を収録。`qa-output/talk-shoken-specialist-demo.mp4`（生成と映像確認はCI実行結果を参照）。本番・SNS公開なし。
 
 ブラウザ互換性：`node qa/compat.cjs firefox` / `node qa/compat.cjs webkit`。Linux版Playwrightブラウザにて架空データとローカルHTTPだけで、画面幅、所見分離、直接移動、暗号化、オフラインを確認。実際のiOS/Safari・Android・Firefox利用端末を検証したことにはならない。結果はCIで確認。
+
+互換性試験では、ブラウザのsetOfflineによる再読み込みがSW処理前に失敗する場合があるため、実ローカル配信元の応答停止によるキャッシュ起動を検証し、ブラウザofflineフラグ時の既存画面の手入力も別試験にした。

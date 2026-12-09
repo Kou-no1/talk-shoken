@@ -10,3 +10,5 @@ schemaVersionとバックアップversionを5にする。従来の保存キー�
 
 ## 互換性の追加検証
 Chromium総合QAとは別にFirefox・WebKitのLinux版CIを追加。架空児童・ローカルループバックのみ。実際のiOS Safari・Android・Excel・音声認識・外部AI・学校規程・利用者試験は引き続き公開前の確認項目。
+
+初回Firefox・WebKitでは各5/6成功、PlaywrightのsetOffline後のreloadがブラウザ固有のナビゲーションエラーで失敗。再検証ではローカルサーバーが応答できない実際の配信元断を作り、Service Workerキャッシュからの新規ナビゲーション・手入力と、ブラウザのオフラインフラグ下で開いている画面の入力を別々に検証する。配信元断試験中のHTTP応答成功は0件を要求。実機の完全なオフライン起動は未保証。
