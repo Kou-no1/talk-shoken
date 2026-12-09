@@ -1,6 +1,6 @@
 'use strict';
 // Cache only the versioned static shell. Never cache user data, API responses, or arbitrary requests.
-const VERSION='4.6.0',SCOPE=self.registration.scope,PREFIX='talk-shoken-shell:'+SCOPE+':',CACHE=PREFIX+VERSION;
+const VERSION='4.7.0',SCOPE=self.registration.scope,PREFIX='talk-shoken-shell:'+SCOPE+':',CACHE=PREFIX+VERSION;
 const FILES=['index.html','core.js','backup.js','app.js','pwa.js','manifest.webmanifest','icons/icon-48.png','icons/icon-192.png','icons/icon-512.png','guide.html','guide.js'];
 const urls=FILES.map(p=>new URL(p,SCOPE).href),index=urls[0],basePath=new URL(SCOPE).pathname;
 const allowed=new Set(urls);

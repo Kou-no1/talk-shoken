@@ -1,6 +1,6 @@
 'use strict';
 function createCore(){
-  const defaults={model:'claude-haiku-4-5-20251001',targetChars:120,tone:'です・ます調',extra:'',kind:'総合所見',schoolRules:[]};
+  const defaults={model:'claude-haiku-4-5-20251001',targetChars:120,tone:'です・ます調',extra:'',kind:'総合所見',schoolRules:[],recordPreset:{}};
   const kinds=['総合所見','教科所見','道徳所見','特別支援の所見'];
   const categories=['学習','生活','行事','成長','その他'];
   const subjects=['未分類','国語','社会','算数','理科','生活','音楽','図画工作','家庭','体育','外国語','外国語活動','道徳','総合的な学習','特別活動','その他'];
@@ -14,11 +14,15 @@ function createCore(){
       if(!values.includes(value[key]))throw Error('観察記録の分類が不正です');
       if(value[key]!=='未分類')out[key]=value[key];
     }
+    if(value.unit!==undefined){
+      if(typeof value.unit!=='string'||Array.from(value.unit).length>100||/[\r\n\t]/u.test(value.unit))throw Error('単元名は100文字以内で入力してください');
+      const unit=value.unit.trim();if(unit)out.unit=unit;
+    }
     return out;
   }
   function tagFields(value,key='tags'){const t=observationTags(value);return Object.keys(t).length?{[key]:t}:{};}
   function tagValue(row,key){return row?.tags?.[key]||'未分類';}
-  function tagLabel(row){const t=observationTags(row?.tags);return [t.subject,t.viewpoint].filter(Boolean).join(' ／ ');}
+  function tagLabel(row){const t=observationTags(row?.tags);return [t.subject,t.unit,t.viewpoint].filter(Boolean).join(' ／ ');}
   const models=['claude-haiku-4-5-20251001','claude-sonnet-4-6'];
   const trim=x=>typeof x==='string'?x.trim():'';
   const norm=x=>trim(x).normalize('NFKC').replace(/\s+/gu,'');
@@ -48,7 +52,7 @@ function createCore(){
   function settings(s={}){
     if(!s||typeof s!=='object')s={};
     const n=Number(s.targetChars);
-    return {model:models.includes(s.model)?s.model:defaults.model,targetChars:Number.isFinite(n)&&n>=40&&n<=400?Math.round(n):120,tone:s.tone==='である調(常体)'?s.tone:defaults.tone,extra:typeof s.extra==='string'?s.extra.slice(0,2000):'',kind:kinds.includes(s.kind)?s.kind:defaults.kind,schoolRules:s.schoolRules===undefined?[]:validateRules(s.schoolRules)};
+    return {model:models.includes(s.model)?s.model:defaults.model,targetChars:Number.isFinite(n)&&n>=40&&n<=400?Math.round(n):120,tone:s.tone==='である調(常体)'?s.tone:defaults.tone,extra:typeof s.extra==='string'?s.extra.slice(0,2000):'',kind:kinds.includes(s.kind)?s.kind:defaults.kind,schoolRules:s.schoolRules===undefined?[]:validateRules(s.schoolRules),recordPreset:observationTags(s.recordPreset)};
   }
   function normalize(data,makeId,today,{fresh=false}={}){
     if(!data||typeof data!=='object'||!Array.isArray(data.students)||data.students.length>5000)throw Error('名簿の形式が不正です');
@@ -184,31 +188,37 @@ function createCore(){
     const s=activeClass(a).students.find(s=>s.id===sid);
     return s?Object.entries(s.periods).flatMap(([term,p])=>p.memos.map(m=>({...m,term}))).sort((a,b)=>b.date.localeCompare(a.date)):[];
   }
-  function filterTimeline(rows,{term='全学期',category='すべて',query='',subject='すべて',viewpoint='すべて'}={}){
+  function filterTimeline(rows,{term='全学期',category='すべて',query='',subject='すべて',viewpoint='すべて',unit=''}={}){
     const tokens=String(query).normalize('NFKC').toLowerCase().trim().split(/\s+/u).filter(Boolean);
     return rows.filter(m=>{
       if(term!=='全学期'&&m.term!==term)return false;
       if(category!=='すべて'&&m.category!==category)return false;
       if(subject!=='すべて'&&tagValue(m,'subject')!==subject)return false;
       if(viewpoint!=='すべて'&&tagValue(m,'viewpoint')!==viewpoint)return false;
-      const searchable=[m.date,m.term,m.category,tagValue(m,'subject'),tagValue(m,'viewpoint'),m.text].join(' ').normalize('NFKC').toLowerCase();
+      if(unit&&!norm(m.tags?.unit).toLowerCase().includes(norm(unit).toLowerCase()))return false;
+      const searchable=[m.date,m.term,m.category,tagValue(m,'subject'),tagValue(m,'viewpoint'),m.tags?.unit||'',m.text].join(' ').normalize('NFKC').toLowerCase();
       return tokens.every(t=>searchable.includes(t));
     });
   }
-  function observationCoverage(a,view,{scope='現在の学期',subject='すべて',viewpoint='すべて'}={}){
+  function observationCoverage(a,view,{scope='現在の学期',subject='すべて',viewpoint='すべて',unit=''}={}){
     const c=activeClass(a),old=new Map(c.students.map(s=>[s.id,s]));
     const subjectCounts=Object.fromEntries(subjects.map(s=>[s,0])),viewpointCounts=Object.fromEntries(viewpoints.map(v=>[v,0]));
     let total=0,recorded=0;
     const rows=view.students.map(s=>{
       const other=scope==='全学期'?Object.entries(old.get(s.id)?.periods||{}).filter(([term])=>term!==a.activeTerm).flatMap(([,p])=>p.memos):[];
       const all=[...s.memos,...other].filter(m=>trim(m.text));
-      const matched=all.filter(m=>(subject==='すべて'||tagValue(m,'subject')===subject)&&(viewpoint==='すべて'||tagValue(m,'viewpoint')===viewpoint));
+      const matched=all.filter(m=>(subject==='すべて'||tagValue(m,'subject')===subject)&&(viewpoint==='すべて'||tagValue(m,'viewpoint')===viewpoint)&&(!norm(unit)||norm(m.tags?.unit).toLowerCase().includes(norm(unit).toLowerCase())));
       const counts=Object.fromEntries(viewpoints.map(v=>[v,0]));
       for(const m of matched){subjectCounts[tagValue(m,'subject')]++;viewpointCounts[tagValue(m,'viewpoint')]++;counts[tagValue(m,'viewpoint')]++;}
       total+=matched.length;if(matched.length)recorded++;
       return {sid:s.id,count:matched.length,counts};
     });
     return {rows,total,recorded,unrecorded:rows.length-recorded,subjectCounts,viewpointCounts};
+  }
+  function recategorizeMemo(m,category,tags){
+    if(!m||typeof m!=='object'||!categories.includes(category))throw Error('記録・分類を確認してください');
+    const out={...m,category};delete out.tags;
+    return {...out,...tagFields(tags)};
   }
   function homeOrder(students){
     const primary=!students.length?'homeRoster':students.every(s=>status(s)==='done')?'homeExport':'homeRecord';
@@ -284,6 +294,6 @@ function createCore(){
     near.sort((a,b)=>b.score-a.score);
     return {rows,variations,exact,near:near.slice(0,100),nearTotal:near.length,nearScanned:sample.length,nearEligible:eligible.length,threshold};
   }
-  return {defaults,kinds,categories,subjects,viewpoints,observationTags,tagLabel,tagValue,observationCoverage,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,filterTimeline,homeOrder,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
+  return {defaults,kinds,categories,subjects,viewpoints,observationTags,tagLabel,tagValue,observationCoverage,recategorizeMemo,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,filterTimeline,homeOrder,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
 }
 if(typeof module==='object'&&module.exports)module.exports=createCore();else window.ShokenCore=createCore();

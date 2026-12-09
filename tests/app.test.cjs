@@ -142,5 +142,16 @@ async function checkWorkflow(h,assert){
   e.coverageSubjects.children.find(b=>b.textContent==='理科').onclick();
   assert(e.coverageTotal.textContent==='1件'&&e.coverageRecorded.textContent==='1 / 2名','subject coverage counts');
   assert(h.storage.getItem('shabetteShoken_v4')===dashboardBefore,'coverage does not save');
+  e.homeSettings.onclick();e.presetSubjects.children.find(b=>b.textContent==='理科').onclick();e.presetUnit.value='物のとけ方';e.savePreset.onclick();
+  assert(st().settings.recordPreset.unit==='物のとけ方','preset saved');
+  e.homeRecord.onclick();e.applyRecordPreset.onclick();assert(st().students[0].pendingTags.unit==='物のとけ方','preset explicitly applied');
+  e.inputArea.value='単元付きの観察';e.inputArea.oninput();e.addMemoBtn.onclick();
+  const saved=st().students[0].memos.find(m=>m.text==='単元付きの観察');
+  assert(saved.tags.unit==='物のとけ方','unit saved');
+  const row=e.memoList.children[0];row.querySelector('.memo-tags').onclick();e.tagEditUnit.value='別単元';e.tagEditSave.onclick();
+  const edited=st().students[0].memos.find(m=>m.id===saved.id);
+  assert(edited.tags.unit==='別単元'&&edited.text===saved.text&&edited.date===saved.date,'single reclassification preserves source');
+  e.homeCoverage.onclick();e.coverageUnit.value='別単元';e.coverageUnit.oninput();assert(e.coverageTotal.textContent==='1件','unit coverage');
+  e.coverageUnit.value='ない単元';e.coverageUnit.oninput();assert(e.coverageTotal.textContent==='0件','unit coverage no match');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});

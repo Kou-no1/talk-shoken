@@ -414,6 +414,11 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 .coverage-row strong{overflow-wrap:anywhere}.coverage-count{font-size:13px;color:var(--green-deep);font-weight:700}.coverage-row p{grid-column:1/-1}.coverage-row .btn{grid-column:1/-1;justify-self:start;white-space:normal}
 #coverageMore{width:100%}#coverageMore[hidden]{display:none!important}
 @media(max-width:420px){.coverage-stats>div{padding:7px}.coverage-stats span{font-size:11px}.coverage-card h2{font-size:19px}}
+
+#memoUnit,#timelineUnit,#coverageUnit,#presetUnit,#tagEditUnit{width:100%;min-width:0;min-height:48px;padding:9px 10px;border:1.5px solid var(--control-line);border-radius:9px;background:white}
+#applyRecordPreset{width:100%;white-space:normal;overflow-wrap:anywhere;margin-bottom:8px}#applyRecordPreset[hidden]{display:none!important}
+.memo-tags{min-height:48px;padding:8px 10px;border:1.5px solid var(--control-line);border-radius:8px;color:var(--green-deep);font-weight:700;background:white;margin:8px 0;white-space:normal}
+#tagEditDialog{max-height:88vh;overflow-y:auto}#tagEditText{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -480,7 +485,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
       <div id="recordPanel">
       <p class="step-label" id="recordHeading" tabindex="-1">今日の記録</p>
       <div class="choice-row" id="memoCategories" aria-label="記録の分類"></div>
-<details class="observation-tags" id="recordTags"><summary id="recordTagsSummary">教科・観点（任意）：未分類</summary><p class="hint">記録した場面の分類ラベルです。評定や到達度を付けるものではありません。</p><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="memoSubjects" role="group" aria-label="観察の教科・領域"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="memoViewpoints" role="group" aria-label="観察の観点"></div></div></details>
+<details class="observation-tags" id="recordTags"><summary id="recordTagsSummary">教科・単元・観点（任意）：未分類</summary><button type="button" class="btn btn-green-outline" id="applyRecordPreset" hidden>よく使う設定を適用</button><p class="hint">記録した場面の分類ラベルです。評定や到達度を付けるものではありません。</p><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="memoSubjects" role="group" aria-label="観察の教科・領域"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="memoViewpoints" role="group" aria-label="観察の観点"></div></div><div class="tag-group"><label class="hint" for="memoUnit">単元・題材名（任意）</label><input id="memoUnit" type="text" maxlength="100" autocomplete="off" placeholder="例：物のとけ方"></div></details>
       <!-- 音声入力エリア -->
       <div class="mic-row">
         <button class="mic-btn" id="micBtn" aria-label="音声入力の開始・停止">
@@ -506,7 +511,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
           <div class="memo-section-title" style="flex:1">記録メモ</div>
           <span class="select-hint" id="selectHint"></span>
         </div>
-        <div class="workflow-tools"><button id="selectAllMemos" type="button">全選択</button><button id="clearMemos" type="button">選択解除</button><button id="useMemos" type="button">選択メモを下書きへ</button><button id="toFinish" type="button">所見作成へ進む →</button></div><div id="memoList"></div><details id="timelinePanel" class="timeline-panel"><summary id="timelineCount">年間観察記録</summary><p class="hint">同じ学級の全学期を閲覧できます。推敲には現在選択中の学期のメモだけを使用します。</p><div class="timeline-controls"><label for="timelineSearch" class="hint">観察した行動・日付で検索</label><input type="search" id="timelineSearch" placeholder="例：実験、協力、2026/12" maxlength="200" autocomplete="off"><div class="timeline-filter"><span class="hint">学期</span><div class="choice-row" id="timelineTerms" role="group" aria-label="記録の学期"></div></div><div class="timeline-filter"><span class="hint">分類</span><div class="choice-row" id="timelineCategories" role="group" aria-label="観察記録の分類"></div></div><details class="observation-tags"><summary>教科・観点で絞り込む</summary><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="timelineSubjects" role="group" aria-label="記録の教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="timelineViewpoints" role="group" aria-label="記録の観点"></div></div></details><div class="timeline-summary"><p id="timelineMatches" class="hint" aria-live="polite"></p><button type="button" class="btn btn-ghost" id="timelineClear">絞り込み解除</button></div></div><div id="timelineList"></div><button type="button" class="btn btn-ghost" id="timelineMore" hidden>さらに20件を見る</button></details>
+        <div class="workflow-tools"><button id="selectAllMemos" type="button">全選択</button><button id="clearMemos" type="button">選択解除</button><button id="useMemos" type="button">選択メモを下書きへ</button><button id="toFinish" type="button">所見作成へ進む →</button></div><div id="memoList"></div><details id="timelinePanel" class="timeline-panel"><summary id="timelineCount">年間観察記録</summary><p class="hint">同じ学級の全学期を閲覧できます。推敲には現在選択中の学期のメモだけを使用します。</p><div class="timeline-controls"><label for="timelineSearch" class="hint">観察した行動・日付で検索</label><input type="search" id="timelineSearch" placeholder="例：実験、協力、2026/12" maxlength="200" autocomplete="off"><div class="timeline-filter"><span class="hint">学期</span><div class="choice-row" id="timelineTerms" role="group" aria-label="記録の学期"></div></div><div class="timeline-filter"><span class="hint">分類</span><div class="choice-row" id="timelineCategories" role="group" aria-label="観察記録の分類"></div></div><details class="observation-tags"><summary>教科・観点で絞り込む</summary><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="timelineSubjects" role="group" aria-label="記録の教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="timelineViewpoints" role="group" aria-label="記録の観点"></div></div><div class="tag-group"><label class="hint" for="timelineUnit">単元名で絞り込む</label><input id="timelineUnit" type="search" maxlength="100" placeholder="単元名の一部" autocomplete="off"></div></details><div class="timeline-summary"><p id="timelineMatches" class="hint" aria-live="polite"></p><button type="button" class="btn btn-ghost" id="timelineClear">絞り込み解除</button></div></div><div id="timelineList"></div><button type="button" class="btn btn-ghost" id="timelineMore" hidden>さらに20件を見る</button></details>
       </div>
 
       <!-- 所見生成パネル -->
@@ -559,6 +564,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 
   <!-- ======== 設定 ======== -->
   <section id="tab-settings" hidden>
+<div class="card"><div class="eyebrow">記録の時短設定</div><h2 class="step-label">よく使う教科・単元・観点</h2><p class="hint">専科の授業などでよく使う分類を登録します。記録画面で明示的に適用したときだけ、入力中の記録に反映します。既存メモや他児童の記録には自動適用しません。全学級共通の設定です。</p><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="presetSubjects" role="group" aria-label="よく使う教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="presetViewpoints" role="group" aria-label="よく使う観点"></div></div><div class="tag-group"><label class="hint" for="presetUnit">単元・題材名</label><input id="presetUnit" type="text" maxlength="100" autocomplete="off" placeholder="例：物のとけ方"></div><p id="presetStatus" class="hint" role="status"></p><div class="refine-row"><button id="savePreset" class="btn btn-primary" type="button">よく使う設定を保存</button><button id="clearPreset" class="btn btn-ghost" type="button">設定を解除</button></div></div>
     <div class="card">
       <div class="eyebrow">AIの設定</div>
       <div class="field">
@@ -679,14 +685,14 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 <section id="tab-dashboard" hidden aria-labelledby="coverageHeading">
 <div class="card coverage-card"><button type="button" class="btn btn-ghost" id="coverageBack">ホームへ戻る</button><div class="eyebrow">観察記録の状況</div><h2 id="coverageHeading">記録が足りていない場面を見つける</h2><p class="context-caption" id="coverageContext"></p><p class="hint">保存済みの観察メモの件数のみ集計します。児童の成績、能力、意欲を表す数値ではありません。記録の少ない場面を振り返るための教師用の確認画面です。</p>
 <div class="tag-group"><span class="hint">集計の範囲</span><div class="choice-row" id="coverageScope" role="group" aria-label="集計範囲"></div></div>
-<details class="observation-tags" open><summary>教科・観点で絞り込む</summary><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="coverageSubjects" role="group" aria-label="集計する教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="coverageViewpoints" role="group" aria-label="集計する観点"></div></div><button type="button" class="btn btn-ghost" id="coverageClear">絞り込み解除</button></details>
+<details class="observation-tags" open><summary>教科・観点で絞り込む</summary><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="coverageSubjects" role="group" aria-label="集計する教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="coverageViewpoints" role="group" aria-label="集計する観点"></div></div><div class="tag-group"><label class="hint" for="coverageUnit">単元名で絞り込む</label><input id="coverageUnit" type="search" maxlength="100" placeholder="単元名の一部" autocomplete="off"></div><button type="button" class="btn btn-ghost" id="coverageClear">絞り込み解除</button></details>
 <p class="context-caption" id="coverageSelection"></p><div class="coverage-stats"><div><span>記録数</span><strong id="coverageTotal">0件</strong></div><div><span>記録あり</span><strong id="coverageRecorded">0名</strong></div><div><span>該当記録なし</span><strong id="coverageBlank">0名</strong></div></div>
 <h3 class="step-label">観点別の記録件数</h3><div id="coverageDistribution"></div><h3 class="step-label">児童別（名簿順）</h3><p class="hint">未保存の入力、所見の文章、他学級の記録は集計しません。</p><div id="coverageRows"></div><button type="button" class="btn btn-ghost" id="coverageMore" hidden>さらに60名を見る</button></div>
 </section>
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.6<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.7<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>
@@ -709,6 +715,12 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 <div class="field" id="backupRepeatField"><label for="backupRepeat">確認用パスワード</label><input id="backupRepeat" type="password" maxlength="1024" autocomplete="new-password"></div>
 <p class="backup-error" id="backupError" role="status"></p><div class="refine-row"><button type="button" class="btn btn-ghost" id="backupCancel">キャンセル</button><button type="button" class="btn btn-primary" id="backupSubmit">暗号化して保存</button></div>
 </dialog>
+<dialog id="tagEditDialog" aria-labelledby="tagEditTitle"><h2 id="tagEditTitle">この記録の分類を変更する</h2><p id="tagEditContext" class="context-caption"></p><p class="hint">この1件の分類だけを変更します。本文・日付は変わりません。完成済みの場合は所見の再確認が必要です。</p><p id="tagEditText" class="review-source"></p>
+<div class="tag-group"><span class="hint">記録分類</span><div class="choice-row" id="tagEditCategories" role="group" aria-label="変更する記録分類"></div></div>
+<div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="tagEditSubjects" role="group" aria-label="変更する教科"></div></div>
+<div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="tagEditViewpoints" role="group" aria-label="変更する観点"></div></div>
+<div class="tag-group"><label class="hint" for="tagEditUnit">単元・題材名</label><input id="tagEditUnit" type="text" maxlength="100" autocomplete="off"></div>
+<div class="refine-row"><button type="button" class="btn btn-ghost" id="tagEditCancel">キャンセル</button><button type="button" class="btn btn-primary" id="tagEditSave">この記録の分類を保存</button></div></dialog>
 <script src="./core.js"></script>
 <script src="./backup.js"></script>
 <script src="./app.js"></script>
