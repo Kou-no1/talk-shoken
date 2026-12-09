@@ -178,7 +178,14 @@ async function main(){
       const before=await getArchive(p),pending=p.waitForEvent('download');await click(p,'completionDownload');const file=await pending;
       const raw=fs.readFileSync(await file.path(),'utf8');assert(raw.includes('理科の所見')&&raw.includes('架空の理科所見')&&!raw.includes('架空の道徳所見'));
       assert(raw.includes('5年1組')&&raw.includes('5年2組'));assert.equal(raw.charCodeAt(0),0xfeff);assert.deepEqual(await getArchive(p),before);assert.equal(before.schemaVersion,5);
-      await noOverflow(p,'completion report');await snapshot(p,'completion-report-390');await click(p,'completionBack');
+      await noOverflow(p,'completion report');await snapshot(p,'completion-report-390');
+      const row=p.locator('#completionRows article').filter({hasText:'5年2組'}).filter({hasText:'理科の所見'}).first();
+      await row.locator('button').click();await visible(p,'shokenPanel');
+      assert((await p.locator('#activeContext').textContent()).includes('5年2組'));assert.equal(await p.locator('#slotCurrent').textContent(),'理科の所見');
+      assert((await p.locator('#stuName').textContent()).includes('架空 丙'));
+      const after=await getArchive(p);assert.deepEqual(after.classes,before.classes);
+      await click(p,'contextButton');await p.locator('#classChoices button').filter({hasText:'5年1組'}).click();
+      await click(p,'slotButton');await p.locator('#slotChoices button').filter({hasText:/^従来の所見（共通欄）$/}).click();
     });
     await run('学校ルール・端末内校正',async()=>{
       await p.locator('[data-tab=settings]').click();await p.locator('#schoolRules').fill('友だち → 友達');await click(p,'saveSchoolRules');

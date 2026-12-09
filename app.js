@@ -280,6 +280,24 @@ function resetCompletion(){
   completionTerm=archive.activeTerm;completionMode='done';completionLimit=60;
 }
 function completionOptions(){return {term:completionTerm,classIds:[...completionClasses],slotIds:[...completionSlots],mode:completionMode};}
+function openCompletionRow(r){
+  if(locked||saveFailed){toast('保存状態を確認してから所見を開いてください',true);return;}
+  try{ensureStorageUnchanged(storedBaseline);}catch(e){
+    locked=true;saveFailed=true;lockReason='保存停止中：別の操作で保存内容が変更されました。上書きを停止しました。';storageMessage(lockReason,true);renderCompletion();return;
+  }
+  const target=C.comparisonClasses(archive).find(c=>c.id===r.cid);
+  if(!target||!target.students.some(s=>s.id===r.sid)||!C.terms.includes(r.term)||!C.slots.includes(r.slot)){toast('対象が変わりました。一覧を更新してください',true);renderCompletion(true);return;}
+  const contextChanged=archive.activeClassId!==r.cid||archive.activeTerm!==r.term,different=contextChanged||activeSlot!==r.slot;
+  if(different&&!confirm(C.className(target)+'／'+r.term+'／'+C.slotLabel(r.slot)+'／'+r.name+' の所見を開きますか？'))return;
+  // Reuse the normal guarded context switch, then project the exact comment slot.
+  if(contextChanged){changeContext(r.cid,r.term);if(locked||saveFailed||archive.activeClassId!==r.cid||archive.activeTerm!==r.term)return;}
+  resetTransient();C.commitView(archive,state);activeSlot=r.slot;state=C.project(archive,activeSlot);
+  if(!state.students.some(s=>s.id===r.sid)){toast('対象児童が見つかりません',true);return;}
+  selectedId=r.sid;workMode='finish';category='その他';filter='all';$('studentSearch').value='';
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter==='all')));
+  switchTab('create');fillRoster();renderAll();renderMode();
+  $('shokenDraft').scrollIntoView({block:'center',inline:'nearest'});
+}
 function renderCompletion(reset=false){
   const owner=archive.activeClassId+'|'+archive.activeTerm+'|'+activeSlot;
   if(owner!==completionOwner){completionOwner=owner;resetCompletion();reset=true;}
@@ -315,7 +333,7 @@ function renderCompletion(reset=false){
   for(const r of q.rows.slice(0,completionLimit)){
     const row=document.createElement('article');row.className='coverage-row';
     const label=document.createElement('strong'),status=document.createElement('span'),detail=document.createElement('p');
-    label.textContent=r.classLabel+' ／ '+(r.num?r.num+'番 ':'')+r.name;status.className='coverage-count';status.textContent=labels[r.status];detail.className='hint';detail.textContent=C.slotLabel(r.slot);row.append(label,status,detail);list.append(row);
+    label.textContent=r.classLabel+' ／ '+(r.num?r.num+'番 ':'')+r.name;status.className='coverage-count';status.textContent=labels[r.status];detail.className='hint';detail.textContent=r.term+' ／ '+C.slotLabel(r.slot);const b=document.createElement('button');b.type='button';b.className='btn btn-ghost';b.textContent=r.status==='none'?'この所見を作成する':'この所見を開く';b.disabled=locked||saveFailed;b.onclick=()=>openCompletionRow(r);row.append(label,status,detail,b);list.append(row);
   }
   if(!q.rows.length){const p=document.createElement('p');p.className='hint';p.textContent='該当する所見はありません。条件を切り替えてください。';list.append(p);}
   $('completionStatus').textContent='出力・表示対象：'+q.rows.length+'行（'+Math.min(completionLimit,q.rows.length)+'行表示）。氏名と本文を含みます。'+(saveFailed?' 現在のページ内の変更が未保存の場合があります。':'');

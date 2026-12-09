@@ -186,6 +186,9 @@ async function checkWorkflow(h,assert){
   e.completionCopy.onclick();await Promise.resolve();
   assert(copied[copied.length-1].includes('架空の理科所見')&&!copied[copied.length-1].includes('架空の道徳所見'),'selected-slot completion export');
   assert(h.storage.getItem('shabetteShoken_v4')===beforeCompletion,'completion report leaves storage unchanged');
+  const direct=e.completionRows.children.find(row=>row.children?.[2]?.textContent?.includes('理科の所見')&&row.children?.[0]?.textContent?.includes('架空 甲'));
+  assert(!!direct,'science completion row exists');direct.children[3].onclick();
+  assert(!e.shokenPanel.hidden&&e.slotCurrent.textContent==='理科の所見'&&e.shokenDraft.value==='架空の理科所見','completion shortcut exact slot and student');
   assert(h.archive().schemaVersion===5,'v5 schema persisted');
   const changed={...h.archive(),settings:{...h.archive().settings,targetChars:150}},raw=JSON.stringify(changed);
   h.storage.setItem('shabetteShoken_v4',raw);

@@ -719,12 +719,12 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 <div class="coverage-stats"><div><span>完成</span><strong id="completionDone">0</strong></div><div><span>下書き</span><strong id="completionDraft">0件</strong></div><div><span>未作成</span><strong id="completionNone">0件</strong></div></div>
 <h3 class="step-label">学級・所見欄別</h3><div id="completionClassRows"></div>
 <h3 class="step-label">表示・出力する状態</h3><div class="choice-row" id="completionModes" role="group" aria-label="出力する完成状態"></div><p id="completionStatus" class="hint" role="status"></p><p class="hint">書き出しは氏名・所見本文を含む平文TSV（UTF-8 BOM付き）です。学校指定の転記先・保存先に限定してください。</p><div class="refine-row"><button type="button" class="btn btn-primary" id="completionCopy">所見一覧をExcel用にコピー</button><button type="button" class="btn btn-ghost" id="completionDownload">所見TSVを保存</button></div>
-<div id="completionRows"></div><button type="button" class="btn btn-ghost" id="completionMore" hidden>さらに60行を見る</button></div>
+<p class="hint">児童別の行から、対象学級・学期・所見欄を確認して直接作成画面を開けます。</p><div id="completionRows"></div><button type="button" class="btn btn-ghost" id="completionMore" hidden>さらに60行を見る</button></div>
 </section>
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v5.0<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v5.1<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>
