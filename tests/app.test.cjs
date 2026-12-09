@@ -109,12 +109,12 @@ async function checkWorkflow(h,assert){
   // The real crypto code is independently tested with Node Web Crypto; here verify restore persistence guards.
   e.homeExport.onclick();assert(e.encryptedBackupBtn.disabled,'no crypto API means encrypted button disabled');
   const before=h.storage.getItem('shabetteShoken_v4'),originalSet=h.storage.setItem;
-  e.importFile.files=[{size:10,text:async()=>JSON.stringify({app:'shabette-shoken',version:4,...next})}];
+  e.importFile.files=[{size:10,text:async()=>JSON.stringify({app:'shabette-shoken',version:5,...next})}];
   h.storage.setItem=()=>{throw Error('quota');};await e.importFile.onchange();h.storage.setItem=originalSet;
   assert(h.storage.getItem('shabetteShoken_v4')===before&&st().students.length===newClass.students.length,'quota failure leaves previous data');
   e.importFile.files=[{size:10,text:async()=>JSON.stringify({app:'shabette-shoken',version:4,schemaVersion:4,classes:[]})}];await e.importFile.onchange();
   assert(h.storage.getItem('shabetteShoken_v4')===before,'malformed restore leaves storage');
-  e.importFile.files=[{size:10,text:async()=>JSON.stringify({app:'shabette-shoken',version:4,...old})}];await e.importFile.onchange();
+  e.importFile.files=[{size:10,text:async()=>JSON.stringify({app:'shabette-shoken',version:5,...old})}];await e.importFile.onchange();
   assert(h.archive().classes.length===old.classes.length&&h.archive().activeClassId===oldId,'verified restore replaces full archive');
   e.homeSettings.onclick();e.schoolRules.value='友だち → 友達';e.saveSchoolRules.onclick();
   assert(st().settings.schoolRules[0].to==='友達','school rules persist');
@@ -180,5 +180,12 @@ async function checkWorkflow(h,assert){
   e.homeFinish.onclick();
   e.slotButton.onclick();e.slotChoices.children.find(b=>b.textContent==='従来の所見（共通欄）').onclick();
   assert(e.shokenDraft.value===legacy,'switch returns legacy');
+  const beforeCompletion=h.storage.getItem('shabetteShoken_v4');e.homeCompletion.onclick();
+  assert(!e['tab-completion'].hidden&&e.completionNone.textContent.endsWith('件'),'completion dashboard opens');
+  e.completionSlots.children.find(b=>b.textContent==='理科の所見').onclick();e.completionModes.children[2].onclick();
+  e.completionCopy.onclick();await Promise.resolve();
+  assert(copied[copied.length-1].includes('架空の理科所見')&&!copied[copied.length-1].includes('架空の道徳所見'),'selected-slot completion export');
+  assert(h.storage.getItem('shabetteShoken_v4')===beforeCompletion,'completion report leaves storage unchanged');
+  assert(h.archive().schemaVersion===5,'v5 schema persisted');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});

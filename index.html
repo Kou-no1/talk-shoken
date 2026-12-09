@@ -434,6 +434,12 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 #namedPresetName{width:100%;min-height:48px;border:1px solid var(--control-line);border-radius:8px;padding:9px}
 .named-preset-row{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.named-preset-row strong{flex-basis:100%;overflow-wrap:anywhere}
 @media(max-width:760px){.slot-strip{padding:5px 8px;margin-bottom:6px}.slot-strip .btn{font-size:12px}}
+
+#completionClasses,#completionSlots{max-height:240px;overflow:auto;padding:3px}
+#completionClasses button,#completionSlots button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.completion-class{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.completion-class p{margin-top:4px}
+#completionMore{width:100%}#completionMore[hidden]{display:none!important}
+@media(max-width:420px){#completionCopy,#completionDownload{flex:1 1 100%;white-space:normal}}
 </style>
 </head>
 <body>
@@ -471,6 +477,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
   </div>
   <div class="home-secondary"><button type="button" class="action-card review-entry" id="homeReview"><span class="action-preview review-preview" aria-hidden="true"><span class="preview-meta">所見確認（見本）</span><span class="preview-paper">児童A　120字　確認済み<br>児童B　字数を確認<br>児童C　表記を確認</span></span><span class="action-label">一括推敲・所見チェック <span aria-hidden="true">→</span></span><span class="action-desc">回答を照合し、似た文章や表記を見直す</span></button></div>
 <div class="home-secondary"><button type="button" class="action-card review-entry coverage-entry" id="homeCoverage"><span class="action-preview coverage-preview" aria-hidden="true"><span class="preview-meta">観察記録の件数（見本）</span><span class="preview-paper">理科　18件<br>記録あり　12 / 30名<br>記録のない児童を確認</span></span><span class="action-label">観察記録の状況を確認する <span aria-hidden="true">→</span></span><span class="action-desc">教科・観点ごとの記録件数を確認</span></button></div>
+<div class="home-secondary"><button type="button" class="btn btn-green-outline" id="homeCompletion">学級・教科別の所見完成状況を見る</button><p class="hint">選んだ所見欄の完成・下書き・未作成と一括出力</p></div>
 <div class="home-secondary"><a class="guide-link" href="./guide.html" target="_blank" rel="noopener noreferrer"><span class="guide-link-preview" aria-hidden="true">1 → 2 → 3 → 4</span><span><strong>使い方を見る・架空の児童で練習する</strong><small>実際の名簿や記録には触れません（別タブ）</small></span><span aria-hidden="true">↗</span></a></div>
 <div class="home-secondary"><button class="btn btn-ghost" type="button" id="homeSettings">所見の字数・文体を設定</button><p class="hint">手入力はAIキー不要。保存は端末内（暗号化なし）。外部AI・音声認識は学校の利用ルールに従ってください。</p></div>
 </section>
@@ -704,10 +711,20 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 <p class="context-caption" id="coverageSelection"></p><div class="coverage-stats"><div><span>記録数</span><strong id="coverageTotal">0件</strong></div><div><span>記録あり</span><strong id="coverageRecorded">0名</strong></div><div><span>該当記録なし</span><strong id="coverageBlank">0名</strong></div></div>
 <h3 class="step-label">学級別の記録件数</h3><div id="coverageClassRows"></div><h3 class="step-label">観点別の記録件数</h3><div id="coverageDistribution"></div><details class="observation-tags"><summary>選択した記録をExcel用に書き出す</summary><p class="hint">児童別件数と観察記録一覧を選べます。どちらも氏名を含む暗号化されていないデータです。学校指定の保管場所・Excelだけに出力してください。ファイル形式はUTF-8 BOM付きTSVです。</p><div class="choice-row" id="coverageExportModes" role="group" aria-label="出力形式"></div><p class="hint" id="coverageExportStatus" role="status"></p><div class="refine-row"><button type="button" class="btn btn-primary" id="coverageCopy">Excel用にコピー</button><button type="button" class="btn btn-ghost" id="coverageDownload">TSVファイルを保存</button></div></details><h3 class="step-label">児童別（学級・名簿順）</h3><p class="hint">未保存の入力、所見の文章、選択していない学級の記録は集計しません。同じ児童が複数の学級に登録されている場合は各名簿の人数として数えます。</p><div id="coverageRows"></div><button type="button" class="btn btn-ghost" id="coverageMore" hidden>さらに60名を見る</button></div>
 </section>
+<section id="tab-completion" hidden aria-labelledby="completionHeading">
+<div class="card coverage-card"><button type="button" class="btn btn-ghost" id="completionBack">ホームへ戻る</button><div class="eyebrow">所見の完成状況</div><h2 id="completionHeading">学級・教科ごとの所見を確認する</h2><p id="completionYear" class="context-caption"></p><p class="hint">同じ年度・選択した学期・所見欄の進捗を集計します。児童の評価ではなく所見作成の進捗です。分母は対象児童×選択した所見欄です。年度未設定は現在学級のみ。</p>
+<div class="tag-group"><span class="hint">対象学級</span><div class="choice-row" id="completionClasses" role="group" aria-label="所見を集計する学級"></div><button type="button" class="btn btn-green-outline" id="completionAllClasses">同年度の全学級</button></div>
+<div class="tag-group"><span class="hint">学期</span><div class="choice-row" id="completionTerms" role="group" aria-label="所見の学期"></div></div>
+<details class="observation-tags" open><summary>対象の所見欄を選ぶ</summary><div class="choice-row" id="completionSlots" role="group" aria-label="集計する所見欄"></div></details><button type="button" class="btn btn-ghost" id="completionReset">現在の対象に戻す</button>
+<div class="coverage-stats"><div><span>完成</span><strong id="completionDone">0</strong></div><div><span>下書き</span><strong id="completionDraft">0件</strong></div><div><span>未作成</span><strong id="completionNone">0件</strong></div></div>
+<h3 class="step-label">学級・所見欄別</h3><div id="completionClassRows"></div>
+<h3 class="step-label">表示・出力する状態</h3><div class="choice-row" id="completionModes" role="group" aria-label="出力する完成状態"></div><p id="completionStatus" class="hint" role="status"></p><p class="hint">書き出しは氏名・所見本文を含む平文TSV（UTF-8 BOM付き）です。学校指定の転記先・保存先に限定してください。</p><div class="refine-row"><button type="button" class="btn btn-primary" id="completionCopy">所見一覧をExcel用にコピー</button><button type="button" class="btn btn-ghost" id="completionDownload">所見TSVを保存</button></div>
+<div id="completionRows"></div><button type="button" class="btn btn-ghost" id="completionMore" hidden>さらに60行を見る</button></div>
+</section>
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.9<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v5.0<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>

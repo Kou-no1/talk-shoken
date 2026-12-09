@@ -178,16 +178,16 @@ function createCore(){
   }
   function newArchive(makeId,date){
     const c=newClass(fiscalYear(date),'学級1',makeId);
-    return {schemaVersion:4,activeClassId:c.id,activeTerm:'未分類',classes:[c],settings:{...defaults}};
+    return {schemaVersion:5,activeClassId:c.id,activeTerm:'未分類',classes:[c],settings:{...defaults}};
   }
   function migrateArchive(data,makeId,date){
     const s=normalize(data,makeId,date),c=newClass('','引き継ぎ学級',makeId);
     c.students=s.students.map(({id,name,num,memos,shoken,pending,done,pendingTags})=>({id,name,num,periods:{'未分類':{memos,shoken,pending,done,...tagFields(pendingTags,'pendingTags')}}}));
-    return {schemaVersion:4,activeClassId:c.id,activeTerm:'未分類',classes:[c],settings:s.settings};
+    return {schemaVersion:5,activeClassId:c.id,activeTerm:'未分類',classes:[c],settings:s.settings};
   }
   function normalizeArchive(data,makeId,date){
     if(data?.schemaVersion===undefined&&Array.isArray(data?.students))return migrateArchive(data,makeId,date);
-    if(data?.schemaVersion!==4||!Array.isArray(data.classes)||data.classes.length<1||data.classes.length>200)throw Error('年度・学級データの形式が不正です');
+    if(![4,5].includes(data?.schemaVersion)||!Array.isArray(data.classes)||data.classes.length<1||data.classes.length>200)throw Error('年度・学級データの形式が不正です');
     const used=new Set(),safeId=v=>{let id=typeof v==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(v)&&!used.has(v)?v:makeId();while(used.has(id))id=makeId();used.add(id);return id;};
     const classes=data.classes.map(c=>{
       if(!c||typeof c!=='object'||!Array.isArray(c.students)||c.students.length>5000)throw Error('学級データが不正です');
@@ -206,7 +206,7 @@ function createCore(){
     });
     const active=classes.find(c=>c.id===data.activeClassId)||classes[0];
     if(!terms.includes(data.activeTerm))throw Error('学期選択が不正です');
-    return {schemaVersion:4,activeClassId:active.id,activeTerm:data.activeTerm,classes,settings:settings(data.settings)};
+    return {schemaVersion:5,activeClassId:active.id,activeTerm:data.activeTerm,classes,settings:settings(data.settings)};
   }
   function activeClass(a){const c=a.classes.find(c=>c.id===a.activeClassId);if(!c)throw Error('対象学級がありません');return c;}
   function project(a,slot='legacy'){
@@ -320,6 +320,39 @@ function createCore(){
     }
     return {rows,text:out.join('\r\n')};
   }
+  function completionReport(a,{term=a.activeTerm,classIds=[a.activeClassId],slotIds=['legacy'],mode='all'}={}){
+    if(!terms.includes(term)||!Array.isArray(slotIds)||!slotIds.length||!Array.isArray(classIds)||!['all','done','unfinished'].includes(mode))throw Error('集計条件を確認してください');
+    const allowed=comparisonClasses(a),ids=new Set(classIds),selected=new Set(slotIds);
+    if(!ids.size||[...ids].some(id=>!allowed.some(c=>c.id===id)))throw Error('同じ年度の学級を選択してください');
+    for(const slot of selected)validSlot(slot);
+    const ordered=slots.filter(k=>selected.has(k)),classes=[],rows=[],counts={done:0,draft:0,none:0};
+    for(const c of allowed.filter(c=>ids.has(c.id))){
+      const totals={done:0,draft:0,none:0},bySlot=[];
+      for(const slot of ordered){
+        const stats={done:0,draft:0,none:0};
+        for(const s of c.students){
+          const p=s.periods[term]||blankPeriod(),comment=slot==='legacy'?p:(p.comments?.[slot]||{shoken:'',done:false});
+          const status=comment.shoken.trim()?(comment.done===true&&!p.pending.trim()?'done':'draft'):'none';
+          stats[status]++;totals[status]++;counts[status]++;
+          if(mode==='all'||mode==='done'&&status==='done'||mode==='unfinished'&&status!=='done'){
+            rows.push({cid:c.id,year:c.year,classLabel:c.label,term,sid:s.id,name:s.name,num:s.num,slot,status,text:comment.shoken});
+            if(rows.length>25000)throw Error('集計対象が多すぎます。学級・所見欄を絞り込んでください');
+          }
+        }
+        bySlot.push({slot,...stats,total:c.students.length});
+      }
+      classes.push({cid:c.id,label:c.label,year:c.year,...totals,bySlot,total:c.students.length*ordered.length});
+    }
+    return {classes,rows,counts,total:counts.done+counts.draft+counts.none};
+  }
+  function completionTSV(a,options={}){
+    const q=completionReport(a,options),labels={done:'完成',draft:'下書き',none:'未作成'},out=[['年度','学級','学期','所見欄','出席番号','氏名','状態','所見本文'].join('\t')];let size=out[0].length;
+    for(const row of q.rows){
+      const line=[row.year||'年度未設定',row.classLabel,row.term,slotLabel(row.slot),row.num,row.name,labels[row.status],row.text].map(tsvCell).join('\t');
+      size+=line.length+2;if(size>4000000)throw Error('出力が大きすぎます。条件を絞り込んでください');out.push(line);
+    }
+    return {rows:q.rows.length,text:out.join('\r\n')};
+  }
   function recategorizeMemo(m,category,tags){
     if(!m||typeof m!=='object'||!categories.includes(category))throw Error('記録・分類を確認してください');
     const out={...m,category};delete out.tags;
@@ -399,6 +432,6 @@ function createCore(){
     near.sort((a,b)=>b.score-a.score);
     return {rows,variations,exact,near:near.slice(0,100),nearTotal:near.length,nearScanned:sample.length,nearEligible:eligible.length,threshold};
   }
-  return {defaults,kinds,categories,subjects,viewpoints,slots,slotLabel,slotSubject,slotSettings,slotMemos,namedPresets,observationTags,tagLabel,tagValue,observationCoverage,comparisonClasses,observationReport,observationTSV,recategorizeMemo,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,filterTimeline,homeOrder,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
+  return {defaults,kinds,categories,subjects,viewpoints,slots,slotLabel,slotSubject,slotSettings,slotMemos,namedPresets,observationTags,tagLabel,tagValue,observationCoverage,comparisonClasses,observationReport,observationTSV,completionReport,completionTSV,recategorizeMemo,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,filterTimeline,homeOrder,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
 }
 if(typeof module==='object'&&module.exports)module.exports=createCore();else window.ShokenCore=createCore();

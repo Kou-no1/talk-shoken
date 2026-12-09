@@ -15,6 +15,7 @@ let homeLayout='',timelineOwner='',timelineRows=[],timelineFilters={term:'全学
 let coverageOwner='',coverageFilters={scope:'現在の学期',subject:'すべて',viewpoint:'すべて',unit:''},coverageLimit=60;
 let tagEdit=null,presetDraft={};
 let coverageClasses=new Set(),coverageExportMode='counts';
+let completionOwner='',completionClasses=new Set(),completionSlots=new Set(),completionTerm='',completionMode='done',completionLimit=60;
 const cur=()=>state.students.find(s=>s.id===selectedId)||null;
 function toast(msg,error=false){$('toast').textContent=msg;$('toast').className=error?'show error':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',3800);}
 function storageMessage(msg,error=false){$('storageStatus').textContent=msg;$('storageStatus').dataset.error=String(error);}
@@ -26,8 +27,15 @@ function persist(){
 }
 function load(){
   try{
-    const raw=localStorage.getItem(KEY)??localStorage.getItem(LEGACY)??localStorage.getItem(OLD);
-    if(raw!==null){archive=C.normalizeArchive(JSON.parse(raw),uid,today());state=C.project(archive,activeSlot);if(persist())removeLegacy();}
+    const baseline=currentStorage(),raw=baseline.find(x=>x!==null)??null;
+    if(raw!==null){
+      const parsed=JSON.parse(raw);archive=C.normalizeArchive(parsed,uid,today());state=C.project(archive,activeSlot);
+      if(parsed.schemaVersion!==5&&!confirm('保存形式をv5に更新します。旧版へ戻すと新しい所見欄が失われるおそれがあります。旧版でバックアップを保存済みの場合のみ続けてください。キャンセルすると元データを変更せず保存を停止します。移行しますか？')){
+        locked=true;saveFailed=true;storageMessage('移行未承認：元データは変更していません。旧版のバックアップを確認し、再読み込みして移行してください。',true);return;
+      }
+      ensureStorageUnchanged(baseline);
+      if(persist())removeLegacy();
+    }
     else storageMessage('端末内保存（暗号化なし）');
   }catch(e){locked=true;saveFailed=true;storageMessage('既存データを読み込めません。元の保存データは上書きしていません。',true);}
 }
@@ -40,13 +48,14 @@ function buttonGroup(id,values,current,onClick){
 function switchTab(name){
   batchEpoch++;closeTagEdit();closeBackup();abortVoice();cancelAI();closePreview();
   activeTab=name;document.querySelectorAll('.tabbtn').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===name?'page':'false'));
-  ['home','create','roster','settings','export','review','dashboard'].forEach(t=>{$('tab-'+t).hidden=t!==name;});
+  ['home','create','roster','settings','export','review','dashboard','completion'].forEach(t=>{$('tab-'+t).hidden=t!==name;});
   if(name==='home')renderHome();
   if(name==='create')renderMode();
   if(name==='export'){renderExport();renderBackupAvailability();}
   if(name==='settings')fillSettings();
   if(name==='review'){renderBatch();renderQuality(false);}
   if(name==='dashboard')renderCoverage(true);
+  if(name==='completion')renderCompletion(true);
 }
 document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $('goRoster').onclick=()=>switchTab('roster');
@@ -264,6 +273,70 @@ function exportCoverage(download){
 }
 $('coverageCopy').onclick=()=>exportCoverage(false);
 $('coverageDownload').onclick=()=>exportCoverage(true);
+function resetCompletion(){
+  completionClasses=new Set([archive.activeClassId]);completionSlots=new Set([activeSlot]);
+  completionTerm=archive.activeTerm;completionMode='done';completionLimit=60;
+}
+function completionOptions(){return {term:completionTerm,classIds:[...completionClasses],slotIds:[...completionSlots],mode:completionMode};}
+function renderCompletion(reset=false){
+  const owner=archive.activeClassId+'|'+archive.activeTerm+'|'+activeSlot;
+  if(owner!==completionOwner){completionOwner=owner;resetCompletion();reset=true;}
+  const candidates=C.comparisonClasses(archive);
+  if([...completionClasses].some(id=>!candidates.some(c=>c.id===id))||!completionClasses.size){resetCompletion();reset=true;}
+  if(reset){
+    const multi=(id,items,selected,label)=>{
+      const list=$(id);list.replaceChildren();
+      for(const item of items){const b=document.createElement('button');b.type='button';b.textContent=label(item);b.setAttribute('aria-pressed',String(selected.has(item)));
+        b.onclick=()=>{if(selected.has(item)){if(selected.size===1){toast('少なくとも1項目を選択してください',true);return;}selected.delete(item);}else selected.add(item);b.setAttribute('aria-pressed',String(selected.has(item)));completionLimit=60;renderCompletion();};list.append(b);}
+    };
+    multi('completionClasses',candidates.map(c=>c.id),completionClasses,id=>candidates.find(c=>c.id===id).label);
+    multi('completionSlots',C.slots,completionSlots,C.slotLabel);
+    buttonGroup('completionTerms',C.terms,completionTerm,v=>{completionTerm=v;completionLimit=60;for(const b of $('completionTerms').children)b.setAttribute('aria-pressed',String(b.textContent===v));renderCompletion();});
+    buttonGroup('completionModes',['完成のみ','未完成のみ','すべて'],completionMode==='done'?'完成のみ':completionMode==='unfinished'?'未完成のみ':'すべて',v=>{
+      completionMode=v==='完成のみ'?'done':v==='未完成のみ'?'unfinished':'all';completionLimit=60;
+      for(const b of $('completionModes').children)b.setAttribute('aria-pressed',String(b.textContent===v));renderCompletion();
+    });
+  }
+  $('completionYear').textContent=(C.activeClass(archive).year||'年度未設定')+' ／ '+completionTerm+' ／ '+completionClasses.size+'学級・'+completionSlots.size+'所見欄';
+  $('completionAllClasses').disabled=candidates.length<2;
+  const summary=$('completionClassRows'),list=$('completionRows');summary.replaceChildren();list.replaceChildren();
+  let q;try{q=C.completionReport(archive,completionOptions());}catch(e){
+    for(const id of ['completionDone','completionDraft','completionNone'])$(id).textContent='—';
+    $('completionStatus').textContent=e.message;$('completionCopy').disabled=true;$('completionDownload').disabled=true;$('completionMore').hidden=true;return;
+  }
+  $('completionDone').textContent=q.counts.done+' / '+q.total;$('completionDraft').textContent=q.counts.draft+'件';$('completionNone').textContent=q.counts.none+'件';
+  for(const c of q.classes){
+    const row=document.createElement('section');row.className='completion-class';const title=document.createElement('strong');title.textContent=c.label+'：完成 '+c.done+'/'+c.total;row.append(title);
+    for(const x of c.bySlot){const line=document.createElement('p');line.className='hint';line.textContent=C.slotLabel(x.slot)+'　完成 '+x.done+'/'+x.total+'　下書き '+x.draft+'　未作成 '+x.none;row.append(line);}summary.append(row);
+  }
+  const labels={done:'完成',draft:'下書き',none:'未作成'};
+  for(const r of q.rows.slice(0,completionLimit)){
+    const row=document.createElement('article');row.className='coverage-row';
+    const label=document.createElement('strong'),status=document.createElement('span'),detail=document.createElement('p');
+    label.textContent=r.classLabel+' ／ '+(r.num?r.num+'番 ':'')+r.name;status.className='coverage-count';status.textContent=labels[r.status];detail.className='hint';detail.textContent=C.slotLabel(r.slot);row.append(label,status,detail);list.append(row);
+  }
+  if(!q.rows.length){const p=document.createElement('p');p.className='hint';p.textContent='該当する所見はありません。条件を切り替えてください。';list.append(p);}
+  $('completionStatus').textContent='出力・表示対象：'+q.rows.length+'行（'+Math.min(completionLimit,q.rows.length)+'行表示）。氏名と本文を含みます。'+(saveFailed?' 現在のページ内の変更が未保存の場合があります。':'');
+  $('completionMore').hidden=q.rows.length<=completionLimit;
+  $('completionCopy').disabled=!q.rows.length||locked||saveFailed;$('completionDownload').disabled=!q.rows.length||locked||saveFailed;
+}
+$('homeCompletion').onclick=()=>switchTab('completion');
+$('completionBack').onclick=()=>switchTab('home');
+$('completionAllClasses').onclick=()=>{completionClasses=new Set(C.comparisonClasses(archive).map(c=>c.id));completionLimit=60;renderCompletion(true);};
+$('completionReset').onclick=()=>{resetCompletion();renderCompletion(true);};
+$('completionMore').onclick=()=>{completionLimit+=60;renderCompletion();};
+function exportCompletion(download){
+  if(locked||saveFailed){toast('保存状態を確認してください',true);return;}
+  try{
+    const report=C.completionTSV(archive,completionOptions());if(!report.rows){toast('出力対象がありません',true);return;}
+    const names=C.comparisonClasses(archive).filter(c=>completionClasses.has(c.id)).map(c=>C.className(c)).join('、'),labels=C.slots.filter(k=>completionSlots.has(k)).map(C.slotLabel).join('、');
+    if(!confirm(names+'／'+completionTerm+'／'+labels+'／'+(completionMode==='done'?'完成のみ':completionMode==='unfinished'?'未完成のみ':'すべて')+' '+report.rows+'行。氏名・所見本文を'+(download?'平文TSVに保存':'クリップボードにコピー')+'します。学校指定の保存・転記先に限定しますか？'))return;
+    if(download){const url=URL.createObjectURL(new Blob(['\ufeff',report.text],{type:'text/tab-separated-values;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='shoken_completion_'+today().replace(/\//g,'')+'.tsv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);toast('所見TSVのダウンロードを開始しました');}
+    else copyText(report.text,'所見一覧');
+  }catch(e){toast(e.message||'出力できませんでした',true);}
+}
+$('completionCopy').onclick=()=>exportCompletion(false);
+$('completionDownload').onclick=()=>exportCompletion(true);
 function renderHome(){
   renderContext();const total=state.students.length,done=state.students.filter(s=>C.status(scopedStudent(s))==='done').length;
   $('homeProgress').textContent=total?'完成 '+done+' / '+total+'名':'名簿未登録';
@@ -764,7 +837,7 @@ function openBackup(job){
 }
 function payloadSnapshot(){
   C.commitView(archive,state);
-  return JSON.parse(JSON.stringify({app:'shabette-shoken',version:4,exportedAt:new Date().toISOString(),...archive}));
+  return JSON.parse(JSON.stringify({app:'shabette-shoken',version:5,exportedAt:new Date().toISOString(),...archive}));
 }
 function downloadJSON(value,name){
   const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'})),a=document.createElement('a');
@@ -777,7 +850,8 @@ function ensureStorageUnchanged(baseline){
 function restorePayload(j,baseline){
   if(!j||typeof j!=='object'||Array.isArray(j))throw Error('バックアップの形式が不正です');
   if(j.app&&j.app!=='shabette-shoken')throw Error('このアプリのバックアップではありません');
-  if(j.version!==undefined&&![1,2,3,4].includes(j.version))throw Error('未対応のバックアップバージョンです');
+  if(j.version!==undefined&&![1,2,3,4,5].includes(j.version))throw Error('未対応のバックアップバージョンです');
+  if(j.version>=4&&j.schemaVersion!==j.version)throw Error('バックアップの保存形式が一致しません');
   const incoming=C.normalizeArchive(j,uid,today());
   ensureStorageUnchanged(baseline);
   if(!confirm('現在の全データを '+incoming.classes.length+'学級分のバックアップで置き換えます。必要なら先に現在のバックアップを保存してください。復元しますか？'))return false;
@@ -839,6 +913,6 @@ window.addEventListener('online',networkChanged);window.addEventListener('offlin
 window.addEventListener('beforeunload',e=>{if(saveFailed){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',()=>{closeTagEdit();closeBackup();abortVoice();cancelAI();clearBatch();sessionKey='';$('apiKey').value='';});
 window.addEventListener('storage',e=>{if((e.key===KEY||e.key===LEGACY||e.key===OLD||e.key===null)&&!locked){locked=true;saveFailed=true;storageMessage('別のタブで保存内容が変わりました。上書きを停止しました。必要ならJSONを保存してから再読み込みしてください。',true);}});
-function renderAll(){renderProgress();renderChips();renderEditor();renderExport();if(activeTab==='review'){renderBatch();renderQuality(false);}if(activeTab==='dashboard')renderCoverage(true);}
+function renderAll(){renderProgress();renderChips();renderEditor();renderExport();if(activeTab==='review'){renderBatch();renderQuality(false);}if(activeTab==='dashboard')renderCoverage(true);if(activeTab==='completion')renderCompletion(true);}
 load();selectedId=state.students[0]?.id??null;fillRoster();fillSettings();renderAll();switchTab('home');networkChanged();
 })();

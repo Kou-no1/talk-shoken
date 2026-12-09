@@ -1,0 +1,9 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('../core.js');
+let n=0;const uid=()=> 'v'+ ++n,date='2026/12/09';
+function fixture(){const a=C.newArchive(uid,date);a.activeTerm='2学期';const c=C.activeClass(a),v=C.project(a);
+c.label='5年1組';v.students=C.reconcile([],C.parseRoster('1 架空A\n2 架空B'),uid).students;v.students[0].shoken='共通欄';v.students[0].done=true;C.commitView(a,v);
+let sci=C.project(a,'理科');sci.students[0].shoken='=理科完成';sci.students[0].done=true;sci.students[1].shoken='理科下書き';C.commitView(a,sci);
+const c2=C.newClass(c.year,'5年2組',uid),c3=C.newClass('2025','別年度',uid);c2.students=[{id:uid(),name:'架空A',num:'1',periods:{'2学期':{memos:[],shoken:'',pending:'',done:false,comments:{理科:{shoken:'別学級の完成',done:true}}}}}];a.classes.push(c2,c3);return {a,c,c2,c3};}
+test('学級・学期・欄を分離した進捗集計、完成のみTSV',()=>{const {a,c,c2,c3}=fixture(),before=JSON.stringify(a),opts={classIds:[c.id,c2.id],slotIds:['legacy','理科'],term:'2学期',mode:'all'},q=C.completionReport(a,opts);assert.equal(q.total,6);assert.deepEqual(q.counts,{done:3,draft:1,none:2});assert.equal(q.rows.length,6);assert.equal(C.completionReport(a,{...opts,term:'1学期'}).counts.none,6);const x=C.completionTSV(a,{...opts,mode:'done'});assert.equal(x.rows,3);assert.ok(x.text.includes("'=理科完成"));assert.ok(x.text.includes('別学級の完成'));assert.ok(!x.text.includes('理科下書き'));assert.equal(JSON.stringify(a),before);assert.throws(()=>C.completionReport(a,{...opts,classIds:[c3.id]}));});
+test('v4からv5に正規化して全欄・記録を保持、未来版拒否',()=>{const {a}=fixture();a.schemaVersion=4;const raw=JSON.stringify(a),m=C.normalizeArchive(JSON.parse(raw),uid,date);assert.equal(m.schemaVersion,5);assert.equal(C.project(m,'理科').students[0].shoken,'=理科完成');assert.equal(C.project(m).students[0].shoken,'共通欄');assert.equal(C.project(m,'理科').students[0].done,true);assert.throws(()=>C.normalizeArchive({...a,schemaVersion:6},uid,date));assert.equal(JSON.stringify(a),raw);});

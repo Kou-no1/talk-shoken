@@ -171,6 +171,15 @@ async function main(){
       assert.equal(await p.locator('#shokenDraft').inputValue(),'架空の理科所見です。');
       await slot(/^従来の所見（共通欄）$/);
     });
+    await run('学級・教科別完成状況と所見TSV',async()=>{
+      await p.locator('[data-tab=home]').click();await click(p,'homeCompletion');await visible(p,'tab-completion');await click(p,'completionAllClasses');
+      await p.locator('#completionSlots button').filter({hasText:/^理科の所見$/}).click();
+      await p.locator('#completionModes button').filter({hasText:/^すべて$/}).click();
+      const before=await getArchive(p),pending=p.waitForEvent('download');await click(p,'completionDownload');const file=await pending;
+      const raw=fs.readFileSync(await file.path(),'utf8');assert(raw.includes('理科の所見')&&raw.includes('架空の理科所見')&&!raw.includes('架空の道徳所見'));
+      assert(raw.includes('5年1組')&&raw.includes('5年2組'));assert.equal(raw.charCodeAt(0),0xfeff);assert.deepEqual(await getArchive(p),before);assert.equal(before.schemaVersion,5);
+      await noOverflow(p,'completion report');await snapshot(p,'completion-report-390');await click(p,'completionBack');
+    });
     await run('学校ルール・端末内校正',async()=>{
       await p.locator('[data-tab=settings]').click();await p.locator('#schoolRules').fill('友だち → 友達');await click(p,'saveSchoolRules');
       await p.locator('[data-tab=create]').click();await click(p,'finishMode');
