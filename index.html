@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#2F5D4D">
-<title>しゃべって所見 | 話すだけで、所見が整う。</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#235b75">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="./icons/icon-48.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>しゃべって所見 | まなびたね</title>
+<meta name="referrer" content="no-referrer">
 <style>
 :root{
   --paper:#F5F6F2; --card:#FCFCFB; --ink:#272D25; --muted:#6C7365;
@@ -35,7 +37,7 @@ header{background:var(--green);color:#fff;padding:14px 16px 0;}
 .progress b{font-size:16px}
 nav.tabs{max-width:720px;margin:10px auto 0;display:flex;gap:2px}
 .tabbtn{flex:1;padding:9px 4px 10px;color:rgba(255,255,255,.78);font-weight:500;font-size:13.5px;letter-spacing:.05em;border-radius:10px 10px 0 0;}
-.tabbtn[aria-selected="true"]{background:var(--paper);color:var(--green-deep);font-weight:700}
+.tabbtn[aria-current="page"]{background:var(--paper);color:var(--green-deep);font-weight:700}
 
 /* layout */
 main{max-width:720px;margin:0 auto;padding:18px 14px 56px}
@@ -211,6 +213,233 @@ textarea.wide:focus{border-color:var(--green);outline:none}
 #toast.error{background:var(--shu-deep)}
 
 footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:var(--muted);text-align:center;line-height:1.8;}
+
+/* v3: デスクトップでは名簿と編集を並べ、スマホでは縦に並べる */
+[hidden]{display:none!important}
+:root{--paper:#f3f6f8;--card:#fff;--ink:#172b36;--muted:#4e626d;--line:#d7e0e5;--green:#235b75;--green-deep:#17465d;--green-tint:#e8f3f8;--shu:#a83f32;--shu-deep:#853124;--shu-tint:#fff2ee;--radius:16px}
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+.brand h1,.eyebrow,.shoken-panel-title,.memo-section-title{font-family:inherit}
+header{padding-top:18px} .head-inner,nav.tabs,main,footer{max-width:1100px}
+main{padding-top:20px} .card{padding:20px} .tabbtn{min-height:48px;font-size:14px}
+#tab-create:not([hidden]){display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:16px;align-items:start}
+#tab-create>.card:first-child{position:sticky;top:14px;max-height:calc(100vh - 32px);overflow:auto}
+#tab-create .card{margin-bottom:0}
+#editor{min-width:0}
+.chips{display:grid;grid-template-columns:1fr;gap:7px;margin-top:12px}
+.chip{text-align:left;min-height:52px;padding:9px 12px;border-radius:12px}
+.chip .mini-hanko{position:static;margin-left:auto;transform:none}
+.chip.sel{box-shadow:inset 4px 0 var(--green)}
+.chip .dot{display:none}
+.chip-status{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.chip.done .chip-status{color:var(--shu-deep)}
+.chip .mini-hanko{display:none!important}
+.workflow-tools,.choice-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.choice-row button,.workflow-tools button{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:700}
+.choice-row button[aria-pressed=true],.workflow-tools button[aria-pressed=true]{background:var(--green-tint);border-color:var(--green);color:var(--green-deep)}
+#studentSearch{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:46px}
+#storageStatus{font-size:12px;margin:0 auto 12px;max-width:1100px;color:var(--muted)}
+#storageStatus[data-error=true]{color:var(--shu-deep);background:var(--shu-tint);border:1px solid #e5c0b7;border-radius:10px;padding:10px}
+.step-label{font-size:14px;font-weight:700;color:var(--green-deep);margin:12px 0 8px}
+.stu-head{flex-wrap:wrap}.stu-name{font-size:21px}
+.done-stamp{transform:none;border-radius:10px;width:auto;height:44px;padding:0 13px;font-size:13px}
+.done-stamp.on{animation:none}
+.memo-item{padding:10px}.memo-item.checked{border-color:var(--green)}
+.memo-header{padding:4px 0;cursor:default;flex-wrap:wrap}
+.memo-header label{display:flex;align-items:center;gap:8px;min-height:42px;flex:1;min-width:0;cursor:pointer}
+.memo-header input{width:20px;height:20px;accent-color:var(--green);flex:none}
+.memo-header .memo-preview{white-space:normal;overflow-wrap:anywhere}
+.memo-del,.memo-save{min-height:40px;padding:7px 12px}
+.memo-item details{font-size:13px}.memo-item summary{cursor:pointer;padding:8px 0}
+.memo-item textarea{width:100%;min-height:88px;padding:10px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+.checked-preview,.result-text{overflow-wrap:anywhere;word-break:normal}
+.charcount[data-range=over],.charcount[data-range=under]{color:var(--shu-deep)}
+.charcount[data-range=ok]{color:var(--green-deep)}
+.refine-row{flex-wrap:wrap}.btn{min-height:48px}
+.privacy-box{background:#eef5f9;border-color:#c9dce7}
+.table-scroll{overflow-x:auto}.exp-table{min-width:490px}
+dialog{position:fixed;inset:0;margin:auto;width:min(680px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:22px;background:#fff;color:var(--ink);box-shadow:0 20px 80px #0004}
+dialog::backdrop{background:#132b3b88} dialog h2{font-size:20px;margin-bottom:10px}
+dialog textarea{width:100%;min-height:180px;padding:12px;border:1px solid var(--line);border-radius:10px;resize:vertical}
+dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12px}
+dialog label{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:12px 0}
+dialog label input{width:20px;height:20px;flex:none;accent-color:var(--green)}
+@media(max-width:760px){#tab-create:not([hidden]){grid-template-columns:1fr}#tab-create>.card:first-child{position:static;max-height:none}.chips{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));max-height:260px;overflow:auto}.card{padding:14px}main{padding:12px 10px 42px}.stu-name{font-size:18px}.chip{font-size:13px}.chip-status{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+/* v3.1: workflow-specific action cards, not decorative image buttons */
+:root{--control-line:#718b99;--green:#235b75;--green-deep:#17465d}
+nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8px;font-size:13px;color:#fff}
+.tabbtn[aria-current=page]{background:var(--paper);color:var(--green-deep);font-weight:700}
+.home-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,290px);gap:16px;margin:12px 0 18px;align-items:center}
+.home-intro h2{font-size:clamp(20px,3vw,29px);line-height:1.35;margin:3px 0 6px}
+.home-intro p{font-size:14px;color:var(--muted)}
+.home-kicker{font-weight:700;color:var(--green-deep)!important}
+.home-progress{display:grid;gap:6px;padding:12px 15px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.home-progress progress{width:100%;height:10px;accent-color:var(--green)}
+.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.action-card{display:flex;flex-direction:column;gap:8px;text-align:left;border:2px solid var(--control-line);background:#fff;padding:14px;border-radius:16px;min-width:0;box-shadow:0 2px 5px #172b3610;transition:transform .1s,box-shadow .1s}
+.action-card:hover{box-shadow:0 5px 18px #172b3620;border-color:var(--green)}
+.action-card:active{transform:translateY(2px)}
+.action-card:focus-visible,.btn:focus-visible,.tabbtn:focus-visible{outline:3px solid #b54a23;outline-offset:3px}
+.action-card[data-primary=true]{border:3px solid var(--green);padding:13px}
+.action-card[data-primary=true] .action-label{background:var(--green);color:#fff;border-radius:8px;padding:8px 10px}
+.action-label{font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:6px 4px;line-height:1.4}
+.action-label>span{font-size:19px;flex:none}
+.action-desc{font-size:13px;color:var(--muted);line-height:1.5;padding:0 4px}
+.action-preview{display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:115px;padding:10px 12px;border-radius:10px;background:#e8f3f8;color:#17465d;overflow-wrap:anywhere}
+.finish-preview{background:#eaf3ec;color:#245338}.roster-preview{background:#f3eee5;color:#61492f}.export-preview{background:#ebeff8;color:#364c73}
+.preview-meta{font-size:11px;font-weight:700;letter-spacing:.04em}
+.mini-record{display:flex;align-items:center;gap:12px;font-size:12px;background:#fff;padding:8px;border-radius:8px}
+.wave{display:flex;align-items:center;gap:3px;flex:none;height:26px;padding:5px;background:#235b75;border-radius:6px}
+.wave i{width:3px;border-radius:3px;background:#fff;height:10px}.wave i:nth-child(2),.wave i:nth-child(4){height:16px}.wave i:nth-child(3){height:23px}
+.preview-tag{font-size:11px;font-weight:700}
+.preview-paper{background:white;border:1px solid #b8cfc0;border-radius:6px;padding:8px;font-size:12px;line-height:1.5}
+.preview-list{display:grid;background:white;border-radius:6px;font-size:12px}.preview-list span{border-bottom:1px solid #dfd6c6;padding:3px 8px}
+.preview-table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);background:#fff;border:1px solid #b8c3d5;font-size:11px}
+.preview-table span{padding:3px 5px;min-width:0;border:1px solid #cbd4e0;overflow-wrap:anywhere}
+.preview-table span:nth-child(-n+2){background:#364c73;color:#fff;font-weight:700}
+.home-secondary{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.home-secondary p{flex:1 1 240px}
+.editor-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.editor-modes button{min-height:48px;border:1.5px solid var(--control-line);border-radius:9px;font-size:15px;font-weight:700;padding:8px;background:#fff}
+.editor-modes button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.choice-row button,.workflow-tools button,.memo-del,.memo-save,.copy1,.copy1m,.btn-sub,.done-stamp,.btn{min-height:48px}
+.choice-row button,.workflow-tools button,.btn-ghost,.chip,.memo-del,.memo-save,.copy1,.copy1m{border-color:var(--control-line)}
+.choice-row button[aria-pressed=true]::before{content:"✓ ";font-weight:800}
+.mic-btn{width:auto;min-height:60px;height:auto;padding:10px 18px;gap:10px;border-radius:12px;font-weight:700;font-size:15px}
+.mic-btn svg{flex:none;width:24px;height:24px}.mic-row{align-items:center}
+.mic-btn:disabled,.btn:disabled,.workflow-tools button:disabled,.editor-modes button:disabled{opacity:.66;cursor:not-allowed}
+.btn-primary:disabled{background:#536b77;color:#fff}
+.finish-actions{display:grid;gap:8px;border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+.finish-actions button{width:100%}
+.done-stamp{min-width:104px}
+#refineCopyBtn.copy-primary{background:var(--green);color:#fff;border-color:var(--green);flex:1}
+#refineCopyBtn{max-width:100%;white-space:normal;text-align:center}
+#addMemoBtn{margin-left:auto;min-height:48px}
+#editor .stu-head{gap:8px}
+@media(max-width:760px){.home-intro{grid-template-columns:1fr;gap:8px;margin:6px 0 12px}.home-progress{padding:8px 12px;gap:4px}.home-intro h2{font-size:22px}.home-intro p{font-size:13px}.action-grid{gap:8px}.action-card{padding:9px;border-radius:12px;gap:5px}.action-card[data-primary=true]{padding:8px}.action-preview{min-height:94px;padding:6px;gap:4px}.action-label{font-size:14px;padding:4px 2px;min-height:48px}.action-label>span{font-size:15px}.action-desc{font-size:12px;padding:0 2px}.preview-meta{font-size:10px}.preview-paper,.mini-record,.preview-list{font-size:11px}.mini-record{gap:5px;padding:5px}.wave{gap:2px;padding:3px}.wave i{width:2px}.preview-table{font-size:10px}.home-secondary{gap:8px}.mic-row{flex-wrap:wrap}.mic-state{flex:1 1 100px}}
+@media(max-width:360px){.tabbtn{flex-basis:52px;font-size:12px;padding:6px 3px}nav.tabs{gap:4px}.action-label{font-size:13px}.action-preview{min-height:100px}.action-grid{gap:8px}}
+@media(prefers-reduced-motion:reduce){.action-card{transition:none}.action-card:active{transform:none}}
+
+.context-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 9px;padding:10px 12px;border:1px solid var(--control-line);border-radius:12px;background:white}
+.context-bar>div{display:grid;gap:2px;min-width:0}.context-bar strong{overflow-wrap:anywhere;color:var(--green-deep);font-size:14px}
+.context-caption{font-size:13px;font-weight:700;color:var(--green-deep);margin:0 0 10px;overflow-wrap:anywhere}
+.context-choices{max-height:240px;overflow:auto}.context-choices button{width:100%;text-align:left;overflow-wrap:anywhere}
+#contextDialog details{margin:12px 0 16px}#contextDialog input{width:100%;min-height:48px}#contextClose{margin-top:8px}
+.timeline-panel{margin-top:12px;border:1px solid var(--control-line);border-radius:10px;padding:12px;background:#fff}
+.timeline-panel summary{font-weight:700;min-height:48px;cursor:pointer;padding:10px 0;color:var(--green-deep)}
+.timeline-entry{border-left:3px solid var(--green);padding:10px 12px;margin:10px 0;background:var(--green-tint);border-radius:0 8px 8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.timeline-entry strong{font-size:12px}.timeline-entry p{font-size:13px;margin-top:4px}
+@media(max-width:760px){.context-bar{gap:6px;padding:8px}.context-bar .btn{width:100%;min-height:48px}.context-caption{font-size:12px}}
+
+.review-entry{flex:1 1 100%;display:grid;grid-template-columns:minmax(140px,240px) minmax(0,1fr);align-items:center}
+.review-entry .action-preview{grid-row:span 2;min-height:94px;background:#f1efe8;color:#4d483a}
+.review-entry .action-label,.review-entry .action-desc{grid-column:2}
+.review-step{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;display:grid;gap:9px}
+.review-step h3,.review-item h3{font-size:15px;line-height:1.5}
+.review-step>.btn{width:100%}
+.review-item{border:1px solid var(--control-line);border-radius:12px;padding:12px;margin-top:12px;display:grid;gap:8px;background:#fff;overflow-wrap:anywhere}
+.review-item label{display:grid;gap:6px;font-size:14px}
+.review-item textarea{width:100%;min-height:110px;padding:10px;border:1px solid var(--control-line);border-radius:9px;resize:vertical;line-height:1.7}
+.review-item .review-consent{display:flex;align-items:center;min-height:48px;gap:10px}
+.review-consent input{width:22px;height:22px;accent-color:var(--green);flex:none}
+.review-item details summary{cursor:pointer;padding:9px 0;font-weight:700;color:var(--green-deep)}
+.review-source{white-space:pre-wrap;background:var(--green-tint);padding:10px;border-radius:8px;max-height:280px;overflow:auto}
+.review-pair{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.review-pair p{width:100%}.review-pair .btn{flex:1 1 140px;white-space:normal;overflow-wrap:anywhere}
+#qualityResults{margin-top:10px}
+@media(max-width:760px){.review-entry{grid-template-columns:minmax(100px,130px) minmax(0,1fr)}.review-entry .action-preview{min-height:100px}.review-item{padding:10px}}
+
+.backup-preview{padding:12px;margin:10px 0;border:1px solid var(--control-line);border-radius:10px;background:var(--green-tint);display:grid;gap:8px}
+.backup-preview strong{color:var(--green-deep);font-size:15px}
+#backupDialog .field{margin-top:14px}#backupDialog input{min-height:48px}
+.backup-error{color:var(--shu-deep);font-size:14px;min-height:22px;overflow-wrap:anywhere}
+#backupAvailability{margin:8px 0}
+#cloneRoster{width:100%;white-space:normal}
+@media(max-width:760px){#encryptedBackupBtn,#importBtn{flex:1 1 100%}}
+
+.network-status{font-size:12px;color:var(--muted);margin:-6px 0 12px}
+.network-status[data-offline=true]{background:#fff2ee;color:#853124;padding:9px 12px;border:1px solid #c78a7c;border-radius:9px;font-weight:700}
+.single-proof{margin-top:14px}.single-proof .btn{width:100%}
+#schoolRules{min-height:120px;margin-top:8px}
+.install-help{margin:12px 0}.install-help summary{min-height:48px;padding:10px 0;cursor:pointer;color:var(--green-deep);font-weight:700}
+#pwaStatus{font-weight:700;color:var(--green-deep)}
+
+.guide-link{display:flex;flex:1;align-items:center;gap:12px;min-height:64px;padding:12px 14px;background:#fff;border:1.5px solid var(--control-line);border-radius:12px;color:var(--green-deep);text-decoration:none;min-width:0}
+.guide-link:hover{background:var(--green-tint)}.guide-link:focus-visible{outline:3px solid #b54a23;outline-offset:3px}
+.guide-link>span:nth-child(2){flex:1;min-width:0;display:grid;gap:3px}.guide-link strong{font-size:15px;line-height:1.45}.guide-link small{font-size:12px;color:var(--muted);line-height:1.5}
+.guide-link-preview{flex:none;padding:8px;border-radius:8px;background:#e8f3f8;color:#17465d;font-size:12px;font-weight:700}
+@media(max-width:480px){.guide-link{gap:8px;padding:10px}.guide-link-preview{display:none}}
+
+/* v4.5: first-use priority and read-only annual record search */
+.context-short{display:none}.status-strip{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap;margin:0 0 9px}
+.status-strip #storageStatus,.status-strip .network-status{margin:0;font-size:12px}
+.status-strip #storageStatus[data-error=true],.status-strip .network-status[data-offline=true]{flex-basis:100%}
+.timeline-controls{display:grid;gap:8px;margin:10px 0 12px}
+#timelineSearch{width:100%;min-width:0;min-height:48px;padding:9px 10px;border:1.5px solid var(--control-line);border-radius:9px;background:white}
+.timeline-filter{display:grid;gap:4px}.timeline-filter>.choice-row{margin:0}
+.timeline-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#timelineMore{width:100%}
+#homeProgressBar[hidden],#timelineMore[hidden]{display:none!important}
+#tab-home[data-empty=true] .home-progress{border-color:var(--control-line)}
+@media(max-width:760px){
+  header{padding:9px 12px 0}.brand-row{gap:6px;align-items:center}.brand h1{font-size:20px}
+  .brand .sub{display:none}nav.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}
+  .tabbtn{width:100%;min-width:0;padding:5px 2px;font-size:12px;line-height:1.25;white-space:normal}
+  .context-bar{gap:6px;padding:7px 8px;flex-wrap:nowrap}
+  .context-bar>div{flex:1;min-width:0}.context-bar strong{font-size:13px;line-height:1.4}
+  .context-bar .btn{width:auto;flex:0 0 auto;max-width:52%;font-size:12px;padding:6px 8px;white-space:normal;line-height:1.3}
+  .context-long{display:none}.context-short{display:inline}
+  .home-intro{gap:6px;margin:6px 0 10px}.home-intro h2{font-size:20px;line-height:1.32;margin:2px 0 4px}
+  .home-intro p{font-size:12px;line-height:1.5}.home-progress{padding:7px 10px}
+  #tab-home[data-empty=true] .home-progress{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+  .action-grid .action-card[data-primary=true]{grid-column:1/-1;display:grid;grid-template-columns:minmax(88px,36%) minmax(0,1fr);align-items:center;gap:6px 10px;padding:10px;min-height:118px}
+  .action-grid .action-card[data-primary=true] .action-preview{grid-row:span 2;min-height:90px}
+  .action-grid .action-card[data-primary=true] .action-label,.action-grid .action-card[data-primary=true] .action-desc{grid-column:2}
+  .action-grid .action-card[data-primary=true] .action-label{font-size:15px;line-height:1.4;min-height:48px;padding:8px;overflow-wrap:anywhere}
+}
+@media(max-width:359px){nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabbtn{font-size:13px}}
+
+/* Optional observation tags and teacher-only coverage dashboard */
+.observation-tags{border:1px solid var(--control-line);border-radius:10px;padding:8px 12px;margin:10px 0;background:#fff;min-width:0}
+.observation-tags summary{cursor:pointer;min-height:48px;padding:9px 0;font-weight:700;color:var(--green-deep);overflow-wrap:anywhere}
+.tag-group{display:grid;gap:5px;margin:10px 0;min-width:0}
+.tag-group .choice-row{margin:0}.tag-group button{white-space:normal;max-width:100%;overflow-wrap:anywhere;min-height:48px}
+.coverage-preview{background:#e9f0f7!important;color:#23465d!important}
+.coverage-card{display:grid;gap:12px}.coverage-card h2{font-size:21px;line-height:1.45}.coverage-card>.btn{justify-self:start}.coverage-card .eyebrow{margin-bottom:0}
+.coverage-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.coverage-stats>div{border:1px solid var(--control-line);border-radius:10px;background:#f3f7fa;padding:10px;display:grid;gap:4px;overflow-wrap:anywhere}
+.coverage-stats span{font-size:12px;color:#405664}.coverage-stats strong{font-size:clamp(16px,3vw,24px);color:var(--green-deep);line-height:1.5}
+.coverage-dist{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}.coverage-dist span{min-width:0;overflow-wrap:anywhere}.coverage-dist strong{flex:none}
+.coverage-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.coverage-row strong{overflow-wrap:anywhere}.coverage-count{font-size:13px;color:var(--green-deep);font-weight:700}.coverage-row p{grid-column:1/-1}.coverage-row .btn{grid-column:1/-1;justify-self:start;white-space:normal}
+#coverageMore{width:100%}#coverageMore[hidden]{display:none!important}
+@media(max-width:420px){.coverage-stats>div{padding:7px}.coverage-stats span{font-size:11px}.coverage-card h2{font-size:19px}}
+
+#memoUnit,#timelineUnit,#coverageUnit,#presetUnit,#tagEditUnit{width:100%;min-width:0;min-height:48px;padding:9px 10px;border:1.5px solid var(--control-line);border-radius:9px;background:white}
+#applyRecordPreset{width:100%;white-space:normal;overflow-wrap:anywhere;margin-bottom:8px}#applyRecordPreset[hidden]{display:none!important}
+.memo-tags{min-height:48px;padding:8px 10px;border:1.5px solid var(--control-line);border-radius:8px;color:var(--green-deep);font-weight:700;background:white;margin:8px 0;white-space:normal}
+#tagEditDialog{max-height:88vh;overflow-y:auto}#tagEditText{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#coverageClasses{max-height:220px;overflow:auto;padding:3px}#coverageClasses button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#coverageClassRows{border-top:1px solid var(--line)}
+#coverageCopy,#coverageDownload{white-space:normal}
+@media(max-width:420px){#coverageCopy,#coverageDownload{flex:1 1 100%}}
+
+.slot-strip{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;margin:0 0 8px;border:1px solid var(--control-line);background:white;border-radius:10px}
+.slot-strip>div{display:grid;gap:1px;min-width:0}.slot-strip strong{font-size:13px;color:var(--green-deep);overflow-wrap:anywhere}
+.slot-strip .btn{max-width:54%;white-space:normal;text-align:center;font-size:13px;padding:6px 8px}
+#slotDialog{max-height:88vh;overflow:auto}#slotChoices{margin:12px 0}
+.named-preset-buttons{display:grid;gap:8px;margin:8px 0}.named-preset-buttons[hidden]{display:none!important}.named-preset-buttons button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.named-preset-settings{display:grid;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+#namedPresetName{width:100%;min-height:48px;border:1px solid var(--control-line);border-radius:8px;padding:9px}
+.named-preset-row{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.named-preset-row strong{flex-basis:100%;overflow-wrap:anywhere}
+@media(max-width:760px){.slot-strip{padding:5px 8px;margin-bottom:6px}.slot-strip .btn{font-size:12px}}
+
+#completionClasses,#completionSlots{max-height:240px;overflow:auto;padding:3px}
+#completionClasses button,#completionSlots button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.completion-class{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.completion-class p{margin-top:4px}
+#completionMore{width:100%}#completionMore[hidden]{display:none!important}
+@media(max-width:420px){#completionCopy,#completionDownload{flex:1 1 100%;white-space:normal}}
 </style>
 </head>
 <body>
@@ -224,80 +453,108 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
       </div>
       <div class="progress"><span class="hanko">済</span><b id="doneCount">0</b><span>/</span><span id="totalCount">0</span></div>
     </div>
-    <nav class="tabs" role="tablist">
-      <button class="tabbtn" data-tab="create" role="tab" aria-selected="true">作成</button>
-      <button class="tabbtn" data-tab="roster" role="tab" aria-selected="false">名簿</button>
-      <button class="tabbtn" data-tab="settings" role="tab" aria-selected="false">設定</button>
-      <button class="tabbtn" data-tab="export" role="tab" aria-selected="false">書き出し</button>
+    <nav class="tabs" aria-label="主な画面">
+      <button class="tabbtn" data-tab="home" aria-current="page">ホーム</button>
+      <button class="tabbtn" data-tab="create" aria-current="false">記録・所見</button>
+      <button class="tabbtn" data-tab="roster" aria-current="false">名簿</button>
+      <button class="tabbtn" data-tab="settings" aria-current="false">設定</button>
+      <button class="tabbtn" data-tab="export" aria-current="false">書き出し</button>
+      <button class="tabbtn" data-tab="review" aria-current="false">一括確認</button>
     </nav>
   </div>
 </header>
 
 <main>
+  <div class="context-bar"><div><span class="hint">現在の作業対象</span><strong id="activeContext"></strong></div><button class="btn btn-ghost" id="contextButton" type="button" aria-label="年度・学級・学期を切り替える"><span class="context-long">年度・学級・学期を切り替える</span><span class="context-short">対象を切り替える</span></button></div>
+  <div class="slot-strip"><div><span class="hint">所見の保存先</span><strong id="slotCurrent">従来の所見（共通欄）</strong></div><button type="button" class="btn btn-ghost" id="slotButton">所見欄を切り替える</button></div><div class="status-strip"><p id="storageStatus" role="status">端末内保存</p><p id="networkStatus" class="network-status" role="status">接続状態を確認中</p></div>
+<section id="tab-home" aria-labelledby="homeTitle">
+  <div class="home-intro"><div><p class="home-kicker">先生の観察記録手帳</p><h2 id="homeTitle" tabindex="-1">気づいたその日に、成長を残す。</h2><p>話す・記録する・所見にまとめる。今日の作業を選んでください。</p></div><div class="home-progress"><strong id="homeProgress">名簿未登録</strong><progress id="homeProgressBar" value="0" max="1" aria-label="所見完成の進捗"></progress><span id="homeNext" class="hint"></span></div></div>
+  <div class="action-grid" id="homeActions">
+    <button type="button" class="action-card" id="homeRoster"><span class="action-preview roster-preview" aria-hidden="true"><span class="preview-meta">児童名簿（架空の見本）</span><span class="preview-list"><span>01　児童A</span><span>02　児童B</span><span>03　児童C</span></span></span><span class="action-label">児童名簿を登録する <span aria-hidden="true">→</span></span><span class="action-desc">Excelからまとめて貼り付け</span></button>
+    <button type="button" class="action-card" id="homeRecord"><span class="action-preview record-preview" aria-hidden="true"><span class="preview-meta">今日の観察メモ（見本）</span><span class="mini-record"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span>理科の実験で、<br>進んで友達と協力した。</span></span><span class="preview-tag">学習 ・ 記録</span></span><span class="action-label">今日の成長を記録する <span aria-hidden="true">→</span></span><span class="action-desc">児童を選んで音声・手入力</span></button>
+    <button type="button" class="action-card" id="homeFinish"><span class="action-preview finish-preview" aria-hidden="true"><span class="preview-meta">所見の完成文（見本）</span><span class="preview-paper">理科の実験では、友達と協力して取り組む姿が見られました。</span><span class="preview-tag">確認して完成 ✓</span></span><span class="action-label">所見を仕上げる <span aria-hidden="true">→</span></span><span class="action-desc">記録を選び、文章を推敲・確認</span></button>
+    <button type="button" class="action-card" id="homeExport"><span class="action-preview export-preview" aria-hidden="true"><span class="preview-meta">Excel転記（見本）</span><span class="preview-table"><span>氏名</span><span>完成文</span><span>児童A</span><span>理科の実験では…</span><span>児童B</span><span>友達と協力して…</span></span></span><span class="action-label">完成文を書き出す <span aria-hidden="true">→</span></span><span class="action-desc">Excel・一括コピー・バックアップ</span></button>
+  </div>
+  <div class="home-secondary"><button type="button" class="action-card review-entry" id="homeReview"><span class="action-preview review-preview" aria-hidden="true"><span class="preview-meta">所見確認（見本）</span><span class="preview-paper">児童A　120字　確認済み<br>児童B　字数を確認<br>児童C　表記を確認</span></span><span class="action-label">一括推敲・所見チェック <span aria-hidden="true">→</span></span><span class="action-desc">回答を照合し、似た文章や表記を見直す</span></button></div>
+<div class="home-secondary"><button type="button" class="action-card review-entry coverage-entry" id="homeCoverage"><span class="action-preview coverage-preview" aria-hidden="true"><span class="preview-meta">観察記録の件数（見本）</span><span class="preview-paper">理科　18件<br>記録あり　12 / 30名<br>記録のない児童を確認</span></span><span class="action-label">観察記録の状況を確認する <span aria-hidden="true">→</span></span><span class="action-desc">教科・観点ごとの記録件数を確認</span></button></div>
+<div class="home-secondary"><button type="button" class="btn btn-green-outline" id="homeCompletion">学級・教科別の所見完成状況を見る</button><p class="hint">選んだ所見欄の完成・下書き・未作成と一括出力</p></div>
+<div class="home-secondary"><a class="guide-link" href="./guide.html" target="_blank" rel="noopener noreferrer"><span class="guide-link-preview" aria-hidden="true">1 → 2 → 3 → 4</span><span><strong>使い方を見る・架空の児童で練習する</strong><small>実際の名簿や記録には触れません（別タブ）</small></span><span aria-hidden="true">↗</span></a></div>
+<div class="home-secondary"><button class="btn btn-ghost" type="button" id="homeSettings">所見の字数・文体を設定</button><p class="hint">手入力はAIキー不要。保存は端末内（暗号化なし）。外部AI・音声認識は学校の利用ルールに従ってください。</p></div>
+</section>
 
   <!-- ======== 作成 ======== -->
-  <section id="tab-create">
+  <section id="tab-create" hidden>
     <div class="card">
-      <div class="eyebrow">児童を選ぶ</div>
+      <div class="eyebrow">1　児童を選ぶ</div>
+      <label class="hint" for="studentSearch">氏名・出席番号で検索</label><input id="studentSearch" type="search" placeholder="例：12、山田" autocomplete="off">
+      <div class="choice-row" id="studentFilters" aria-label="児童の状態で絞り込み"><button type="button" data-filter="all" aria-pressed="true">全員</button><button type="button" data-filter="none" aria-pressed="false">未記録</button><button type="button" data-filter="draft" aria-pressed="false">作業中</button><button type="button" data-filter="done" aria-pressed="false">完成</button></div>
+      <p id="filterCount" class="hint" aria-live="polite"></p>
       <div class="chips" id="chips"></div>
       <div class="empty-roster" id="emptyRoster" hidden>
         まだ名簿がありません。<br><button class="go" id="goRoster">名簿を登録する</button>
       </div>
     </div>
 
-    <div class="card" id="editor" hidden>
+    <div class="card" id="editor" hidden><p class="context-caption" id="editorContext"></p>
+      <div class="editor-modes" aria-label="作業の切り替え"><button type="button" id="recordMode" aria-pressed="true">1 記録する</button><button type="button" id="finishMode" aria-pressed="false">2 所見を仕上げる</button></div>
       <!-- 児童名 + 済スタンプ -->
       <div class="stu-head">
         <div class="stu-name"><span class="num" id="stuNum"></span><span id="stuName"></span></div>
-        <button class="done-stamp" id="doneBtn" title="完成にする">済</button>
+        <button class="done-stamp" id="doneBtn" title="確認して完成にする" aria-pressed="false">完成にする</button>
       </div>
 
+      <div class="workflow-tools"><button id="prevStudent" type="button">← 前の児童</button><button id="nextStudent" type="button">次の児童 →</button><button id="nextUnfinished" type="button">次の未完成</button></div>
+      <div id="recordPanel">
+      <p class="step-label" id="recordHeading" tabindex="-1">今日の記録</p>
+      <div class="choice-row" id="memoCategories" aria-label="記録の分類"></div>
+<div id="namedPresetButtons" class="named-preset-buttons" hidden></div><button type="button" class="btn btn-green-outline" id="applyRecordPreset" hidden>よく使う設定を適用</button><details class="observation-tags" id="recordTags"><summary id="recordTagsSummary">教科・単元・観点（任意）：未分類</summary><p class="hint">記録した場面の分類ラベルです。評定や到達度を付けるものではありません。</p><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="memoSubjects" role="group" aria-label="観察の教科・領域"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="memoViewpoints" role="group" aria-label="観察の観点"></div></div><div class="tag-group"><label class="hint" for="memoUnit">単元・題材名（任意）</label><input id="memoUnit" type="text" maxlength="100" autocomplete="off" placeholder="例：物のとけ方"></div></details>
       <!-- 音声入力エリア -->
       <div class="mic-row">
         <button class="mic-btn" id="micBtn" aria-label="音声入力の開始・停止">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg><span id="micAction">話して記録する</span>
         </button>
         <div class="mic-state">
           <div class="mic-label" id="micLabel">タップして話す</div>
           <div class="interim" id="interim"></div>
         </div>
       </div>
-      <div class="mic-note">💡 名前は言わなくてOK。内容だけ話してください。話し終わったら「メモに追加」を押してください。</div>
+      <div class="mic-note">音声認識はブラウザや設定により外部サービスに送信されます。実名・学校名などの識別情報は話さず、学校の利用ルールに従ってください。手入力のみでも使えます。</div>
 
-      <textarea class="input-area" id="inputArea" placeholder="話した内容がここに入ります。手入力・手修正もできます。"></textarea>
+      <textarea class="input-area" id="inputArea" aria-label="記録メモの入力" placeholder="話した内容がここに入ります。手入力・手修正もできます。"></textarea>
       <div class="input-actions">
-        <span class="mask-info none" id="maskInfo">🔒 氏名マスク: なし</span>
-        <button class="btn btn-primary" id="addMemoBtn" style="flex:none;padding:10px 18px;font-size:13.5px;">＋ メモに追加</button>
+        <span class="mask-info none" id="maskInfo">氏名マスクは推敲・コピー時に確認</span>
+        <button class="btn btn-primary" id="addMemoBtn" style="flex:none;padding:10px 18px;font-size:13.5px;">この記録を保存</button>
       </div>
 
+      </div><!-- recordPanel -->
       <!-- メモ一覧 -->
       <div class="memo-section">
         <div class="memo-section-head">
           <div class="memo-section-title" style="flex:1">記録メモ</div>
           <span class="select-hint" id="selectHint"></span>
         </div>
-        <div id="memoList"></div>
+        <div class="workflow-tools"><button id="selectAllMemos" type="button">全選択</button><button id="clearMemos" type="button">選択解除</button><button id="useMemos" type="button">選択メモを下書きへ</button><button id="toFinish" type="button">所見作成へ進む →</button></div><div id="memoList"></div><details id="timelinePanel" class="timeline-panel"><summary id="timelineCount">年間観察記録</summary><p class="hint">同じ学級の全学期を閲覧できます。推敲には現在選択中の学期のメモだけを使用します。</p><div class="timeline-controls"><label for="timelineSearch" class="hint">観察した行動・日付で検索</label><input type="search" id="timelineSearch" placeholder="例：実験、協力、2026/12" maxlength="200" autocomplete="off"><div class="timeline-filter"><span class="hint">学期</span><div class="choice-row" id="timelineTerms" role="group" aria-label="記録の学期"></div></div><div class="timeline-filter"><span class="hint">分類</span><div class="choice-row" id="timelineCategories" role="group" aria-label="観察記録の分類"></div></div><details class="observation-tags"><summary>教科・観点で絞り込む</summary><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="timelineSubjects" role="group" aria-label="記録の教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="timelineViewpoints" role="group" aria-label="記録の観点"></div></div><div class="tag-group"><label class="hint" for="timelineUnit">単元名で絞り込む</label><input id="timelineUnit" type="search" maxlength="100" placeholder="単元名の一部" autocomplete="off"></div></details><div class="timeline-summary"><p id="timelineMatches" class="hint" aria-live="polite"></p><button type="button" class="btn btn-ghost" id="timelineClear">絞り込み解除</button></div></div><div id="timelineList"></div><button type="button" class="btn btn-ghost" id="timelineMore" hidden>さらに20件を見る</button></details>
       </div>
 
       <!-- 所見生成パネル -->
       <div class="shoken-panel" id="shokenPanel">
-        <div class="shoken-panel-title">所見をつくる</div>
-        <div class="checked-meta" id="checkedMeta">チェックしたメモが下に表示されます</div>
+        <div class="shoken-panel-title" id="finishHeading" tabindex="-1">所見を仕上げる</div><p id="draftKind" class="hint"></p>
+        <p class="hint">教科別所見では、その教科のタグが付いた現学期の記録だけを選択できます。未分類や別教科の記録は自動で推敲に使いません。</p><div class="checked-meta" id="checkedMeta">チェックしたメモが下に表示されます</div>
         <div class="checked-preview empty" id="checkedPreview">メモにチェックを入れると内容が表示されます</div>
 
-        <textarea class="shoken-textarea" id="shokenDraft" placeholder="所見の完成文。AIで推敲した結果、または手入力で仕上げてください。"></textarea>
+        <textarea class="shoken-textarea" id="shokenDraft" aria-label="所見の下書き・完成文" placeholder="所見の完成文。AIで推敲した結果、または手入力で仕上げてください。"></textarea>
         <div class="under-shoken">
-          <span class="charcount">完成文 <b id="charNow">0</b> 字 / 目標 <span id="charTarget">120</span> 字</span>
+          <span class="charcount">完成文 <b id="charNow">0</b> 字 / 目標 <span id="charTarget">120</span> 字　<span id="rangeLabel"></span></span><button id="copyDraft" class="btn-sub" type="button">完成文をコピー</button>
         </div>
 
         <div class="refine-row">
           <button class="btn btn-primary" id="refineBtn"><span class="spinner"></span><span id="refineLabel">AIで推敲する</span></button>
-          <button class="btn btn-green-outline" id="refineCopyBtn" hidden>🔒 マスク済みコピー</button>
+          <button class="btn btn-green-outline" id="refineCopyBtn" hidden>外部AI用の文章を確認・コピー</button>
         </div>
 
         <div class="result-card" id="resultCard" hidden>
           <div class="result-head">
-            <span class="tag">推敲結果</span>
+            <span class="tag">推敲案（事実確認が必要）</span>
             <span class="cnt"><span id="resultCount">0</span> 字</span>
           </div>
           <div class="result-text" id="resultText"></div>
@@ -309,6 +566,7 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
         <div class="undo-row" id="undoRow" hidden>
           <button class="btn-sub" id="undoBtn">↩ 反映を取り消す</button>
         </div>
+        <div class="single-proof"><button type="button" class="btn btn-green-outline" id="checkOneDraft">この所見の字数・表記を確認</button><div id="oneDraftIssues" class="review-item" aria-live="polite" hidden></div></div><div class="finish-actions"><p id="finishReason" class="hint" aria-live="polite"></p><button type="button" class="btn btn-primary" id="completeDraft">確認して完成にする</button></div>
       </div>
     </div>
   </section>
@@ -316,39 +574,42 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
   <!-- ======== 名簿 ======== -->
   <section id="tab-roster" hidden>
     <div class="card">
-      <div class="eyebrow">クラスの名簿</div>
-      <p class="hint" style="margin-bottom:10px">1行に1名。「12 山田太郎」形式OK。Excelからの貼り付けもOK。<br><b>名前はこのブラウザ内にのみ保存され、AIには送られません。</b></p>
+      <div class="eyebrow">クラスの名簿</div><p class="context-caption" id="rosterContext"></p>
+      <p class="hint" style="margin-bottom:10px">1行に1名。「12 山田太郎」形式OK。Excelからの貼り付けもOK。<br><b>名簿は端末内に保存します。外部AIに出す内容は必ず送信前に確認してください。</b></p>
       <textarea class="wide" id="rosterInput" placeholder="1 青木そら&#10;2 石井かえで&#10;3 上田りく&#10;…"></textarea>
       <div class="refine-row">
         <button class="btn btn-primary" id="rosterSaveBtn">名簿を登録・更新する</button>
       </div>
-      <p class="hint" style="margin-top:8px">更新時、同じ名前の児童のメモ・完成文はそのまま引き継がれます。</p>
+      <p class="hint" style="margin-top:8px">出席番号と氏名で照合します。同姓同名は異なる出席番号が必要です。氏名・番号の変更や削除は確認してから更新します。</p>
     </div>
   </section>
 
   <!-- ======== 設定 ======== -->
   <section id="tab-settings" hidden>
+<div class="card"><div class="eyebrow">記録の時短設定</div><h2 class="step-label">よく使う教科・単元・観点</h2><p class="hint">専科の授業などでよく使う分類を登録します。記録画面で明示的に適用したときだけ、入力中の記録に反映します。既存メモや他児童の記録には自動適用しません。全学級共通の設定です。</p><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="presetSubjects" role="group" aria-label="よく使う教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="presetViewpoints" role="group" aria-label="よく使う観点"></div></div><div class="tag-group"><label class="hint" for="presetUnit">単元・題材名</label><input id="presetUnit" type="text" maxlength="100" autocomplete="off" placeholder="例：物のとけ方"></div><p id="presetStatus" class="hint" role="status"></p><div class="refine-row"><button id="savePreset" class="btn btn-primary" type="button">よく使う設定を保存</button><button id="clearPreset" class="btn btn-ghost" type="button">設定を解除</button></div><div class="named-preset-settings"><h3>授業プリセット（最大12件）</h3><p class="hint">上の教科・単元・観点を、授業名を付けて別々に保存できます。</p><label class="hint" for="namedPresetName">プリセット名</label><input id="namedPresetName" type="text" maxlength="40" placeholder="例：5年理科・物のとけ方" autocomplete="off"><button type="button" class="btn btn-primary" id="saveNamedPreset">名前を付けて保存</button><p id="namedPresetCount" class="hint"></p><div id="namedPresetList"></div></div></div>
     <div class="card">
       <div class="eyebrow">AIの設定</div>
       <div class="field">
         <label for="apiKey">Anthropic APIキー</label>
-        <p class="desc">未入力の場合は「🔒 マスク済みコピー」モードで動作します。</p>
+        <p class="desc">任意。APIキーはページを閉じるまでのメモリ内だけで使用します。学校で承認されたサービスのみ利用してください。</p>
         <div class="key-row">
           <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
           <button class="btn btn-ghost" id="keyToggle" title="表示切替">👁</button>
         </div>
         <div class="refine-row">
-          <button class="btn btn-primary" id="saveKeyBtn" style="flex:1">キーを保存</button>
+          <button class="btn btn-primary" id="saveKeyBtn" style="flex:1">このページでキーを使う</button>
           <button class="btn btn-ghost" id="testKeyBtn">接続テスト</button>
         </div>
       </div>
+      <div class="field"><label>所見の種類</label><div class="choice-row" id="kindChoices"></div></div>
+      <div class="field"><label>目標字数の早見</label><div class="choice-row" id="charChoices"></div></div>
       <div class="row2">
         <div class="field">
           <label for="modelSel">モデル</label>
-          <select id="modelSel">
+          <select id="modelSel" hidden aria-hidden="true" tabindex="-1">
             <option value="claude-haiku-4-5-20251001">Haiku 4.5(高速・推奨)</option>
             <option value="claude-sonnet-4-6">Sonnet 4.6(高品質)</option>
-          </select>
+          </select><div class="choice-row" id="modelChoices" role="group" aria-label="モデル選択"></div>
         </div>
         <div class="field">
           <label for="targetChars">目標字数</label>
@@ -358,25 +619,29 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
       <div class="row2">
         <div class="field">
           <label for="toneSel">文体</label>
-          <select id="toneSel">
+          <select id="toneSel" hidden aria-hidden="true" tabindex="-1">
             <option value="です・ます調">です・ます調</option>
             <option value="である調(常体)">である調(常体)</option>
-          </select>
+          </select><div class="choice-row" id="toneChoices" role="group" aria-label="文体選択"></div>
         </div>
         <div class="field">
-          <label for="extraInst">学校独自の追加指示(任意)</label>
+          <label for="extraInst">学校独自の追加指示（個人情報は入力しない）</label>
           <input type="text" id="extraInst" placeholder="例: 学習面と生活面を1つずつ">
         </div>
       </div>
     </div>
     <div class="card">
-      <div class="privacy-box">
+      <div class="eyebrow">学校の表記ルール</div><h2 class="step-label">学校で統一する語句を登録</h2><p class="hint">例：友だち → 友達。1行に1件、最大50件。確認候補として表示するだけで本文は自動変更しません。全学級共通、端末内校正のみで利用します。個人情報は入力しないでください。</p>
+<label class="hint" for="schoolRules">確認する語 → 推奨表記</label><textarea id="schoolRules" class="wide" placeholder="友だち → 友達&#10;子供 → 子ども" maxlength="10000"></textarea>
+<p id="schoolRuleCount" class="hint" role="status"></p><div class="refine-row"><button type="button" class="btn btn-primary" id="saveSchoolRules">表記ルールを保存</button><button type="button" class="btn btn-ghost" id="clearSchoolRules">ルールを空にする</button></div></div>
+<div class="card"><div class="eyebrow">ホーム画面に追加・オフライン</div><p id="pwaStatus" class="hint" role="status">準備状況を確認しています。</p><div class="refine-row"><button type="button" class="btn btn-green-outline" id="installApp" hidden>この端末にアプリを追加</button><button type="button" class="btn btn-ghost" id="checkAppUpdate" disabled>アプリの更新を確認</button></div><details class="install-help"><summary>ホーム画面への追加方法</summary><p class="hint">対応ブラウザでは追加ボタン、またはブラウザメニューからインストールを選択できます。iPhone/iPadのSafariでは共有メニューの「ホーム画面に追加」を確認してください。最初はオンラインで開き、準備完了を確認してください。更新待ちの場合は記録を保存し、このアプリのすべてのタブやウィンドウを閉じてから開き直してください。</p></details><p class="hint">キャッシュするのはアプリ本体だけです。児童情報は従来どおり端末内の暗号化されていない保存領域にあります。外部AI送信と音声認識はオフライン中に停止します。ホーム画面アプリと通常のブラウザで保存領域が異なる場合があるため、事前にバックアップしてください。</p></div>
+<div class="card"><div class="privacy-box">
         <div class="t">🔒 個人情報の扱い</div>
-        <b>端末の外に出ないもの:</b>
-        <ul><li>名簿・メモ・APIキー → このブラウザのlocalStorageのみ</li></ul>
+        <b>保存先と注意:</b>
+        <ul><li>名簿・メモ・完成文はこのブラウザのlocalStorage（暗号化されません）。共用端末では使用後に削除してください。</li><li>APIキーはページ内メモリのみ。再読み込みすると消えます。旧版の保存キーは移行時に除去します。</li></ul>
         <b>端末の外に出るもの:</b>
         <ul>
-          <li>AIで推敲する場合: メモ内容を<b>氏名マスク後</b>にAnthropic APIへ送信</li>
+          <li>AIで推敲する場合: 送信前のプレビューで確認・承認した文章をAnthropic APIへ送信（氏名マスクは補助であり、匿名化を保証しません）</li>
           <li>音声 → ブラウザの音声認識(Chromeの場合Googleサーバー)で文字化。<b>名前を口に出さない運用</b>を推奨。</li>
         </ul>
       </div>
@@ -392,18 +657,18 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
   <!-- ======== 書き出し ======== -->
   <section id="tab-export" hidden>
     <div class="card">
-      <div class="eyebrow">書き出し</div>
+      <div class="eyebrow">書き出し</div><p class="context-caption" id="exportContext"></p>
       <div class="exp-btns">
-        <button class="btn btn-primary" id="copyAllBtn" style="flex:1">全員分の完成文をコピー(Excel用)</button>
+        <button class="btn btn-primary" id="copyAllBtn" style="flex:1">全員分をコピー（Excel用）</button><button class="btn btn-green-outline" id="copyDoneBtn" type="button">完成のみコピー</button>
       </div>
       <p class="hint" style="margin-bottom:16px">名簿順に「名前 + 完成文」をタブ区切りでコピーします。</p>
 
-      <div class="ai-paste-box">
+      <div class="ai-paste-box"><button type="button" class="btn btn-green-outline" id="goReview" style="width:100%;margin-bottom:12px">一括推敲・所見チェックへ →</button>
         <div class="ai-paste-head">
           <span class="ai-paste-tag">🤖 Claude.ai / ChatGPT に貼り付けて推敲</span>
-          <span class="hint">APIキー不要・無料</span>
+          <span class="hint">APIキー不要（外部サービスの条件に従う）</span>
         </div>
-        <p class="hint" style="margin:6px 0 10px">全員分のメモを<b>氏名マスク</b>してコピーします。AIに貼り付けて「通知表の所見として整えてください」と依頼するだけ。</p>
+        <p class="hint" style="margin:6px 0 10px">氏名マスクは補助です。学校名・家庭事情などの識別情報も含め、コピー前に必ず内容を確認してください。児童番号は下の一覧の対応番号です。名簿変更前に照合してください。</p>
         <div class="exp-btns">
           <button class="btn btn-green-outline" id="copyMaskedAllBtn">🔒 全員分メモ(氏名マスク済み)をコピー</button>
         </div>
@@ -415,753 +680,83 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 34px;font-size:11px;color:va
         </details>
       </div>
 
-      <table class="exp-table" style="margin-top:16px">
+      <div class="table-scroll"><table class="exp-table" style="margin-top:16px">
         <thead><tr><th>児童</th><th>完成文</th><th>コピー</th></tr></thead>
         <tbody id="exportBody"></tbody>
-      </table>
+      </table></div>
     </div>
     <div class="card">
-      <div class="eyebrow">バックアップ</div>
-      <p class="hint" style="margin-bottom:10px"><b>児童名を含むため、ファイルの保管場所に注意してください。</b></p>
+      <div class="eyebrow">バックアップ・復元</div>
+      <div class="backup-preview"><strong>全年度・全学級・全学期</strong><p class="hint">名簿・観察記録・完成文をまとめて保管。ファイルだけを暗号化します。ブラウザ内の保存データは暗号化されません。</p></div>
+      <p class="hint" id="backupAvailability"></p>
       <div class="exp-btns">
-        <button class="btn btn-ghost" id="downloadBtn">JSONを保存</button>
-        <button class="btn btn-ghost" id="importBtn">JSONを読み込み</button>
+        <button type="button" class="btn btn-primary" id="encryptedBackupBtn">パスワード付きで保存（推奨）</button>
+        <button type="button" class="btn btn-green-outline" id="importBtn">バックアップを復元</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
+      <details><summary class="step-label">従来の暗号化なしJSON</summary><p class="hint">氏名・記録がそのまま含まれます。学校指定の安全な保存先だけを使用してください。</p><button type="button" class="btn btn-ghost" id="downloadBtn">暗号化なしで全学級のJSONを保存</button></details>
     </div>
   </section>
 
+<section id="tab-review" hidden aria-labelledby="reviewHeading">
+<div class="card"><div class="eyebrow">一括推敲・確認</div><h2 id="reviewHeading">記録をもとに、一人ずつ仕上げる</h2><p class="context-caption" id="reviewContext"></p><p class="hint">学校が承認した外部AIを使う場合のみ利用してください。自動マスクは匿名化を保証しません。実名や識別情報を送信しないでください。自動反映・自動完成はしません。</p>
+<div class="review-step"><h3>1　推敲用データを作る</h3><p id="batchEligible" class="hint"></p><button type="button" class="btn btn-primary" id="startBatch">一括推敲用データを確認・コピー</button></div>
+<div class="review-step"><h3>2　外部AIの回答を貼り付ける</h3><p id="batchStatus" class="hint" role="status"></p><label for="batchPaste" class="hint">今回の処理IDを含むJSON回答</label><textarea id="batchPaste" class="wide" placeholder="外部AIが返したJSONをここに貼り付けます" disabled></textarea><div class="refine-row"><button type="button" class="btn btn-primary" id="readBatch" disabled>児童コードを照合する</button><button type="button" class="btn btn-ghost" id="discardBatch" disabled>処理を終了する</button></div></div>
+<div class="review-step"><h3>3　一人ずつ本文を確認する</h3><div id="batchResult"></div></div></div>
+<div class="card"><div class="eyebrow">端末内の所見チェック</div><h2>完成前の見直し</h2><p class="hint" id="qualityStatus"></p><button type="button" class="btn btn-primary" id="runQuality">字数・表記・似た文章をチェック</button><div id="qualityResults" aria-live="polite"></div></div></section>
+<section id="tab-dashboard" hidden aria-labelledby="coverageHeading">
+<div class="card coverage-card"><button type="button" class="btn btn-ghost" id="coverageBack">ホームへ戻る</button><div class="eyebrow">観察記録の状況</div><h2 id="coverageHeading">記録が足りていない場面を見つける</h2><p class="context-caption" id="coverageContext"></p><p class="hint">保存済みの観察メモの件数のみ集計します。児童の成績、能力、意欲を表す数値ではありません。記録の少ない場面を振り返るための教師用の確認画面です。</p>
+<div class="tag-group"><span class="hint">集計する学級</span><p class="hint" id="coverageClassHint"></p><div class="choice-row" id="coverageClasses" role="group" aria-label="集計する学級"></div><div class="refine-row"><button type="button" class="btn btn-green-outline" id="coverageAllClasses">同年度の全学級</button><button type="button" class="btn btn-ghost" id="coverageCurrentClass">現在の学級だけ</button></div></div><div class="tag-group"><span class="hint">集計の範囲</span><div class="choice-row" id="coverageScope" role="group" aria-label="集計範囲"></div></div>
+<details class="observation-tags" open><summary>教科・観点で絞り込む</summary><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="coverageSubjects" role="group" aria-label="集計する教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="coverageViewpoints" role="group" aria-label="集計する観点"></div></div><div class="tag-group"><label class="hint" for="coverageUnit">単元名で絞り込む</label><input id="coverageUnit" type="search" maxlength="100" placeholder="単元名の一部" autocomplete="off"></div><button type="button" class="btn btn-ghost" id="coverageClear">絞り込み解除</button></details>
+<p class="context-caption" id="coverageSelection"></p><div class="coverage-stats"><div><span>記録数</span><strong id="coverageTotal">0件</strong></div><div><span>記録あり</span><strong id="coverageRecorded">0名</strong></div><div><span>該当記録なし</span><strong id="coverageBlank">0名</strong></div></div>
+<h3 class="step-label">学級別の記録件数</h3><div id="coverageClassRows"></div><h3 class="step-label">観点別の記録件数</h3><div id="coverageDistribution"></div><details class="observation-tags"><summary>選択した記録をExcel用に書き出す</summary><p class="hint">児童別件数と観察記録一覧を選べます。どちらも氏名を含む暗号化されていないデータです。学校指定の保管場所・Excelだけに出力してください。ファイル形式はUTF-8 BOM付きTSVです。</p><div class="choice-row" id="coverageExportModes" role="group" aria-label="出力形式"></div><p class="hint" id="coverageExportStatus" role="status"></p><div class="refine-row"><button type="button" class="btn btn-primary" id="coverageCopy">Excel用にコピー</button><button type="button" class="btn btn-ghost" id="coverageDownload">TSVファイルを保存</button></div></details><h3 class="step-label">児童別（学級・名簿順）</h3><p class="hint">未保存の入力、所見の文章、選択していない学級の記録は集計しません。同じ児童が複数の学級に登録されている場合は各名簿の人数として数えます。</p><div id="coverageRows"></div><button type="button" class="btn btn-ghost" id="coverageMore" hidden>さらに60名を見る</button></div>
+</section>
+<section id="tab-completion" hidden aria-labelledby="completionHeading">
+<div class="card coverage-card"><button type="button" class="btn btn-ghost" id="completionBack">ホームへ戻る</button><div class="eyebrow">所見の完成状況</div><h2 id="completionHeading">学級・教科ごとの所見を確認する</h2><p id="completionYear" class="context-caption"></p><p class="hint">同じ年度・選択した学期・所見欄の進捗を集計します。児童の評価ではなく所見作成の進捗です。分母は対象児童×選択した所見欄です。年度未設定は現在学級のみ。</p>
+<div class="tag-group"><span class="hint">対象学級</span><div class="choice-row" id="completionClasses" role="group" aria-label="所見を集計する学級"></div><button type="button" class="btn btn-green-outline" id="completionAllClasses">同年度の全学級</button></div>
+<div class="tag-group"><span class="hint">学期</span><div class="choice-row" id="completionTerms" role="group" aria-label="所見の学期"></div></div>
+<details class="observation-tags" open><summary>対象の所見欄を選ぶ</summary><div class="choice-row" id="completionSlots" role="group" aria-label="集計する所見欄"></div></details><button type="button" class="btn btn-ghost" id="completionReset">現在の対象に戻す</button>
+<div class="coverage-stats"><div><span>完成</span><strong id="completionDone">0</strong></div><div><span>下書き</span><strong id="completionDraft">0件</strong></div><div><span>未作成</span><strong id="completionNone">0件</strong></div></div>
+<h3 class="step-label">学級・所見欄別</h3><div id="completionClassRows"></div>
+<h3 class="step-label">表示・出力する状態</h3><div class="choice-row" id="completionModes" role="group" aria-label="出力する完成状態"></div><p id="completionStatus" class="hint" role="status"></p><p class="hint">書き出しは氏名・所見本文を含む平文TSV（UTF-8 BOM付き）です。学校指定の転記先・保存先に限定してください。</p><div class="refine-row"><button type="button" class="btn btn-primary" id="completionCopy">所見一覧をExcel用にコピー</button><button type="button" class="btn btn-ghost" id="completionDownload">所見TSVを保存</button></div>
+<p class="hint">児童別の行から、対象学級・学期・所見欄を確認して直接作成画面を開けます。</p><div id="completionRows"></div><button type="button" class="btn btn-ghost" id="completionMore" hidden>さらに60行を見る</button></div>
+</section>
 </main>
 
 <footer>
-  名簿・メモ・APIキーはこのブラウザ内にのみ保存されます。<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v5.1<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
+<dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>
 
-<script>
-'use strict';
-/* ============================================================
-   しゃべって所見 v2
-   データ構造:
-   student = { id, num, name, memos: [{id,date,text}], shoken:'', done:false }
-   旧v1(text付き)からの自動マイグレーション対応
-   ============================================================ */
-
-const LSKEY = 'shabetteShoken_v2';
-let memStore = null;
-const store = {
-  get(k){ try{ return localStorage.getItem(k||LSKEY); }catch(e){ return k ? null : memStore; } },
-  set(v,k){ try{ localStorage.setItem(k||LSKEY,v); }catch(e){ if(!k) memStore=v; } },
-  del(k){ try{ localStorage.removeItem(k||LSKEY); }catch(e){ if(!k) memStore=null; } }
-};
-
-const DEFAULT_SETTINGS = {
-  apiKey:'', model:'claude-haiku-4-5-20251001', targetChars:120, tone:'です・ます調', extra:''
-};
-
-function todayStr(){
-  const d = new Date();
-  return d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0');
-}
-
-function migrateStudent(s){
-  // v1: { id, num, name, text, done } → v2: memos配列 + shoken
-  if(Array.isArray(s.memos)) return s; // already v2
-  const memos = [];
-  if((s.text||'').trim()){
-    memos.push({ id: uid(), date: todayStr(), text: s.text.trim() });
-  }
-  return { id: s.id, num: s.num||'', name: s.name, memos, shoken: s.shoken||'', done: !!s.done };
-}
-
-function loadState(){
-  try{
-    // v2 storage
-    const raw2 = store.get(LSKEY);
-    if(raw2){
-      const s = JSON.parse(raw2);
-      return {
-        students: (s.students||[]).map(migrateStudent),
-        settings: Object.assign({}, DEFAULT_SETTINGS, s.settings||{})
-      };
-    }
-    // v1 fallback
-    const raw1 = store.get('shabetteShoken_v1');
-    if(raw1){
-      const s = JSON.parse(raw1);
-      return {
-        students: (s.students||[]).map(migrateStudent),
-        settings: Object.assign({}, DEFAULT_SETTINGS, s.settings||{})
-      };
-    }
-  }catch(e){}
-  return { students:[], settings: Object.assign({}, DEFAULT_SETTINGS) };
-}
-
-let state = loadState();
-function saveState(){ store.set(JSON.stringify(state)); }
-
-function uid(){
-  return (window.crypto&&crypto.randomUUID) ? crypto.randomUUID()
-    : 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-}
-
-// ---------- DOM ----------
-const $ = id => document.getElementById(id);
-const els = {
-  doneCount:$('doneCount'), totalCount:$('totalCount'),
-  chips:$('chips'), emptyRoster:$('emptyRoster'), goRoster:$('goRoster'),
-  editor:$('editor'), stuNum:$('stuNum'), stuName:$('stuName'), doneBtn:$('doneBtn'),
-  micBtn:$('micBtn'), micLabel:$('micLabel'), interim:$('interim'),
-  inputArea:$('inputArea'), maskInfo:$('maskInfo'), addMemoBtn:$('addMemoBtn'),
-  memoList:$('memoList'), selectHint:$('selectHint'),
-  shokenPanel:$('shokenPanel'), checkedMeta:$('checkedMeta'), checkedPreview:$('checkedPreview'),
-  shokenDraft:$('shokenDraft'), charNow:$('charNow'), charTarget:$('charTarget'),
-  refineBtn:$('refineBtn'), refineLabel:$('refineLabel'), refineCopyBtn:$('refineCopyBtn'),
-  resultCard:$('resultCard'), resultText:$('resultText'), resultCount:$('resultCount'),
-  applyBtn:$('applyBtn'), againBtn:$('againBtn'),
-  undoRow:$('undoRow'), undoBtn:$('undoBtn'),
-  rosterInput:$('rosterInput'), rosterSaveBtn:$('rosterSaveBtn'),
-  apiKey:$('apiKey'), keyToggle:$('keyToggle'), saveKeyBtn:$('saveKeyBtn'), testKeyBtn:$('testKeyBtn'),
-  modelSel:$('modelSel'), targetChars:$('targetChars'), toneSel:$('toneSel'), extraInst:$('extraInst'),
-  clearAllBtn:$('clearAllBtn'),
-  exportBody:$('exportBody'), copyAllBtn:$('copyAllBtn'),
-  copyMaskedAllBtn:$('copyMaskedAllBtn'), copyMaskedWithPromptBtn:$('copyMaskedWithPromptBtn'),
-  downloadBtn:$('downloadBtn'), importBtn:$('importBtn'), importFile:$('importFile'),
-  toast:$('toast')
-};
-
-let selectedId = null;
-const resultMap = {};
-let undoBuf = null;
-
-function cur(){ return state.students.find(s => s.id === selectedId) || null; }
-
-// ---------- toast ----------
-let toastTimer = null;
-function toast(msg, type){
-  els.toast.textContent = msg;
-  els.toast.className = type==='error' ? 'show error' : 'show';
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { els.toast.className=''; }, 2800);
-}
-function escHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-// ---------- タブ ----------
-const tabBtns = Array.from(document.querySelectorAll('.tabbtn'));
-function switchTab(name){
-  stopRec();
-  tabBtns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab===name)));
-  ['create','roster','settings','export'].forEach(t => { $('tab-'+t).hidden = (t!==name); });
-  if(name==='export') renderExport();
-  if(name==='roster') fillRosterInput();
-}
-tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-els.goRoster.addEventListener('click', () => switchTab('roster'));
-
-// ---------- 名簿 ----------
-function parseRosterLine(line){
-  const t = line.trim(); if(!t) return null;
-  const m = t.match(/^(\d{1,3})[\s.．、,:：)）\t]*\s*(.+)$/);
-  if(m && m[2] && m[2].trim()) return { num:m[1], name:m[2].trim() };
-  return { num:'', name:t };
-}
-function fillRosterInput(){
-  if(els.rosterInput.value.trim()) return;
-  els.rosterInput.value = state.students.map(s => (s.num?s.num+' ':'')+s.name).join('\n');
-}
-function registerRoster(){
-  const lines = els.rosterInput.value.split('\n');
-  const parsed=[]; const seen=new Set();
-  for(const line of lines){
-    const p = parseRosterLine(line); if(!p) continue;
-    if(seen.has(p.name)) continue; seen.add(p.name); parsed.push(p);
-  }
-  if(parsed.length===0){ toast('名前が読み取れませんでした','error'); return; }
-  const oldByName={};
-  state.students.forEach(s => { oldByName[s.name]=s; });
-  const removedWithMemo = state.students.filter(s => !seen.has(s.name) && (s.memos||[]).length>0);
-  if(removedWithMemo.length>0){
-    if(!confirm('新しい名簿にない児童 '+removedWithMemo.length+' 名のメモが削除されます。続けますか?')) return;
-  }
-  state.students = parsed.map(p => {
-    const old = oldByName[p.name];
-    return old
-      ? { id:old.id, num:p.num, name:p.name, memos:old.memos||[], shoken:old.shoken||'', done:!!old.done }
-      : { id:uid(), num:p.num, name:p.name, memos:[], shoken:'', done:false };
-  });
-  if(!state.students.some(s => s.id===selectedId)) selectedId=null;
-  saveState(); renderAll(); switchTab('create');
-  toast(state.students.length+'名を登録しました');
-}
-els.rosterSaveBtn.addEventListener('click', registerRoster);
-
-// ---------- 描画 ----------
-function statusOf(s){
-  if(s.done) return 'done';
-  if((s.shoken||'').trim() || (s.memos||[]).length>0) return 'has-memo';
-  return 'none';
-}
-function renderProgress(){
-  els.totalCount.textContent = state.students.length;
-  els.doneCount.textContent = state.students.filter(s=>s.done).length;
-}
-function renderChips(){
-  els.chips.innerHTML='';
-  const has = state.students.length>0;
-  els.emptyRoster.hidden = has;
-  state.students.forEach(s => {
-    const b = document.createElement('button');
-    const st = statusOf(s);
-    b.className = 'chip'+(s.id===selectedId?' sel':'')+(s.done?' done':'')+(st==='has-memo'&&!s.done?' has-memo':'');
-    b.innerHTML = (s.num?'<span class="num">'+escHtml(s.num)+'</span>':'') +
-      '<span class="dot"></span><span>'+escHtml(s.name)+'</span>' +
-      '<span class="mini-hanko">済</span>';
-    b.addEventListener('click', () => selectStudent(s.id));
-    els.chips.appendChild(b);
-  });
-}
-function selectStudent(id){
-  stopRec();
-  selectedId = id;
-  undoBuf = null;
-  renderChips();
-  renderEditor();
-}
-
-// ---------- エディタ描画 ----------
-function renderEditor(){
-  const s = cur();
-  els.editor.hidden = !s;
-  if(!s) return;
-  els.stuNum.textContent = s.num ? s.num+'番' : '';
-  els.stuName.textContent = s.name;
-  els.doneBtn.classList.toggle('on', !!s.done);
-  els.inputArea.value = '';
-  els.interim.textContent = '';
-  els.shokenDraft.value = s.shoken || '';
-  els.charTarget.textContent = state.settings.targetChars;
-  els.resultCard.hidden = !resultMap[s.id];
-  if(resultMap[s.id]){
-    els.resultText.textContent = resultMap[s.id];
-    els.resultCount.textContent = resultMap[s.id].length;
-  }
-  els.undoRow.hidden = true;
-  updateMaskInfo();
-  renderMemos();
-  updateCheckedPreview();
-  updateShokenCounts();
-}
-
-function updateMaskInfo(){
-  const text = els.inputArea.value;
-  const s = cur();
-  if(!s || !text.trim()){
-    els.maskInfo.textContent = '🔒 氏名マスク: なし'; els.maskInfo.className='mask-info none'; return;
-  }
-  const r = maskText(text, s.id);
-  if(r.count>0){ els.maskInfo.textContent='🔒 氏名 '+r.count+' 件を自動マスクして送信'; els.maskInfo.className='mask-info'; }
-  else{ els.maskInfo.textContent='🔒 氏名マスク: なし'; els.maskInfo.className='mask-info none'; }
-}
-els.inputArea.addEventListener('input', updateMaskInfo);
-
-// ---------- 氏名マスク ----------
-function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
-function nameVariants(name){
-  const n=name.trim(); const parts=n.split(/[\s\u3000]+/).filter(Boolean); const set=new Set();
-  const joined=parts.join(''); if(joined.length>=2) set.add(joined);
-  if(parts.length>1){ for(const p of parts){ if(p.length>=2) set.add(p); } }
-  return Array.from(set);
-}
-function buildMaskEntries(){
-  const entries=[];
-  for(const st of state.students){ for(const v of nameVariants(st.name)) entries.push({v,sid:st.id}); }
-  entries.sort((a,b)=>b.v.length-a.v.length); return entries;
-}
-function maskText(text, selectedSid){
-  let masked=text, count=0;
-  const hon='(?:さん|くん|君|ちゃん|さま|様)?';
-  for(const e of buildMaskEntries()){
-    const re=new RegExp(escRe(e.v)+hon,'g');
-    masked=masked.replace(re,()=>{ count++; return e.sid===selectedSid?'本児':'友達'; });
-  }
-  return {masked,count};
-}
-
-// ---------- メモ追加 ----------
-els.addMemoBtn.addEventListener('click', () => {
-  const s = cur(); if(!s) return;
-  const text = els.inputArea.value.trim();
-  if(!text){ toast('内容を入力または音声入力してください'); return; }
-  const memo = { id:uid(), date:todayStr(), text };
-  s.memos.push(memo);
-  saveState();
-  els.inputArea.value = '';
-  updateMaskInfo();
-  renderMemos();
-  renderChips();
-  renderProgress();
-  toast('メモを追加しました');
-});
-
-// ---------- メモ一覧描画 ----------
-// チェック状態はメモリ管理(IDセット)
-const checkedMemoIds = new Set();
-
-function renderMemos(){
-  const s = cur();
-  const list = els.memoList;
-  list.innerHTML = '';
-  if(!s || s.memos.length===0){
-    list.innerHTML = '<div class="memo-empty">まだメモがありません。<br>音声入力して「メモに追加」を押してください。</div>';
-    const n = checkedMemoIds.size;
-    els.selectHint.textContent = '';
-    return;
-  }
-  // 日付降順
-  const sorted = [...s.memos].sort((a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-  sorted.forEach(memo => {
-    const isChecked = checkedMemoIds.has(memo.id);
-    const div = document.createElement('div');
-    div.className = 'memo-item' + (isChecked?' checked':'');
-    div.dataset.id = memo.id;
-    div.innerHTML =
-      '<div class="memo-header">' +
-        '<div class="memo-cb"><svg viewBox="0 0 12 9"><polyline points="1,4 4.5,8 11,1"/></svg></div>' +
-        '<span class="memo-date">'+escHtml(memo.date)+'</span>' +
-        '<span class="memo-preview">'+escHtml(memo.text.slice(0,40))+(memo.text.length>40?'…':'')+'</span>' +
-        '<div class="memo-actions"><button class="memo-del" data-del="'+memo.id+'">削除</button></div>' +
-      '</div>' +
-      '<div class="memo-body">' +
-        '<textarea data-edit="'+memo.id+'">'+escHtml(memo.text)+'</textarea>' +
-        '<button class="memo-save" data-save="'+memo.id+'">変更を保存</button>' +
-      '</div>';
-    list.appendChild(div);
-  });
-  updateSelectHint();
-}
-
-function updateSelectHint(){
-  const s = cur(); if(!s) return;
-  const total = s.memos.length;
-  const checked = s.memos.filter(m => checkedMemoIds.has(m.id)).length;
-  els.selectHint.textContent = checked>0 ? checked+'/'+total+' 件選択中' : total+'件';
-}
-
-// メモ一覧クリックイベント（チェック・削除・編集・保存）
-els.memoList.addEventListener('click', e => {
-  const s = cur(); if(!s) return;
-
-  // 削除
-  const delBtn = e.target.closest('[data-del]');
-  if(delBtn){
-    e.stopPropagation();
-    const id = delBtn.dataset.del;
-    if(!confirm('このメモを削除しますか?')) return;
-    s.memos = s.memos.filter(m => m.id!==id);
-    checkedMemoIds.delete(id);
-    saveState(); renderMemos(); updateCheckedPreview(); renderChips(); renderProgress();
-    return;
-  }
-
-  // 保存
-  const saveBtn = e.target.closest('[data-save]');
-  if(saveBtn){
-    e.stopPropagation();
-    const id = saveBtn.dataset.save;
-    const ta = els.memoList.querySelector('[data-edit="'+id+'"]');
-    const memo = s.memos.find(m => m.id===id);
-    if(memo && ta){ memo.text = ta.value; saveState(); renderMemos(); updateCheckedPreview(); toast('メモを保存しました'); }
-    return;
-  }
-
-  // チェック（ヘッダークリック）
-  const header = e.target.closest('.memo-header');
-  if(header){
-    const item = header.closest('.memo-item');
-    const id = item.dataset.id;
-    if(checkedMemoIds.has(id)){ checkedMemoIds.delete(id); item.classList.remove('checked'); }
-    else{ checkedMemoIds.add(id); item.classList.add('checked'); }
-    // open/close
-    item.classList.toggle('open', !item.classList.contains('open'));
-    updateSelectHint();
-    updateCheckedPreview();
-    return;
-  }
-});
-
-// ---------- チェック済みプレビュー ----------
-function updateCheckedPreview(){
-  const s = cur(); if(!s){ return; }
-  const checked = s.memos.filter(m => checkedMemoIds.has(m.id))
-    .sort((a,b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-  if(checked.length===0){
-    els.checkedPreview.textContent = 'メモにチェックを入れると内容が表示されます';
-    els.checkedPreview.classList.add('empty');
-    els.checkedMeta.textContent = 'チェックしたメモが下に表示されます';
-  } else {
-    const text = checked.map(m => '【'+m.date+'】\n'+m.text).join('\n\n');
-    els.checkedPreview.textContent = text;
-    els.checkedPreview.classList.remove('empty');
-    els.checkedMeta.textContent = checked.length+'件のメモを選択中 ↓';
-  }
-}
-
-// ---------- 完成文 ----------
-function updateShokenCounts(){
-  els.charNow.textContent = els.shokenDraft.value.length;
-}
-els.shokenDraft.addEventListener('input', () => {
-  const s = cur(); if(!s) return;
-  s.shoken = els.shokenDraft.value;
-  saveState(); updateShokenCounts(); renderChips(); renderProgress();
-});
-els.doneBtn.addEventListener('click', () => {
-  const s = cur(); if(!s) return;
-  s.done = !s.done; saveState();
-  els.doneBtn.classList.toggle('on', s.done);
-  renderChips(); renderProgress();
-  if(s.done) toast('「済」にしました');
-});
-
-// ---------- 音声入力 ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null;
-let wantRec = false;
-let recBusy = false;
-
-if(!SR){
-  els.micBtn.style.display='none';
-  els.micLabel.textContent='このブラウザは音声入力非対応です(Chrome/Edgeを使用してください)';
-} else {
-  rec = new SR();
-  rec.lang = 'ja-JP';
-  rec.continuous = false;
-  rec.interimResults = true;
-  rec.maxAlternatives = 1;
-  rec.onstart = () => { recBusy = true; };
-  rec.onresult = e => {
-    let interim = '';
-    for(let i = e.resultIndex; i < e.results.length; i++){
-      const r = e.results[i];
-      if(r.isFinal){ appendSpeech(r[0].transcript); }
-      else { interim += r[0].transcript; }
-    }
-    els.interim.textContent = interim;
-  };
-  rec.onend = () => {
-    recBusy = false;
-    if(wantRec){
-      setTimeout(() => {
-        if(wantRec && !recBusy){ try{ rec.start(); }catch(e){ stopRec(); } }
-      }, 120);
-    } else { updateMicUI(); }
-  };
-  rec.onerror = e => {
-    recBusy = false;
-    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
-      wantRec = false; updateMicUI();
-      toast('マイクの許可が必要です。アドレスバー横の設定からマイクを許可してください', 'error');
-    }
-  };
-}
-
-function appendSpeech(t){
-  const clean = t.replace(/[\s\u3000]+/g, ''); if(!clean) return;
-  if(!cur()) return;
-  els.inputArea.value += clean;
-  updateMaskInfo();
-}
-function updateMicUI(){
-  els.micBtn.classList.toggle('rec', wantRec);
-  els.micLabel.classList.toggle('rec', wantRec);
-  els.micLabel.textContent = wantRec ? '録音中… タップで停止' : 'タップして話す';
-  if(!wantRec) els.interim.textContent = '';
-}
-function startRec(){
-  if(!SR) return;
-  if(!cur()){ toast('先に児童を選択してください'); return; }
-  wantRec = true;
-  updateMicUI();
-  if(!recBusy){ try{ rec.start(); }catch(e){} }
-}
-function stopRec(){
-  if(!wantRec && !recBusy) return;
-  wantRec = false;
-  if(rec && recBusy){ try{ rec.stop(); }catch(e){} }
-  updateMicUI();
-}
-els.micBtn.addEventListener('click', () => { wantRec ? stopRec() : startRec(); });
-
-// ---------- AI推敲 ----------
-function buildSystem(){
-  const n=Number(state.settings.targetChars)||120;
-  const tone=state.settings.tone||'です・ます調';
-  const extra=(state.settings.extra||'').trim();
-  return 'あなたは日本の小学校教員を支援する通知表「所見」専門の推敲アシスタントです。\n\n' +
-  '【絶対に守ること】\n' +
-  '- 下書きにある事実・エピソード・評価だけを使う。新しい事実を創作しない。\n' +
-  '- 「本児」「友達」は主語省略や「友達と」など自然な表現に置き換える。\n' +
-  '- 文体は'+tone+'。通知表として自然で温かく、成長を認める表現にする。\n' +
-  '- 課題・否定的内容は努力の過程や今後への期待が伝わる前向きな表現に。\n' +
-  '- 全体で約'+n+'字(±15%)にまとめる。\n' +
-  '- 出力は所見の本文のみ。見出し・前置き・解説・かぎ括弧・改行は付けない。' +
-  (extra?'\n\n【学校独自の追加指示】\n'+extra:'');
-}
-function apiErrMsg(status,data){
-  const raw=(data&&data.error&&data.error.message)?String(data.error.message).slice(0,160):'';
-  if(status===401) return 'APIキーが認証されませんでした。設定を確認してください。'+(raw?'('+raw+')':'');
-  if(status===429) return 'アクセスが集中しています。少し待ってからお試しください。';
-  if(status===529||status===503) return 'AIが混雑中です。少し待ってからお試しください。';
-  return 'エラー('+status+')'+(raw?': '+raw:'');
-}
-function setRefining(on){
-  els.refineBtn.disabled=on;
-  els.refineBtn.classList.toggle('loading',on);
-  els.refineLabel.textContent=on?'推敲中…':'AIで推敲する';
-}
-async function callApi(body){
-  const res=await fetch('https://api.anthropic.com/v1/messages',{
-    method:'POST',
-    headers:{'content-type':'application/json','x-api-key':state.settings.apiKey.trim(),
-      'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify(body)
-  });
-  const data=await res.json().catch(()=>({}));
-  if(!res.ok) throw new Error(apiErrMsg(res.status,data));
-  return data;
-}
-
-function getCheckedText(){
-  const s = cur(); if(!s) return '';
-  const checked = s.memos.filter(m => checkedMemoIds.has(m.id))
-    .sort((a,b)=>a.date.localeCompare(b.date));
-  if(checked.length===0) return '';
-  return checked.map(m=>m.text).join('\n');
-}
-
-async function refine(){
-  const s = cur(); if(!s) return;
-  const raw = getCheckedText() || els.shokenDraft.value.trim();
-  if(!raw){ toast('メモにチェックを入れるか、完成文欄に内容を入力してください'); return; }
-  stopRec(); setRefining(true);
-  try{
-    const masked = maskText(raw, s.id).masked;
-    const data = await callApi({
-      model:state.settings.model, max_tokens:800, system:buildSystem(),
-      messages:[{role:'user',content:'【所見の下書き】\n'+masked}]
-    });
-    let out=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
-    out=out.replace(/^「/,'').replace(/」$/,'').trim();
-    if(!out) throw new Error('応答が空でした。もう一度お試しください。');
-    resultMap[s.id]=out;
-    els.resultText.textContent=out;
-    els.resultCount.textContent=out.length;
-    els.resultCard.hidden=false;
-    els.resultCard.scrollIntoView({behavior:'smooth',block:'nearest'});
-  }catch(err){
-    toast(err&&err.message?err.message:'通信エラー。接続を確認してください','error');
-  }finally{ setRefining(false); }
-}
-els.refineBtn.addEventListener('click', refine);
-els.againBtn.addEventListener('click', refine);
-
-els.refineCopyBtn.addEventListener('click', () => {
-  const s = cur(); if(!s) return;
-  const raw = getCheckedText() || els.shokenDraft.value.trim();
-  if(!raw){ toast('メモにチェックを入れるか、完成文欄に内容を入力してください'); return; }
-  const masked = maskText(raw, s.id).masked;
-  const n=Number(state.settings.targetChars)||120;
-  const tone=state.settings.tone||'です・ます調';
-  const prompt='以下は通知表の所見の下書きです(氏名マスク済み)。\n'+
-    tone+'で約'+n+'字の所見文に整えてください。\n事実を変えず、通知表として自然で温かい表現にしてください。\n\n【所見の下書き】\n'+masked;
-  copyText(prompt, 'マスク済み下書き(プロンプト付き)');
-});
-
-els.applyBtn.addEventListener('click', () => {
-  const s = cur(); if(!s||!resultMap[s.id]) return;
-  undoBuf = { id:s.id, text:s.shoken||'' };
-  s.shoken = resultMap[s.id];
-  els.shokenDraft.value = s.shoken;
-  saveState(); updateShokenCounts(); renderChips(); renderProgress();
-  els.undoRow.hidden=false;
-  toast('完成文に反映しました。確認して「済」スタンプを');
-});
-els.undoBtn.addEventListener('click', () => {
-  const s = cur(); if(!s||!undoBuf||undoBuf.id!==s.id) return;
-  s.shoken = undoBuf.text;
-  els.shokenDraft.value = s.shoken;
-  saveState(); updateShokenCounts(); renderChips(); renderProgress();
-  els.undoRow.hidden=true; undoBuf=null;
-  toast('反映を取り消しました');
-});
-
-// ---------- APIキー切り替え ----------
-function updateRefineMode(){
-  const hasKey = !!state.settings.apiKey.trim();
-  els.refineBtn.hidden = !hasKey;
-  els.refineCopyBtn.hidden = hasKey;
-}
-function fillSettings(){
-  els.apiKey.value = state.settings.apiKey;
-  els.modelSel.value = state.settings.model;
-  if(els.modelSel.value!==state.settings.model) els.modelSel.value='claude-haiku-4-5-20251001';
-  els.targetChars.value = state.settings.targetChars;
-  els.toneSel.value = state.settings.tone;
-  els.extraInst.value = state.settings.extra;
-  updateRefineMode();
-}
-els.keyToggle.addEventListener('click', () => { els.apiKey.type=els.apiKey.type==='password'?'text':'password'; });
-els.saveKeyBtn.addEventListener('click', () => {
-  state.settings.apiKey=els.apiKey.value.trim(); saveState(); updateRefineMode();
-  toast(state.settings.apiKey?'APIキーを保存しました':'APIキーを削除しました');
-});
-els.testKeyBtn.addEventListener('click', async () => {
-  state.settings.apiKey=els.apiKey.value.trim(); saveState();
-  if(!state.settings.apiKey){ toast('APIキーを入力してください','error'); return; }
-  els.testKeyBtn.disabled=true; els.testKeyBtn.textContent='確認中…';
-  try{
-    await callApi({model:state.settings.model,max_tokens:16,messages:[{role:'user',content:'OKとだけ返してください。'}]});
-    toast('接続OK!使えます');
-  }catch(err){ toast(err&&err.message?err.message:'接続できませんでした','error'); }
-  finally{ els.testKeyBtn.disabled=false; els.testKeyBtn.textContent='接続テスト'; }
-});
-els.modelSel.addEventListener('change', () => { state.settings.model=els.modelSel.value; saveState(); });
-els.targetChars.addEventListener('change', () => {
-  let v=parseInt(els.targetChars.value,10); if(isNaN(v)) v=120;
-  v=Math.min(400,Math.max(40,v)); els.targetChars.value=v;
-  state.settings.targetChars=v; els.charTarget.textContent=v; saveState();
-});
-els.toneSel.addEventListener('change', () => { state.settings.tone=els.toneSel.value; saveState(); });
-els.extraInst.addEventListener('change', () => { state.settings.extra=els.extraInst.value; saveState(); });
-els.clearAllBtn.addEventListener('click', () => {
-  if(!confirm('名簿・メモ・完成文・APIキーをすべて削除します。よろしいですか?')) return;
-  if(!confirm('この操作は元に戻せません。本当に削除しますか?')) return;
-  store.del(); store.del('shabetteShoken_v1');
-  state=loadState(); selectedId=null;
-  Object.keys(resultMap).forEach(k=>delete resultMap[k]);
-  checkedMemoIds.clear();
-  els.rosterInput.value=''; fillSettings(); renderAll();
-  toast('全データを削除しました');
-});
-
-// ---------- 書き出し ----------
-const ST_LABEL = { done:'済', 'has-memo':'記録中', none:'未' };
-function renderExport(){
-  els.exportBody.innerHTML='';
-  if(state.students.length===0){
-    els.exportBody.innerHTML='<tr><td colspan="3" class="hint" style="padding:18px 8px">名簿が未登録です。</td></tr>';
-    return;
-  }
-  state.students.forEach(s => {
-    const tr=document.createElement('tr'); const st=statusOf(s);
-    tr.innerHTML='<td class="nm">'+(s.num?escHtml(s.num)+' ':'')+escHtml(s.name)+
-      '<span class="st '+st+'">'+ST_LABEL[st]+'</span></td>'+
-      '<td>'+(s.shoken?escHtml(s.shoken):'<span class="hint">—</span>')+'</td>'+
-      '<td style="white-space:nowrap">'+
-        '<button class="copy1" data-id="'+s.id+'">そのまま</button> '+
-        '<button class="copy1m" data-id="'+s.id+'">🔒マスク</button></td>';
-    els.exportBody.appendChild(tr);
-  });
-}
-els.exportBody.addEventListener('click', e => {
-  const btn=e.target.closest('.copy1,.copy1m'); if(!btn) return;
-  const s=state.students.find(x=>x.id===btn.dataset.id); if(!s) return;
-  if(btn.classList.contains('copy1m')){
-    copyText(maskText(s.shoken||'',s.id).masked, s.name+'の所見(氏名マスク済み)');
-  } else {
-    copyText(s.shoken||'', s.name+'の所見');
-  }
-});
-
-async function copyText(text, label){
-  try{
-    await navigator.clipboard.writeText(text); toast(label+'をコピーしました');
-  }catch(e){
-    const ta=document.createElement('textarea'); ta.value=text;
-    ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
-    let ok=false; try{ ok=document.execCommand('copy'); }catch(e2){} ta.remove();
-    toast(ok?label+'をコピーしました':'コピーできませんでした',ok?undefined:'error');
-  }
-}
-
-els.copyAllBtn.addEventListener('click', () => {
-  if(state.students.length===0){ toast('名簿が未登録です','error'); return; }
-  const tsv=state.students.map(s=>s.name+'\t'+(s.shoken||'').replace(/[\t\n\r]+/g,' ')).join('\n');
-  copyText(tsv, '全員分('+state.students.length+'名)');
-});
-
-function buildMaskedAllMemos(withPrompt){
-  const n=Number(state.settings.targetChars)||120;
-  const tone=state.settings.tone||'です・ます調';
-  const lines=state.students.filter(s=>(s.memos||[]).length>0).map((s,i)=>{
-    const allText=s.memos.map(m=>m.text).join('\n');
-    return '【児童'+(i+1)+'】\n'+maskText(allText,s.id).masked;
-  });
-  if(lines.length===0) return null;
-  const body=lines.join('\n\n');
-  if(!withPrompt) return body;
-  return '以下は通知表の所見の下書きです(氏名マスク済み)。\n各【児童N】の内容を、'+
-    tone+'で約'+n+'字の所見文に整えてください。\n事実を変えず、通知表として自然で温かい表現にしてください。\n\n'+body;
-}
-
-els.copyMaskedAllBtn.addEventListener('click', () => {
-  if(state.students.length===0){ toast('名簿が未登録です','error'); return; }
-  const text=buildMaskedAllMemos(false);
-  if(!text){ toast('メモがある児童がいません','error'); return; }
-  const n=state.students.filter(s=>(s.memos||[]).length>0).length;
-  copyText(text, '氏名マスク済みメモ('+n+'名)');
-});
-els.copyMaskedWithPromptBtn.addEventListener('click', () => {
-  if(state.students.length===0){ toast('名簿が未登録です','error'); return; }
-  const text=buildMaskedAllMemos(true);
-  if(!text){ toast('メモがある児童がいません','error'); return; }
-  const n=state.students.filter(s=>(s.memos||[]).length>0).length;
-  copyText(text, 'プロンプト付き氏名マスク済みメモ('+n+'名)');
-});
-
-els.downloadBtn.addEventListener('click', () => {
-  const payload={ app:'shabette-shoken', version:2, exportedAt:new Date().toISOString(),
-    students:state.students.map(s=>({num:s.num,name:s.name,memos:s.memos||[],shoken:s.shoken||'',done:s.done})),
-    settings:{model:state.settings.model,targetChars:state.settings.targetChars,tone:state.settings.tone,extra:state.settings.extra}
-  };
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  const d=new Date(); const pad=x=>String(x).padStart(2,'0');
-  a.href=URL.createObjectURL(blob);
-  a.download='shoken_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.json';
-  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  toast('JSONを保存しました');
-});
-els.importBtn.addEventListener('click', () => els.importFile.click());
-els.importFile.addEventListener('change', () => {
-  const f=els.importFile.files&&els.importFile.files[0]; if(!f) return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    try{
-      const j=JSON.parse(String(reader.result));
-      if(!j||!Array.isArray(j.students)) throw new Error('bad');
-      if(state.students.length>0&&!confirm('現在のデータを読み込んだ内容で置き換えます。よろしいですか?')) return;
-      state.students=j.students.map(s=>({
-        id:uid(), num:String(s.num||''), name:String(s.name||'').trim(),
-        memos:(s.memos||[]).map(m=>({id:m.id||uid(),date:m.date||todayStr(),text:String(m.text||'')})),
-        shoken:String(s.shoken||''), done:!!s.done
-      })).filter(s=>s.name);
-      if(j.settings){ const keep=state.settings.apiKey; state.settings=Object.assign({},DEFAULT_SETTINGS,j.settings,{apiKey:keep}); }
-      selectedId=null; checkedMemoIds.clear();
-      saveState(); fillSettings(); renderAll();
-      toast(state.students.length+'名を読み込みました');
-    }catch(e){ toast('読み込めませんでした','error'); }
-    finally{ els.importFile.value=''; }
-  };
-  reader.readAsText(f);
-});
-
-// ---------- 初期化 ----------
-function renderAll(){
-  renderProgress(); renderChips(); renderEditor(); renderExport();
-}
-fillSettings(); renderAll();
-</script>
+<dialog id="contextDialog" aria-labelledby="contextTitle">
+<h2 id="contextTitle">年度・学級・学期を選ぶ</h2>
+<p class="hint">名簿は年度・学級ごと、記録と所見は学期ごとに保存します。旧版の記録は「引き継ぎ学級／未分類」に残ります。</p>
+<h3 class="step-label">学級を選ぶ</h3><div id="classChoices" class="choice-row context-choices"></div>
+<h3 class="step-label">学期を選ぶ</h3><div id="termChoices" class="choice-row"></div>
+<details><summary class="step-label">新しい学級を作る・年度や学級名を変更する</summary>
+<div class="field"><label for="classYear">年度（西暦・不明なら空欄）</label><input type="text" id="classYear" inputmode="numeric" maxlength="4" placeholder="2026"></div>
+<div class="field"><label for="classLabel">学級名</label><input type="text" id="classLabel" maxlength="60" placeholder="5年1組"></div>
+<div class="refine-row"><button type="button" class="btn btn-primary" id="addClass">新しい学級を作る</button><button type="button" class="btn btn-ghost" id="renameClass">現在の学級名・年度を変更</button></div>
+<p class="hint">新しい学級には既存の児童・記録はコピーされません。</p><div class="backup-preview"><strong>進級・年度更新</strong><p class="hint">上の欄に新しい年度・学級名を入力し、現在の学級の名簿だけを複製できます。記録や所見は旧学級に残ります。</p><button type="button" class="btn btn-green-outline" id="cloneRoster">名簿だけを新年度・学級に引き継ぐ</button></div></details>
+<button type="button" class="btn btn-ghost" id="contextClose">閉じる</button>
+</dialog>
+<dialog id="backupDialog" aria-labelledby="backupTitle">
+<h2 id="backupTitle">暗号化バックアップ</h2><p class="hint" id="backupExplanation"></p>
+<div class="field"><label for="backupPassword">パスワード</label><input id="backupPassword" type="password" maxlength="1024" autocomplete="new-password"></div>
+<div class="field" id="backupRepeatField"><label for="backupRepeat">確認用パスワード</label><input id="backupRepeat" type="password" maxlength="1024" autocomplete="new-password"></div>
+<p class="backup-error" id="backupError" role="status"></p><div class="refine-row"><button type="button" class="btn btn-ghost" id="backupCancel">キャンセル</button><button type="button" class="btn btn-primary" id="backupSubmit">暗号化して保存</button></div>
+</dialog>
+<dialog id="tagEditDialog" aria-labelledby="tagEditTitle"><h2 id="tagEditTitle">この記録の分類を変更する</h2><p id="tagEditContext" class="context-caption"></p><p class="hint">この1件の分類だけを変更します。本文・日付は変わりません。完成済みの場合は所見の再確認が必要です。</p><p id="tagEditText" class="review-source"></p>
+<div class="tag-group"><span class="hint">記録分類</span><div class="choice-row" id="tagEditCategories" role="group" aria-label="変更する記録分類"></div></div>
+<div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="tagEditSubjects" role="group" aria-label="変更する教科"></div></div>
+<div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="tagEditViewpoints" role="group" aria-label="変更する観点"></div></div>
+<div class="tag-group"><label class="hint" for="tagEditUnit">単元・題材名</label><input id="tagEditUnit" type="text" maxlength="100" autocomplete="off"></div>
+<div class="refine-row"><button type="button" class="btn btn-ghost" id="tagEditCancel">キャンセル</button><button type="button" class="btn btn-primary" id="tagEditSave">この記録の分類を保存</button></div></dialog>
+<dialog id="slotDialog" aria-labelledby="slotTitle"><h2 id="slotTitle">所見の保存先を選ぶ</h2><p class="hint">同じ児童・学期でも文章を別々に保存します。従来の文章は共通欄に残り、教科へ自動移行しません。選択中の欄が完成・推敲・書き出しの対象です。観察記録は共有し、記録変更後は関係する所見の再確認が必要です。</p><div class="choice-row" id="slotChoices" role="group" aria-label="所見欄"></div><button type="button" class="btn btn-ghost" id="slotClose">閉じる</button></dialog>
+<script src="./core.js"></script>
+<script src="./backup.js"></script>
+<script src="./app.js"></script>
+<script src="./pwa.js"></script>
 </body>
 </html>

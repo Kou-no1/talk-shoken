@@ -1,0 +1,5 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('../core.js');
+test('学校ルールの登録・設定移行・候補表示',()=>{const r=C.parseRules('友だち → 友達\n子供\t子ども');assert.equal(r.length,2);const s=C.settings({schoolRules:r});assert.deepEqual(s.schoolRules,r);assert.deepEqual(C.settings({}).schoolRules,[]);assert.ok(C.proofText('友だちと協力しました。',s).some(x=>x.includes('学校の表記ルール')));assert.equal(C.proofText('友達と協力しました。',s).some(x=>x.includes('学校の表記ルール')),false);});
+test('重複・空欄・同一語・上限・不正設定の拒否',()=>{for(const t of ['A→B\nA→C','A→','A→A','矢印なし',Array.from({length:51},(_,i)=>'A'+i+'→B'+i).join('\n')])assert.throws(()=>C.parseRules(t));assert.throws(()=>C.settings({schoolRules:'bad'}));});
+test('学校ルールの変更で一括推敲の旧スナップショットを無効化',()=>{const s=C.settings({}),v={settings:s,students:[{id:'s1',name:'架空児童',num:'1',memos:[],shoken:'記録です。',pending:'',done:false}]};const b=C.makeBatch(v,'class|term','batch-1234');assert.equal(C.batchFresh(b,b.items[0],{...v,settings:C.settings({schoolRules:[{from:'友だち',to:'友達'}]})},b.context),false);});
