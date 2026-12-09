@@ -187,5 +187,9 @@ async function checkWorkflow(h,assert){
   assert(copied[copied.length-1].includes('架空の理科所見')&&!copied[copied.length-1].includes('架空の道徳所見'),'selected-slot completion export');
   assert(h.storage.getItem('shabetteShoken_v4')===beforeCompletion,'completion report leaves storage unchanged');
   assert(h.archive().schemaVersion===5,'v5 schema persisted');
+  const changed={...h.archive(),settings:{...h.archive().settings,targetChars:150}},raw=JSON.stringify(changed);
+  h.storage.setItem('shabetteShoken_v4',raw);
+  e.homeRecord.onclick();e.inputArea.value='別タブと競合する入力';e.inputArea.oninput();
+  assert(h.storage.getItem('shabetteShoken_v4')===raw&&e.storageStatus.dataset.error==='true','pre-write conflict protection without storage event');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});

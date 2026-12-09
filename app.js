@@ -16,30 +16,32 @@ let coverageOwner='',coverageFilters={scope:'現在の学期',subject:'すべて
 let tagEdit=null,presetDraft={};
 let coverageClasses=new Set(),coverageExportMode='counts';
 let completionOwner='',completionClasses=new Set(),completionSlots=new Set(),completionTerm='',completionMode='done',completionLimit=60;
+let storedBaseline=null,lockReason='';
 const cur=()=>state.students.find(s=>s.id===selectedId)||null;
 function toast(msg,error=false){$('toast').textContent=msg;$('toast').className=error?'show error':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',3800);}
 function storageMessage(msg,error=false){$('storageStatus').textContent=msg;$('storageStatus').dataset.error=String(error);}
 function persist(){
   C.commitView(archive,state);
-  if(locked){saveFailed=true;storageMessage('保存停止中：既存データの読み込みに失敗しました。上書きせず、バックアップの読み込みまたは明示的な全削除で復旧してください。',true);return false;}
-  try{localStorage.setItem(KEY,JSON.stringify(archive));saveFailed=false;storageMessage('端末内に保存済み（暗号化なし）');return true;}
+  if(locked){saveFailed=true;storageMessage(lockReason||'保存停止中：既存データを確認し、バックアップまたは再読み込みで復旧してください。',true);return false;}
+  try{ensureStorageUnchanged(storedBaseline);}catch(e){locked=true;saveFailed=true;lockReason='保存停止中：別の操作で保存内容が変更されたため上書きを停止しました。現在のページ内の変更は未保存です。';storageMessage(lockReason,true);return false;}
+  try{const raw=JSON.stringify(archive);localStorage.setItem(KEY,raw);storedBaseline[0]=raw;saveFailed=false;storageMessage('端末内に保存済み（暗号化なし）');return true;}
   catch(e){saveFailed=true;storageMessage('保存できません。現在の変更はページ内のみです。閉じる前にJSONを保存してください。',true);return false;}
 }
 function load(){
   try{
-    const baseline=currentStorage(),raw=baseline.find(x=>x!==null)??null;
+    const baseline=currentStorage(),raw=baseline.find(x=>x!==null)??null;storedBaseline=baseline.slice();
     if(raw!==null){
       const parsed=JSON.parse(raw);archive=C.normalizeArchive(parsed,uid,today());state=C.project(archive,activeSlot);
       if(parsed.schemaVersion!==5&&!confirm('保存形式をv5に更新します。旧版へ戻すと新しい所見欄が失われるおそれがあります。旧版でバックアップを保存済みの場合のみ続けてください。キャンセルすると元データを変更せず保存を停止します。移行しますか？')){
-        locked=true;saveFailed=true;storageMessage('移行未承認：元データは変更していません。旧版のバックアップを確認し、再読み込みして移行してください。',true);return;
+        locked=true;saveFailed=true;lockReason='移行未承認：元データは変更していません。旧版のバックアップを確認し、再読み込みして移行してください。';storageMessage(lockReason,true);return;
       }
       ensureStorageUnchanged(baseline);
       if(persist())removeLegacy();
     }
     else storageMessage('端末内保存（暗号化なし）');
-  }catch(e){locked=true;saveFailed=true;storageMessage('既存データを読み込めません。元の保存データは上書きしていません。',true);}
+  }catch(e){locked=true;saveFailed=true;lockReason='既存データを読み込めません。元の保存データは上書きしていません。';storageMessage(lockReason,true);}
 }
-function removeLegacy(){try{localStorage.removeItem(LEGACY);localStorage.removeItem(OLD);}catch(e){storageMessage('旧版データの削除に失敗しました。共有端末ではブラウザのサイトデータを確認してください。',true);}}
+function removeLegacy(){try{localStorage.removeItem(LEGACY);if(storedBaseline)storedBaseline[1]=null;localStorage.removeItem(OLD);if(storedBaseline)storedBaseline[2]=null;}catch(e){storageMessage('旧版データの削除に失敗しました。共有端末ではブラウザのサイトデータを確認してください。',true);}}
 function savedMessage(msg,ok){toast(ok?msg:msg+'（端末への保存に失敗しました）',!ok);}
 function buttonGroup(id,values,current,onClick){
   const box=$(id);box.replaceChildren();
@@ -707,7 +709,7 @@ function resetTransient(){closeTagEdit();closeBackup();abortVoice();cancelAI();c
 $('clearAllBtn').onclick=()=>{
   if(!confirm('すべての名簿・メモ・完成文・APIキーを消去しますか？')||!confirm('この操作は取り消せません。本当に消去しますか？'))return;
   resetTransient();sessionKey='';voiceAllowed=false;activeSlot='legacy';archive=empty();state=C.project(archive,activeSlot);selectedId=null;locked=false;let ok=true;
-  try{localStorage.removeItem(KEY);localStorage.removeItem(LEGACY);localStorage.removeItem(OLD);}catch(e){ok=false;locked=true;}
+  try{localStorage.removeItem(KEY);localStorage.removeItem(LEGACY);localStorage.removeItem(OLD);storedBaseline=[null,null,null];lockReason='';}catch(e){ok=false;locked=true;}
   saveFailed=!ok;storageMessage(ok?'端末内データを削除しました':'ブラウザの保存データを削除できません。サイトデータの削除を確認してください。',!ok);
   fillRoster();fillSettings();renderAll();savedMessage('ページ内データを消去しました',ok);
 };
@@ -857,7 +859,7 @@ function restorePayload(j,baseline){
   if(!confirm('現在の全データを '+incoming.classes.length+'学級分のバックアップで置き換えます。必要なら先に現在のバックアップを保存してください。復元しますか？'))return false;
   ensureStorageUnchanged(baseline);
   // Validate and write first: a quota or access error must not replace the current in-memory archive.
-  try{localStorage.setItem(KEY,JSON.stringify(incoming));}catch(e){throw Error('保存領域に書き込めません。現在のデータは置き換えていません');}
+  try{const raw=JSON.stringify(incoming);localStorage.setItem(KEY,raw);storedBaseline=[raw,baseline[1],baseline[2]];lockReason='';}catch(e){throw Error('保存領域に書き込めません。現在のデータは置き換えていません');}
   resetTransient();activeSlot='legacy';archive=incoming;state=C.project(archive,activeSlot);locked=false;saveFailed=false;selectedId=state.students[0]?.id??null;sessionKey='';voiceAllowed=false;
   storageMessage('端末内に保存済み（暗号化なし）');removeLegacy();
   fillRoster();fillSettings();renderAll();savedMessage(incoming.classes.length+'学級を復元しました',true);return true;
@@ -912,7 +914,7 @@ function networkChanged(){
 window.addEventListener('online',networkChanged);window.addEventListener('offline',networkChanged);
 window.addEventListener('beforeunload',e=>{if(saveFailed){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',()=>{closeTagEdit();closeBackup();abortVoice();cancelAI();clearBatch();sessionKey='';$('apiKey').value='';});
-window.addEventListener('storage',e=>{if((e.key===KEY||e.key===LEGACY||e.key===OLD||e.key===null)&&!locked){locked=true;saveFailed=true;storageMessage('別のタブで保存内容が変わりました。上書きを停止しました。必要ならJSONを保存してから再読み込みしてください。',true);}});
+window.addEventListener('storage',e=>{if((e.key===KEY||e.key===LEGACY||e.key===OLD||e.key===null)&&!locked){try{ensureStorageUnchanged(storedBaseline);return;}catch(e){}locked=true;saveFailed=true;lockReason='別のタブで保存内容が変わりました。上書きを停止しました。必要ならJSONを保存してから再読み込みしてください。';storageMessage(lockReason,true);}});
 function renderAll(){renderProgress();renderChips();renderEditor();renderExport();if(activeTab==='review'){renderBatch();renderQuality(false);}if(activeTab==='dashboard')renderCoverage(true);if(activeTab==='completion')renderCompletion(true);}
 load();selectedId=state.students[0]?.id??null;fillRoster();fillSettings();renderAll();switchTab('home');networkChanged();
 })();

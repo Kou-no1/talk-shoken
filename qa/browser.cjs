@@ -261,6 +261,32 @@ async function main(){
         const g=await context.newPage();await g.goto(origin+'/guide.html');await visible(g,'practice1');await g.close();
       }finally{await context.setOffline(false);}
     });
+    await run('v4移行の取消・承認・未来版拒否・保存競合の保護',async()=>{
+      const previous=await getArchive(p);previous.schemaVersion=4;const seed=JSON.stringify(previous);
+      const isolated=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+      await isolated.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+      await isolated.addInitScript(raw=>{if(location.origin!=='null'&&localStorage.getItem('shabetteShoken_v4')===null)localStorage.setItem('shabetteShoken_v4',raw);},seed);
+      const g=await isolated.newPage();let allowMigration=false;
+      g.on('dialog',d=>d.type()==='beforeunload'||allowMigration?d.accept():d.dismiss());
+      const read=()=>g.evaluate(()=>localStorage.getItem('shabetteShoken_v4'));
+      try{
+        await g.goto(origin+'/');await visible(g,'tab-home');
+        assert.equal(await read(),seed);assert((await g.locator('#storageStatus').textContent()).includes('移行未承認'));
+        await click(g,'homeRecord');await g.locator('#inputArea').fill('移行取消中の入力');assert.equal(await read(),seed);
+        allowMigration=true;await g.reload();await visible(g,'tab-home');
+        const migrated=JSON.parse(await read());assert.equal(migrated.schemaVersion,5);
+        assert.deepEqual(migrated.classes,previous.classes);
+        const future=JSON.stringify({...migrated,schemaVersion:99});
+        await g.evaluate(raw=>localStorage.setItem('shabetteShoken_v4',raw),future);
+        await g.reload();await visible(g,'tab-home');assert.equal(await read(),future);assert((await g.locator('#storageStatus').textContent()).includes('読み込めません'));
+        await g.evaluate(raw=>localStorage.setItem('shabetteShoken_v4',raw),JSON.stringify(migrated));
+        await g.reload();await visible(g,'tab-home');
+        const competing=JSON.stringify({...migrated,settings:{...migrated.settings,targetChars:222}});
+        await g.evaluate(raw=>localStorage.setItem('shabetteShoken_v4',raw),competing);
+        await click(g,'homeRecord');await g.locator('#inputArea').fill('競合時の入力');
+        assert.equal(await read(),competing);assert((await g.locator('#storageStatus').textContent()).includes('上書きを停止'));
+      }finally{await isolated.close();}
+    });
     await run('JavaScript実行エラーなし',async()=>assert.deepEqual(errors,[]));
     await context.close();
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));fs.writeFileSync(path.join(output,'results.json'),JSON.stringify(results,null,2));}
