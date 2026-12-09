@@ -22,3 +22,13 @@ test('授業プリセットは任意・重複・上限を検証',()=>{
  const r=C.namedPresets([{name:'5年理科',tags:{subject:'理科',unit:'物のとけ方'}},{name:'6年理科',tags:{subject:'理科',unit:'てこ'}}]);assert.equal(r.length,2);assert.equal(C.settings({recordPresets:r}).recordPresets[1].tags.unit,'てこ');
  assert.throws(()=>C.namedPresets([r[0],r[0]]));assert.throws(()=>C.namedPresets([{name:'空',tags:{}}]));assert.throws(()=>C.project(C.newArchive(uid,date),'不正'));
 });
+
+test('教科別の推敲元に他教科・未分類の記録を混ぜない',()=>{
+ const s={id:'A',name:'架空児童',shoken:'',pending:'',done:false,memos:[
+ {text:'理科の実験',tags:{subject:'理科'}},{text:'別教科の観察',tags:{subject:'国語'}},{text:'旧メモ'}]};
+ const view={students:[{...s,memos:C.slotMemos(s,'理科')}],settings:C.slotSettings({},'理科')};
+ const batch=C.makeBatch(view,'class|term|理科','synthetic-batch');
+ assert.equal(batch.items.length,1);assert.ok(batch.items[0].source.includes('理科の実験'));assert.ok(!batch.items[0].source.includes('別教科'));assert.ok(!batch.items[0].source.includes('旧メモ'));
+ assert.equal(C.batchFresh(batch,batch.items[0],view,'class|term|道徳'),false);
+ assert.equal(C.slotSettings({},'道徳').kind,'道徳所見');assert.equal(C.slotSettings({},'理科').kind,'教科所見');
+});

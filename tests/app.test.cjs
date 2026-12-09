@@ -173,6 +173,11 @@ async function checkWorkflow(h,assert){
   e.shokenDraft.value='架空の道徳所見';e.shokenDraft.oninput();
   e.slotButton.onclick();e.slotChoices.children.find(b=>b.textContent==='理科の所見').onclick();
   assert(e.shokenDraft.value==='架空の理科所見','switch returns science');
+  e.refineCopyBtn.onclick();assert(e.externalDialog.open&&e.externalText.value.includes('対象教科：理科')&&!e.externalText.value.includes('オフラインで保存する記録'),'science source excludes unclassified observation');
+  e.externalCancel.onclick();
+  e.homeExport.onclick();e.copyAllBtn.onclick();await Promise.resolve();
+  assert(copied[copied.length-1].includes('架空の理科所見')&&!copied[copied.length-1].includes('架空の道徳所見'),'export only active slot');
+  e.homeFinish.onclick();
   e.slotButton.onclick();e.slotChoices.children.find(b=>b.textContent==='従来の所見（共通欄）').onclick();
   assert(e.shokenDraft.value===legacy,'switch returns legacy');
 }
