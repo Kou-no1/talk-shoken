@@ -11,7 +11,8 @@ let activeRequest=null,voice=null,voiceAllowed=false,externalAction=null,toastTi
 const checks=new Map(),results=new Map(),undos=new Map();
 let batchSession=null,batchRows=[],batchMissing=0;
 let backupJob=null,backupEpoch=0,backupBusy=false;
-let homeLayout='',timelineOwner='',timelineRows=[],timelineFilters={term:'全学期',category:'すべて',query:''},timelineLimit=20;
+let homeLayout='',timelineOwner='',timelineRows=[],timelineFilters={term:'全学期',category:'すべて',query:'',subject:'すべて',viewpoint:'すべて'},timelineLimit=20;
+let coverageOwner='',coverageFilters={scope:'現在の学期',subject:'すべて',viewpoint:'すべて'},coverageLimit=60;
 const cur=()=>state.students.find(s=>s.id===selectedId)||null;
 function toast(msg,error=false){$('toast').textContent=msg;$('toast').className=error?'show error':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',3800);}
 function storageMessage(msg,error=false){$('storageStatus').textContent=msg;$('storageStatus').dataset.error=String(error);}
@@ -37,12 +38,13 @@ function buttonGroup(id,values,current,onClick){
 function switchTab(name){
   closeBackup();abortVoice();cancelAI();closePreview();
   activeTab=name;document.querySelectorAll('.tabbtn').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===name?'page':'false'));
-  ['home','create','roster','settings','export','review'].forEach(t=>{$('tab-'+t).hidden=t!==name;});
+  ['home','create','roster','settings','export','review','dashboard'].forEach(t=>{$('tab-'+t).hidden=t!==name;});
   if(name==='home')renderHome();
   if(name==='create')renderMode();
   if(name==='export'){renderExport();renderBackupAvailability();}
   if(name==='settings')fillSettings();
   if(name==='review'){renderBatch();renderQuality(false);}
+  if(name==='dashboard')renderCoverage(true);
 }
 document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $('goRoster').onclick=()=>switchTab('roster');
@@ -51,7 +53,7 @@ function renderContext(){
   $('activeContext').textContent=contextLabel();
   $('exportContext').textContent='書き出し対象：'+contextLabel()+'（JSONは全学級・全学期）';
   $('rosterContext').textContent='名簿の対象：'+C.className(C.activeClass(archive))+'（学期共通）';
-  $('editorContext').textContent=contextLabel();$('reviewContext').textContent='対象：'+contextLabel();
+  $('editorContext').textContent=contextLabel();$('reviewContext').textContent='対象：'+contextLabel();$('coverageContext').textContent='対象：'+contextLabel();
 }
 function rosterChanged(){return activeTab==='roster'&&$('rosterInput').value!==state.students.map(s=>(s.num?s.num+' ':'')+s.name).join('\n');}
 function changeContext(classId,term){
@@ -109,7 +111,7 @@ $('cloneRoster').onclick=()=>{
   }catch(e){toast(e.message||'名簿を確認してください',true);}
 };
 function resetTimelineFilters(){
-  timelineFilters={term:'全学期',category:'すべて',query:''};timelineLimit=20;$('timelineSearch').value='';
+  timelineFilters={term:'全学期',category:'すべて',query:'',subject:'すべて',viewpoint:'すべて'};timelineLimit=20;$('timelineSearch').value='';
 }
 function renderTimeline(){
   const s=cur(),owner=s?[archive.activeClassId,archive.activeTerm,s.id].join('|'):'';
@@ -123,24 +125,60 @@ function renderTimelineFilters(){
   const choose=(id,key,value)=>{timelineFilters[key]=value;timelineLimit=20;for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.textContent===value));renderTimelineResults();};
   buttonGroup('timelineTerms',['全学期',...C.terms],timelineFilters.term,v=>choose('timelineTerms','term',v));
   buttonGroup('timelineCategories',['すべて',...C.categories],timelineFilters.category,v=>choose('timelineCategories','category',v));
+  buttonGroup('timelineSubjects',['すべて',...C.subjects],timelineFilters.subject,v=>choose('timelineSubjects','subject',v));
+  buttonGroup('timelineViewpoints',['すべて',...C.viewpoints],timelineFilters.viewpoint,v=>choose('timelineViewpoints','viewpoint',v));
 }
 function renderTimelineResults(){
   const list=$('timelineList');list.replaceChildren();
   const rows=C.filterTimeline(timelineRows,timelineFilters),visible=rows.slice(0,timelineLimit);
   $('timelineMatches').textContent=rows.length+'件 / 全'+timelineRows.length+'件'+(visible.length<rows.length?'（'+visible.length+'件表示）':'');
   $('timelineMore').hidden=visible.length>=rows.length;
-  $('timelineClear').disabled=timelineFilters.term==='全学期'&&timelineFilters.category==='すべて'&&!timelineFilters.query;
+  $('timelineClear').disabled=timelineFilters.term==='全学期'&&timelineFilters.category==='すべて'&&timelineFilters.subject==='すべて'&&timelineFilters.viewpoint==='すべて'&&!timelineFilters.query;
   if(!visible.length){
     const p=document.createElement('p');p.className='hint';p.textContent=timelineRows.length?'条件に一致する記録がありません。絞り込みを解除してください。':'まだ記録がありません。';list.append(p);return;
   }
   for(const m of visible){
     const item=document.createElement('div');item.className='timeline-entry';const header=document.createElement('strong'),body=document.createElement('p');
-    header.textContent=m.date+' ／ '+m.term+' ／ '+m.category;body.textContent=m.text;item.append(header,body);list.append(item);
+    header.textContent=[m.date,m.term,m.category,C.tagLabel(m)].filter(Boolean).join(' ／ ');body.textContent=m.text;item.append(header,body);list.append(item);
   }
 }
 $('timelineSearch').oninput=()=>{timelineFilters.query=$('timelineSearch').value;timelineLimit=20;renderTimelineResults();};
 $('timelineClear').onclick=()=>{resetTimelineFilters();renderTimelineFilters();renderTimelineResults();};
 $('timelineMore').onclick=()=>{timelineLimit+=20;renderTimelineResults();};
+function renderCoverage(reset=false){
+  const owner=archive.activeClassId+'|'+archive.activeTerm;
+  if(owner!==coverageOwner){coverageOwner=owner;coverageFilters={scope:'現在の学期',subject:'すべて',viewpoint:'すべて'};coverageLimit=60;reset=true;}
+  if(reset){
+    const choose=(id,key,value)=>{coverageFilters[key]=value;coverageLimit=60;for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.textContent===value));renderCoverage();};
+    buttonGroup('coverageScope',['現在の学期','全学期'],coverageFilters.scope,v=>choose('coverageScope','scope',v));
+    buttonGroup('coverageSubjects',['すべて',...C.subjects],coverageFilters.subject,v=>choose('coverageSubjects','subject',v));
+    buttonGroup('coverageViewpoints',['すべて',...C.viewpoints],coverageFilters.viewpoint,v=>choose('coverageViewpoints','viewpoint',v));
+  }
+  const q=C.observationCoverage(archive,state,coverageFilters);
+  $('coverageTotal').textContent=q.total+'件';$('coverageRecorded').textContent=q.recorded+' / '+q.rows.length+'名';$('coverageBlank').textContent=q.unrecorded+'名';
+  $('coverageSelection').textContent=[coverageFilters.scope==='現在の学期'?archive.activeTerm:'全学期',coverageFilters.subject==='すべて'?'全教科':coverageFilters.subject,coverageFilters.viewpoint==='すべて'?'全観点':coverageFilters.viewpoint].join(' ／ ');
+  const dist=$('coverageDistribution');dist.replaceChildren();
+  for(const v of C.viewpoints){
+    const row=document.createElement('div');row.className='coverage-dist';const title=document.createElement('span'),value=document.createElement('strong');
+    title.textContent=v;value.textContent=q.viewpointCounts[v]+'件';row.append(title,value);dist.append(row);
+  }
+  const list=$('coverageRows');list.replaceChildren();
+  $('coverageMore').hidden=q.rows.length<=coverageLimit;
+  if(!q.rows.length){const p=document.createElement('p');p.textContent='名簿を登録すると児童ごとの記録件数が表示されます。';list.append(p);return;}
+  for(const r of q.rows.slice(0,coverageLimit)){
+    const row=document.createElement('article');row.className='coverage-row';
+    const label=document.createElement('strong'),count=document.createElement('span'),summary=document.createElement('p'),b=document.createElement('button');
+    label.textContent=studentLabel(r.sid);count.textContent=r.count?r.count+'件':'該当記録なし';count.className='coverage-count';
+    summary.className='hint';summary.textContent=C.viewpoints.filter(v=>r.counts[v]).map(v=>v+' '+r.counts[v]+'件').join(' ／ ')||'選んだ条件に該当する保存済み記録がありません。';
+    b.type='button';b.className='btn btn-ghost';b.textContent='この児童の記録を開く';
+    b.onclick=()=>{openWork('record');selectStudent(r.sid);};
+    row.append(label,count,summary,b);list.append(row);
+  }
+}
+$('homeCoverage').onclick=()=>switchTab('dashboard');
+$('coverageBack').onclick=()=>switchTab('home');
+$('coverageMore').onclick=()=>{coverageLimit+=60;renderCoverage();};
+$('coverageClear').onclick=()=>{coverageFilters={scope:'現在の学期',subject:'すべて',viewpoint:'すべて'};coverageLimit=60;renderCoverage(true);};
 function renderHome(){
   renderContext();const total=state.students.length,done=state.students.filter(s=>C.status(s)==='done').length;
   $('homeProgress').textContent=total?'完成 '+done+' / '+total+'名':'名簿未登録';
@@ -207,7 +245,20 @@ $('nextUnfinished').onclick=()=>{
   const ordered=[...state.students.slice(i+1),...state.students.slice(0,i)];
   const s=ordered.find(s=>C.status(s)!=='done');if(s)selectStudent(s.id);else toast('ほかに未完成の児童はいません');
 };
-function renderCategories(){buttonGroup('memoCategories',C.categories,category,v=>{category=v;renderCategories();});}
+function renderCategories(){
+  buttonGroup('memoCategories',C.categories,category,v=>{category=v;for(const b of $('memoCategories').children)b.setAttribute('aria-pressed',String(b.textContent===v));});
+  const s=cur();if(!s)return;
+  const tags=C.observationTags(s.pendingTags);
+  $('recordTagsSummary').textContent='教科・観点（任意）'+(C.tagLabel({tags})?'：'+C.tagLabel({tags}):'：未分類');
+  const choose=(id,key,value)=>{
+    const t=C.observationTags({...s.pendingTags,[key]:value});
+    if(Object.keys(t).length)s.pendingTags=t;else delete s.pendingTags;
+    for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.textContent===value));
+    $('recordTagsSummary').textContent='教科・観点（任意）'+(C.tagLabel({tags:t})?'：'+C.tagLabel({tags:t}):'：未分類');persist();
+  };
+  buttonGroup('memoSubjects',C.subjects,tags.subject||'未分類',v=>choose('memoSubjects','subject',v));
+  buttonGroup('memoViewpoints',C.viewpoints,tags.viewpoint||'未分類',v=>choose('memoViewpoints','viewpoint',v));
+}
 function renderDone(){
   const s=cur();if(!s)return;const done=C.status(s)==='done';
   $('doneBtn').classList.toggle('on',done);$('doneBtn').textContent=done?'完成 ✓':'作業中';$('doneBtn').setAttribute('aria-pressed',String(done));$('doneBtn').hidden=workMode==='record';$('doneBtn').disabled=!done;
@@ -245,7 +296,7 @@ $('addMemoBtn').onclick=()=>{
   const s=cur();if(!s)return;
   if(voice){toast('音声認識を停止してからメモに追加してください',true);return;}
   const text=s.pending.trim();if(!text){toast('記録する内容を入力してください',true);return;}
-  const set=selectedMemos(s),m={id:uid(),date:today(),text,category};s.memos.push(m);set.add(m.id);s.pending='';markChanged(s);
+  const set=selectedMemos(s),tags=C.observationTags(s.pendingTags),m={id:uid(),date:today(),text,category,...(Object.keys(tags).length?{tags}:{})};s.memos.push(m);set.add(m.id);s.pending='';delete s.pendingTags;markChanged(s);
   const ok=persist();renderEditor();renderChips();renderProgress();savedMessage('メモに追加しました',ok);
 };
 function renderMemos(){
@@ -254,7 +305,7 @@ function renderMemos(){
   if(!s.memos.length){const d=document.createElement('div');d.className='memo-empty';d.textContent='音声または手入力で、気付いたことを記録しましょう。';list.append(d);}
   for(const m of [...s.memos].reverse()){
     const d=document.createElement('div');d.className='memo-item'+(set.has(m.id)?' checked':'');
-    d.innerHTML='<div class="memo-header"><label><input type="checkbox" '+(set.has(m.id)?'checked':'')+'><span class="memo-date">'+esc(m.date)+'<br>'+esc(m.category)+'</span><span class="memo-preview">'+esc(m.text.slice(0,70))+(m.text.length>70?'…':'')+'</span></label><button type="button" class="memo-del">削除</button></div><details><summary>全文・編集</summary><textarea aria-label="記録メモの編集">'+esc(m.text)+'</textarea><button type="button" class="memo-save">変更を保存</button></details>';
+    d.innerHTML='<div class="memo-header"><label><input type="checkbox" '+(set.has(m.id)?'checked':'')+'><span class="memo-date">'+esc(m.date)+'<br>'+esc(m.category)+(C.tagLabel(m)?'<br>'+esc(C.tagLabel(m)):'')+'</span><span class="memo-preview">'+esc(m.text.slice(0,70))+(m.text.length>70?'…':'')+'</span></label><button type="button" class="memo-del">削除</button></div><details><summary>全文・編集</summary><textarea aria-label="記録メモの編集">'+esc(m.text)+'</textarea><button type="button" class="memo-save">変更を保存</button></details>';
     d.querySelector('input').onchange=e=>{if(e.target.checked)set.add(m.id);else set.delete(m.id);d.classList.toggle('checked',e.target.checked);invalidateSuggestion(s);renderPreview();};
     d.querySelector('.memo-del').onclick=()=>{if(!confirm('この記録を削除しますか？'))return;s.memos=s.memos.filter(x=>x.id!==m.id);set.delete(m.id);markChanged(s);const ok=persist();renderEditor();renderProgress();renderChips();savedMessage('記録を削除しました',ok);};
     d.querySelector('.memo-save').onclick=()=>{const value=d.querySelector('textarea').value.trim();if(!value){toast('空の記録は保存できません',true);return;}m.text=value;markChanged(s);const ok=persist();renderEditor();renderProgress();renderChips();savedMessage('記録を更新しました',ok);};
@@ -266,7 +317,7 @@ function chosen(s){const set=selectedMemos(s);return s.memos.filter(m=>set.has(m
 function renderPreview(){
   const s=cur();if(!s)return;const ms=chosen(s);$('selectHint').textContent=ms.length+'/'+s.memos.length+'件選択';
   $('checkedMeta').textContent=ms.length?ms.length+'件の記録を選択中':'記録を選択、または下書きを直接入力';
-  $('checkedPreview').textContent=ms.length?ms.map(m=>'【'+m.date+'・'+m.category+'】\n'+m.text).join('\n\n'):'選択した記録がここに表示されます';
+  $('checkedPreview').textContent=ms.length?ms.map(m=>'【'+[m.date,m.category,C.tagLabel(m)].filter(Boolean).join('・')+'】\n'+m.text).join('\n\n'):'選択した記録がここに表示されます';
   $('checkedPreview').classList.toggle('empty',!ms.length);
 }
 function setAll(on){const s=cur();if(!s)return;checks.set(s.id,new Set(on?s.memos.map(m=>m.id):[]));invalidateSuggestion(s);renderMemos();renderPreview();}
@@ -613,6 +664,6 @@ window.addEventListener('online',networkChanged);window.addEventListener('offlin
 window.addEventListener('beforeunload',e=>{if(saveFailed){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',()=>{closeBackup();abortVoice();cancelAI();clearBatch();sessionKey='';$('apiKey').value='';});
 window.addEventListener('storage',e=>{if((e.key===KEY||e.key===LEGACY||e.key===OLD||e.key===null)&&!locked){locked=true;saveFailed=true;storageMessage('別のタブで保存内容が変わりました。上書きを停止しました。必要ならJSONを保存してから再読み込みしてください。',true);}});
-function renderAll(){renderProgress();renderChips();renderEditor();renderExport();if(activeTab==='review'){renderBatch();renderQuality(false);}}
+function renderAll(){renderProgress();renderChips();renderEditor();renderExport();if(activeTab==='review'){renderBatch();renderQuality(false);}if(activeTab==='dashboard')renderCoverage(true);}
 load();selectedId=state.students[0]?.id??null;fillRoster();fillSettings();renderAll();switchTab('home');networkChanged();
 })();

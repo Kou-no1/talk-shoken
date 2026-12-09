@@ -132,5 +132,15 @@ async function checkWorkflow(h,assert){
   e.timelineSearch.value='存在しない検索語';e.timelineSearch.oninput();assert(e.timelineMatches.textContent.startsWith('0件 /'),'timeline empty result');
   e.timelineClear.onclick();assert(e.timelineSearch.value===''&&!e.timelineMatches.textContent.startsWith('0件 /'),'timeline reset');
   assert(h.storage.getItem('shabetteShoken_v4')===timelineBefore,'timeline filtering never saves');
+  e.memoSubjects.children.find(b=>b.textContent==='理科').onclick();e.memoViewpoints.children.find(b=>b.textContent==='知識・技能').onclick();
+  e.inputArea.value='タグ付きの観察';e.inputArea.oninput();e.nextStudent.onclick();
+  assert(!st().students[1].pendingTags,'tags do not cross students');
+  e.prevStudent.onclick();assert(st().students[0].pendingTags.subject==='理科','draft tags retained');
+  e.addMemoBtn.onclick();assert(st().students[0].memos.some(m=>m.text==='タグ付きの観察'&&m.tags.subject==='理科'&&m.tags.viewpoint==='知識・技能'),'tagged memo persisted');
+  assert(!st().students[0].pendingTags,'draft tags cleared after save');
+  const dashboardBefore=h.storage.getItem('shabetteShoken_v4');e.homeCoverage.onclick();assert(!e['tab-dashboard'].hidden,'dashboard opens');
+  e.coverageSubjects.children.find(b=>b.textContent==='理科').onclick();
+  assert(e.coverageTotal.textContent==='1件'&&e.coverageRecorded.textContent==='1 / 2名','subject coverage counts');
+  assert(h.storage.getItem('shabetteShoken_v4')===dashboardBefore,'coverage does not save');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});

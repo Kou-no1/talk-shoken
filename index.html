@@ -399,6 +399,21 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
   .action-grid .action-card[data-primary=true] .action-label{font-size:15px;line-height:1.4;min-height:48px;padding:8px;overflow-wrap:anywhere}
 }
 @media(max-width:359px){nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabbtn{font-size:13px}}
+
+/* Optional observation tags and teacher-only coverage dashboard */
+.observation-tags{border:1px solid var(--control-line);border-radius:10px;padding:8px 12px;margin:10px 0;background:#fff;min-width:0}
+.observation-tags summary{cursor:pointer;min-height:48px;padding:9px 0;font-weight:700;color:var(--green-deep);overflow-wrap:anywhere}
+.tag-group{display:grid;gap:5px;margin:10px 0;min-width:0}
+.tag-group .choice-row{margin:0}.tag-group button{white-space:normal;max-width:100%;overflow-wrap:anywhere;min-height:48px}
+.coverage-preview{background:#e9f0f7!important;color:#23465d!important}
+.coverage-card{display:grid;gap:12px}.coverage-card h2{font-size:21px;line-height:1.45}.coverage-card>.btn{justify-self:start}.coverage-card .eyebrow{margin-bottom:0}
+.coverage-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.coverage-stats>div{border:1px solid var(--control-line);border-radius:10px;background:#f3f7fa;padding:10px;display:grid;gap:4px;overflow-wrap:anywhere}
+.coverage-stats span{font-size:12px;color:#405664}.coverage-stats strong{font-size:clamp(16px,3vw,24px);color:var(--green-deep);line-height:1.5}
+.coverage-dist{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}.coverage-dist span{min-width:0;overflow-wrap:anywhere}.coverage-dist strong{flex:none}
+.coverage-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.coverage-row strong{overflow-wrap:anywhere}.coverage-count{font-size:13px;color:var(--green-deep);font-weight:700}.coverage-row p{grid-column:1/-1}.coverage-row .btn{grid-column:1/-1;justify-self:start;white-space:normal}
+#coverageMore{width:100%}#coverageMore[hidden]{display:none!important}
+@media(max-width:420px){.coverage-stats>div{padding:7px}.coverage-stats span{font-size:11px}.coverage-card h2{font-size:19px}}
 </style>
 </head>
 <body>
@@ -435,6 +450,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
     <button type="button" class="action-card" id="homeExport"><span class="action-preview export-preview" aria-hidden="true"><span class="preview-meta">Excel転記（見本）</span><span class="preview-table"><span>氏名</span><span>完成文</span><span>児童A</span><span>理科の実験では…</span><span>児童B</span><span>友達と協力して…</span></span></span><span class="action-label">完成文を書き出す <span aria-hidden="true">→</span></span><span class="action-desc">Excel・一括コピー・バックアップ</span></button>
   </div>
   <div class="home-secondary"><button type="button" class="action-card review-entry" id="homeReview"><span class="action-preview review-preview" aria-hidden="true"><span class="preview-meta">所見確認（見本）</span><span class="preview-paper">児童A　120字　確認済み<br>児童B　字数を確認<br>児童C　表記を確認</span></span><span class="action-label">一括推敲・所見チェック <span aria-hidden="true">→</span></span><span class="action-desc">回答を照合し、似た文章や表記を見直す</span></button></div>
+<div class="home-secondary"><button type="button" class="action-card review-entry coverage-entry" id="homeCoverage"><span class="action-preview coverage-preview" aria-hidden="true"><span class="preview-meta">観察記録の件数（見本）</span><span class="preview-paper">理科　18件<br>記録あり　12 / 30名<br>記録のない児童を確認</span></span><span class="action-label">観察記録の状況を確認する <span aria-hidden="true">→</span></span><span class="action-desc">教科・観点ごとの記録件数を確認</span></button></div>
 <div class="home-secondary"><a class="guide-link" href="./guide.html" target="_blank" rel="noopener noreferrer"><span class="guide-link-preview" aria-hidden="true">1 → 2 → 3 → 4</span><span><strong>使い方を見る・架空の児童で練習する</strong><small>実際の名簿や記録には触れません（別タブ）</small></span><span aria-hidden="true">↗</span></a></div>
 <div class="home-secondary"><button class="btn btn-ghost" type="button" id="homeSettings">所見の字数・文体を設定</button><p class="hint">手入力はAIキー不要。保存は端末内（暗号化なし）。外部AI・音声認識は学校の利用ルールに従ってください。</p></div>
 </section>
@@ -464,6 +480,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
       <div id="recordPanel">
       <p class="step-label" id="recordHeading" tabindex="-1">今日の記録</p>
       <div class="choice-row" id="memoCategories" aria-label="記録の分類"></div>
+<details class="observation-tags" id="recordTags"><summary id="recordTagsSummary">教科・観点（任意）：未分類</summary><p class="hint">記録した場面の分類ラベルです。評定や到達度を付けるものではありません。</p><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="memoSubjects" role="group" aria-label="観察の教科・領域"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="memoViewpoints" role="group" aria-label="観察の観点"></div></div></details>
       <!-- 音声入力エリア -->
       <div class="mic-row">
         <button class="mic-btn" id="micBtn" aria-label="音声入力の開始・停止">
@@ -489,7 +506,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
           <div class="memo-section-title" style="flex:1">記録メモ</div>
           <span class="select-hint" id="selectHint"></span>
         </div>
-        <div class="workflow-tools"><button id="selectAllMemos" type="button">全選択</button><button id="clearMemos" type="button">選択解除</button><button id="useMemos" type="button">選択メモを下書きへ</button><button id="toFinish" type="button">所見作成へ進む →</button></div><div id="memoList"></div><details id="timelinePanel" class="timeline-panel"><summary id="timelineCount">年間観察記録</summary><p class="hint">同じ学級の全学期を閲覧できます。推敲には現在選択中の学期のメモだけを使用します。</p><div class="timeline-controls"><label for="timelineSearch" class="hint">観察した行動・日付で検索</label><input type="search" id="timelineSearch" placeholder="例：実験、協力、2026/12" maxlength="200" autocomplete="off"><div class="timeline-filter"><span class="hint">学期</span><div class="choice-row" id="timelineTerms" role="group" aria-label="記録の学期"></div></div><div class="timeline-filter"><span class="hint">分類</span><div class="choice-row" id="timelineCategories" role="group" aria-label="観察記録の分類"></div></div><div class="timeline-summary"><p id="timelineMatches" class="hint" aria-live="polite"></p><button type="button" class="btn btn-ghost" id="timelineClear">絞り込み解除</button></div></div><div id="timelineList"></div><button type="button" class="btn btn-ghost" id="timelineMore" hidden>さらに20件を見る</button></details>
+        <div class="workflow-tools"><button id="selectAllMemos" type="button">全選択</button><button id="clearMemos" type="button">選択解除</button><button id="useMemos" type="button">選択メモを下書きへ</button><button id="toFinish" type="button">所見作成へ進む →</button></div><div id="memoList"></div><details id="timelinePanel" class="timeline-panel"><summary id="timelineCount">年間観察記録</summary><p class="hint">同じ学級の全学期を閲覧できます。推敲には現在選択中の学期のメモだけを使用します。</p><div class="timeline-controls"><label for="timelineSearch" class="hint">観察した行動・日付で検索</label><input type="search" id="timelineSearch" placeholder="例：実験、協力、2026/12" maxlength="200" autocomplete="off"><div class="timeline-filter"><span class="hint">学期</span><div class="choice-row" id="timelineTerms" role="group" aria-label="記録の学期"></div></div><div class="timeline-filter"><span class="hint">分類</span><div class="choice-row" id="timelineCategories" role="group" aria-label="観察記録の分類"></div></div><details class="observation-tags"><summary>教科・観点で絞り込む</summary><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="timelineSubjects" role="group" aria-label="記録の教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="timelineViewpoints" role="group" aria-label="記録の観点"></div></div></details><div class="timeline-summary"><p id="timelineMatches" class="hint" aria-live="polite"></p><button type="button" class="btn btn-ghost" id="timelineClear">絞り込み解除</button></div></div><div id="timelineList"></div><button type="button" class="btn btn-ghost" id="timelineMore" hidden>さらに20件を見る</button></details>
       </div>
 
       <!-- 所見生成パネル -->
@@ -659,10 +676,17 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 <div class="review-step"><h3>2　外部AIの回答を貼り付ける</h3><p id="batchStatus" class="hint" role="status"></p><label for="batchPaste" class="hint">今回の処理IDを含むJSON回答</label><textarea id="batchPaste" class="wide" placeholder="外部AIが返したJSONをここに貼り付けます" disabled></textarea><div class="refine-row"><button type="button" class="btn btn-primary" id="readBatch" disabled>児童コードを照合する</button><button type="button" class="btn btn-ghost" id="discardBatch" disabled>処理を終了する</button></div></div>
 <div class="review-step"><h3>3　一人ずつ本文を確認する</h3><div id="batchResult"></div></div></div>
 <div class="card"><div class="eyebrow">端末内の所見チェック</div><h2>完成前の見直し</h2><p class="hint" id="qualityStatus"></p><button type="button" class="btn btn-primary" id="runQuality">字数・表記・似た文章をチェック</button><div id="qualityResults" aria-live="polite"></div></div></section>
+<section id="tab-dashboard" hidden aria-labelledby="coverageHeading">
+<div class="card coverage-card"><button type="button" class="btn btn-ghost" id="coverageBack">ホームへ戻る</button><div class="eyebrow">観察記録の状況</div><h2 id="coverageHeading">記録が足りていない場面を見つける</h2><p class="context-caption" id="coverageContext"></p><p class="hint">保存済みの観察メモの件数のみ集計します。児童の成績、能力、意欲を表す数値ではありません。記録の少ない場面を振り返るための教師用の確認画面です。</p>
+<div class="tag-group"><span class="hint">集計の範囲</span><div class="choice-row" id="coverageScope" role="group" aria-label="集計範囲"></div></div>
+<details class="observation-tags" open><summary>教科・観点で絞り込む</summary><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="coverageSubjects" role="group" aria-label="集計する教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="coverageViewpoints" role="group" aria-label="集計する観点"></div></div><button type="button" class="btn btn-ghost" id="coverageClear">絞り込み解除</button></details>
+<p class="context-caption" id="coverageSelection"></p><div class="coverage-stats"><div><span>記録数</span><strong id="coverageTotal">0件</strong></div><div><span>記録あり</span><strong id="coverageRecorded">0名</strong></div><div><span>該当記録なし</span><strong id="coverageBlank">0名</strong></div></div>
+<h3 class="step-label">観点別の記録件数</h3><div id="coverageDistribution"></div><h3 class="step-label">児童別（名簿順）</h3><p class="hint">未保存の入力、所見の文章、他学級の記録は集計しません。</p><div id="coverageRows"></div><button type="button" class="btn btn-ghost" id="coverageMore" hidden>さらに60名を見る</button></div>
+</section>
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.5<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.6<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>

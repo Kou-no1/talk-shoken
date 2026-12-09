@@ -87,6 +87,28 @@ async function main(){
       await p.locator('#timelineCount').click();
       await p.locator('[data-tab=home]').click();assert.equal(await p.locator('#homeActions > button').first().getAttribute('id'),'homeRecord');
     });
+    await run('教科・観点タグの保存・児童分離・観察記録集計',async()=>{
+      await click(p,'homeRecord');await visible(p,'recordPanel');
+      await p.locator('#recordTagsSummary').click();await visible(p,'memoSubjects');
+      await p.locator('#memoSubjects button').filter({hasText:/^理科$/}).click();
+      await p.locator('#memoViewpoints button').filter({hasText:/^知識・技能$/}).click();
+      await p.locator('#inputArea').fill('架空の教科別記録');await click(p,'nextStudent');
+      assert(!(await p.locator('#recordTagsSummary').textContent()).includes('理科'));
+      await click(p,'prevStudent');assert((await p.locator('#recordTagsSummary').textContent()).includes('理科'));
+      await click(p,'addMemoBtn');
+      const before=await getArchive(p);
+      const s=before.classes.find(c=>c.id===before.activeClassId).students[0];
+      assert(s.periods[before.activeTerm].memos.some(m=>m.text==='架空の教科別記録'&&m.tags.subject==='理科'&&m.tags.viewpoint==='知識・技能'));
+      await p.locator('[data-tab=home]').click();await click(p,'homeCoverage');await visible(p,'tab-dashboard');
+      await p.locator('#coverageSubjects button').filter({hasText:/^理科$/}).click();
+      assert.equal(await p.locator('#coverageTotal').textContent(),'1件');
+      assert.equal(await p.locator('#coverageRecorded').textContent(),'1 / 2名');
+      assert.equal(await p.locator('#coverageBlank').textContent(),'1名');
+      await p.locator('#coverageViewpoints button').filter({hasText:/^知識・技能$/}).click();
+      assert.equal(await p.locator('#coverageTotal').textContent(),'1件');
+      await noOverflow(p,'coverage');await snapshot(p,'observation-coverage-390');assert.deepEqual(await getArchive(p),before);
+      await click(p,'coverageBack');
+    });
     await run('学校ルール・端末内校正',async()=>{
       await p.locator('[data-tab=settings]').click();await p.locator('#schoolRules').fill('友だち → 友達');await click(p,'saveSchoolRules');
       await p.locator('[data-tab=create]').click();await click(p,'finishMode');
