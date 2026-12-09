@@ -200,8 +200,8 @@ function createCore(){
       return tokens.every(t=>searchable.includes(t));
     });
   }
-  function observationPeriods(a,view,s,scope){
-    const old=activeClass(a).students.find(x=>x.id===s.id);
+  function observationPeriods(a,s,scope,previous){
+    const old=scope==='全学期'?previous.get(s.id):null;
     const other=scope==='全学期'?Object.entries(old?.periods||{}).filter(([term])=>term!==a.activeTerm).flatMap(([term,p])=>p.memos.map(m=>({m,term}))):[];
     return [...s.memos.map(m=>({m,term:a.activeTerm})),...other].filter(({m})=>trim(m.text));
   }
@@ -209,11 +209,11 @@ function createCore(){
     return (subject==='すべて'||tagValue(m,'subject')===subject)&&(viewpoint==='すべて'||tagValue(m,'viewpoint')===viewpoint)&&(!norm(unit)||norm(m.tags?.unit).toLowerCase().includes(norm(unit).toLowerCase()));
   }
   function observationCoverage(a,view,filters={}){
-    const {scope='現在の学期'}=filters;
+    const {scope='現在の学期'}=filters,previous=scope==='全学期'?new Map(activeClass(a).students.map(s=>[s.id,s])):new Map();
     const subjectCounts=Object.fromEntries(subjects.map(s=>[s,0])),viewpointCounts=Object.fromEntries(viewpoints.map(v=>[v,0]));
     let total=0,recorded=0;
     const rows=view.students.map(s=>{
-      const matched=observationPeriods(a,view,s,scope).filter(({m})=>observationMatches(m,filters));
+      const matched=observationPeriods(a,s,scope,previous).filter(({m})=>observationMatches(m,filters));
       const counts=Object.fromEntries(viewpoints.map(v=>[v,0]));
       for(const {m} of matched){subjectCounts[tagValue(m,'subject')]++;viewpointCounts[tagValue(m,'viewpoint')]++;counts[tagValue(m,'viewpoint')]++;}
       total+=matched.length;if(matched.length)recorded++;
@@ -260,9 +260,12 @@ function createCore(){
       for(const r of observationReport(a,view,filters,classIds).rows)push([r.year||'年度未設定',r.classLabel,scope==='全学期'?'全学期':a.activeTerm,subject,viewpoint,unit||'すべて',r.num,r.name,r.count,...viewpoints.map(v=>r.counts[v])]);
     }else{
       push(['年度','学級','学期','出席番号','氏名','記録日','分類','教科','単元・題材','観点','観察記録'],true);
-      for(const {c,source,view:v} of reportSources(a,view,classIds))for(const s of v.students)for(const {m,term} of observationPeriods(source,v,s,scope)){
-        if(!observationMatches(m,filters))continue;
-        push([c.year||'年度未設定',c.label,term,s.num,s.name,m.date,m.category,tagValue(m,'subject'),m.tags?.unit||'',tagValue(m,'viewpoint'),m.text]);
+      for(const {c,source,view:v} of reportSources(a,view,classIds)){
+        const previous=scope==='全学期'?new Map(c.students.map(s=>[s.id,s])):new Map();
+        for(const s of v.students)for(const {m,term} of observationPeriods(source,s,scope,previous)){
+          if(!observationMatches(m,filters))continue;
+          push([c.year||'年度未設定',c.label,term,s.num,s.name,m.date,m.category,tagValue(m,'subject'),m.tags?.unit||'',tagValue(m,'viewpoint'),m.text]);
+        }
       }
     }
     return {rows,text:out.join('\r\n')};

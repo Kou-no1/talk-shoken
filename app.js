@@ -236,7 +236,7 @@ function exportCoverage(download){
     if(!report.rows){toast('出力対象がありません',true);return;}
     const classNames=C.comparisonClasses(archive).filter(c=>coverageClasses.has(c.id)).map(c=>C.className(c)).join('、');
     const type=coverageExportMode==='counts'?'児童別件数（氏名を含む）':'観察記録（氏名・記録本文を含む）';
-    if(!confirm(classNames+'／'+(coverageFilters.scope==='現在の学期'?archive.activeTerm:'全学期')+'／'+type+' '+report.rows+'行を'+(download?'TSVファイルに保存':'クリップボードへコピー')+'します。学校指定の安全な保存先・転記先に限定しますか？'))return;
+    if(!confirm(classNames+'／'+(coverageFilters.scope==='現在の学期'?archive.activeTerm:'全学期')+'／教科：'+coverageFilters.subject+'／観点：'+coverageFilters.viewpoint+'／単元：'+(coverageFilters.unit||'すべて')+'／'+type+' '+report.rows+'行を'+(download?'TSVファイルに保存':'クリップボードへコピー')+'します。学校指定の安全な保存先・転記先に限定しますか？'))return;
     if(download){
       const blob=new Blob(['\ufeff',report.text],{type:'text/tab-separated-values;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
       a.href=url;a.download='shoken_observation_'+(coverageExportMode==='counts'?'counts_':'records_')+today().replace(/\//g,'')+'.tsv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);toast('Excel用TSVのダウンロードを開始しました');

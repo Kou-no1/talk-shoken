@@ -140,6 +140,8 @@ async function main(){
       const before=await getArchive(p);
       await p.locator('details').filter({has:p.locator('#coverageExportModes')}).locator('summary').click();
       await p.locator('#coverageExportModes button').filter({hasText:'観察記録一覧'}).click();
+      acceptDialogs=false;
+      try{await click(p,'coverageCopy');assert.deepEqual(await getArchive(p),before);}finally{acceptDialogs=true;}
       const downloadPromise=p.waitForEvent('download');await click(p,'coverageDownload');const download=await downloadPromise;
       const raw=fs.readFileSync(await download.path(),'utf8');
       assert(download.suggestedFilename().endsWith('.tsv'));assert(raw.includes('5年1組')&&raw.includes('5年2組')&&raw.includes('別学級の観察記録'));
