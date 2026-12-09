@@ -119,7 +119,7 @@ function createCore(){
     return {masked,count:n};
   }
   function status(s){return s.done&&s.shoken.trim()&&!s.pending.trim()?'done':s.memos.length||s.shoken.trim()||s.pending.trim()?'draft':'none';}
-  function tsvCell(v){const s=String(v??'').replace(/[\t\r\n]+/g,' ');return /^[\s]*[=+\-@]/u.test(s)?"'"+s:s;}
+  function tsvCell(v){const s=String(v??'').replace(/[\t\r\n\u0000-\u001f\u007f]+/g,' ');return /^[\s\u200b-\u200f\ufeff]*[=+\-@]/u.test(s.normalize('NFKC'))?"'"+s:s;}
   function tsv(rows){return rows.map(s=>[s.name,s.shoken].map(tsvCell).join('\t')).join('\n');}
   function token(i){return '児童'+String(i+1).padStart(2,'0');}
   function prompt(s){
@@ -200,20 +200,72 @@ function createCore(){
       return tokens.every(t=>searchable.includes(t));
     });
   }
-  function observationCoverage(a,view,{scope='現在の学期',subject='すべて',viewpoint='すべて',unit=''}={}){
-    const c=activeClass(a),old=new Map(c.students.map(s=>[s.id,s]));
+  function observationPeriods(a,view,s,scope){
+    const old=activeClass(a).students.find(x=>x.id===s.id);
+    const other=scope==='全学期'?Object.entries(old?.periods||{}).filter(([term])=>term!==a.activeTerm).flatMap(([term,p])=>p.memos.map(m=>({m,term}))):[];
+    return [...s.memos.map(m=>({m,term:a.activeTerm})),...other].filter(({m})=>trim(m.text));
+  }
+  function observationMatches(m,{subject='すべて',viewpoint='すべて',unit=''}={}){
+    return (subject==='すべて'||tagValue(m,'subject')===subject)&&(viewpoint==='すべて'||tagValue(m,'viewpoint')===viewpoint)&&(!norm(unit)||norm(m.tags?.unit).toLowerCase().includes(norm(unit).toLowerCase()));
+  }
+  function observationCoverage(a,view,filters={}){
+    const {scope='現在の学期'}=filters;
     const subjectCounts=Object.fromEntries(subjects.map(s=>[s,0])),viewpointCounts=Object.fromEntries(viewpoints.map(v=>[v,0]));
     let total=0,recorded=0;
     const rows=view.students.map(s=>{
-      const other=scope==='全学期'?Object.entries(old.get(s.id)?.periods||{}).filter(([term])=>term!==a.activeTerm).flatMap(([,p])=>p.memos):[];
-      const all=[...s.memos,...other].filter(m=>trim(m.text));
-      const matched=all.filter(m=>(subject==='すべて'||tagValue(m,'subject')===subject)&&(viewpoint==='すべて'||tagValue(m,'viewpoint')===viewpoint)&&(!norm(unit)||norm(m.tags?.unit).toLowerCase().includes(norm(unit).toLowerCase())));
+      const matched=observationPeriods(a,view,s,scope).filter(({m})=>observationMatches(m,filters));
       const counts=Object.fromEntries(viewpoints.map(v=>[v,0]));
-      for(const m of matched){subjectCounts[tagValue(m,'subject')]++;viewpointCounts[tagValue(m,'viewpoint')]++;counts[tagValue(m,'viewpoint')]++;}
+      for(const {m} of matched){subjectCounts[tagValue(m,'subject')]++;viewpointCounts[tagValue(m,'viewpoint')]++;counts[tagValue(m,'viewpoint')]++;}
       total+=matched.length;if(matched.length)recorded++;
       return {sid:s.id,count:matched.length,counts};
     });
     return {rows,total,recorded,unrecorded:rows.length-recorded,subjectCounts,viewpointCounts};
+  }
+  // Only the current fiscal year can be compared; unknown years remain class-local.
+  function comparisonClasses(a){
+    const active=activeClass(a);
+    return active.year?a.classes.filter(c=>c.year===active.year):[active];
+  }
+  function reportSources(a,view,classIds){
+    const allow=comparisonClasses(a),ids=new Set(classIds??[a.activeClassId]);
+    if(!ids.size||[...ids].some(id=>!allow.some(c=>c.id===id)))throw Error('同じ年度の学級を選択してください');
+    return allow.filter(c=>ids.has(c.id)).map(c=>{
+      const source=c.id===a.activeClassId?a:{...a,activeClassId:c.id};
+      return {c,source,view:c.id===a.activeClassId?view:project(source)};
+    });
+  }
+  function observationReport(a,view,filters={},classIds){
+    const classes=[],rows=[],viewpointCounts=Object.fromEntries(viewpoints.map(v=>[v,0]));
+    let total=0,recorded=0,unrecorded=0;
+    for(const {c,source,view:v} of reportSources(a,view,classIds)){
+      const q=observationCoverage(source,v,filters),byId=new Map(v.students.map(s=>[s.id,s]));
+      classes.push({cid:c.id,year:c.year,label:c.label,total:q.total,recorded:q.recorded,unrecorded:q.unrecorded,students:q.rows.length});
+      for(const r of q.rows){const s=byId.get(r.sid);rows.push({...r,cid:c.id,year:c.year,classLabel:c.label,name:s.name,num:s.num});}
+      total+=q.total;recorded+=q.recorded;unrecorded+=q.unrecorded;
+      for(const key of viewpoints)viewpointCounts[key]+=q.viewpointCounts[key];
+    }
+    return {classes,rows,total,recorded,unrecorded,viewpointCounts};
+  }
+  function observationTSV(a,view,filters={},classIds,mode='counts'){
+    if(!['counts','records'].includes(mode))throw Error('出力形式を確認してください');
+    const {scope='現在の学期',subject='すべて',viewpoint='すべて',unit=''}=filters;
+    const out=[],limit=25000,maxChars=4000000;let chars=0,rows=0;
+    function push(cells,header=false){
+      const line=cells.map(tsvCell).join('\t');chars+=line.length+2;if(!header)rows++;
+      if(rows>limit||chars>maxChars)throw Error('出力が大きすぎます。学級・学期・教科などを絞り込んでください');
+      out.push(line);
+    }
+    if(mode==='counts'){
+      push(['年度','学級','学期範囲','教科条件','観点条件','単元条件','出席番号','氏名','該当記録数',...viewpoints],true);
+      for(const r of observationReport(a,view,filters,classIds).rows)push([r.year||'年度未設定',r.classLabel,scope==='全学期'?'全学期':a.activeTerm,subject,viewpoint,unit||'すべて',r.num,r.name,r.count,...viewpoints.map(v=>r.counts[v])]);
+    }else{
+      push(['年度','学級','学期','出席番号','氏名','記録日','分類','教科','単元・題材','観点','観察記録'],true);
+      for(const {c,source,view:v} of reportSources(a,view,classIds))for(const s of v.students)for(const {m,term} of observationPeriods(source,v,s,scope)){
+        if(!observationMatches(m,filters))continue;
+        push([c.year||'年度未設定',c.label,term,s.num,s.name,m.date,m.category,tagValue(m,'subject'),m.tags?.unit||'',tagValue(m,'viewpoint'),m.text]);
+      }
+    }
+    return {rows,text:out.join('\r\n')};
   }
   function recategorizeMemo(m,category,tags){
     if(!m||typeof m!=='object'||!categories.includes(category))throw Error('記録・分類を確認してください');
@@ -294,6 +346,6 @@ function createCore(){
     near.sort((a,b)=>b.score-a.score);
     return {rows,variations,exact,near:near.slice(0,100),nearTotal:near.length,nearScanned:sample.length,nearEligible:eligible.length,threshold};
   }
-  return {defaults,kinds,categories,subjects,viewpoints,observationTags,tagLabel,tagValue,observationCoverage,recategorizeMemo,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,filterTimeline,homeOrder,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
+  return {defaults,kinds,categories,subjects,viewpoints,observationTags,tagLabel,tagValue,observationCoverage,comparisonClasses,observationReport,observationTSV,recategorizeMemo,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,filterTimeline,homeOrder,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
 }
 if(typeof module==='object'&&module.exports)module.exports=createCore();else window.ShokenCore=createCore();

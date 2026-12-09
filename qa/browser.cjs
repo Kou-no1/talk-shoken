@@ -127,6 +127,27 @@ async function main(){
       assert.equal(await p.locator('#coverageTotal').textContent(),'1件');await noOverflow(p,'unit coverage');await snapshot(p,'unit-coverage-390');
       await click(p,'coverageBack');
     });
+    await run('同年度の複数学級・観察記録TSV・閲覧データ不変',async()=>{
+      await p.locator('[data-tab=home]').click();await click(p,'contextButton');
+      await p.locator('#classYear').evaluate(e=>{const d=e.closest('details');if(d)d.open=true;});
+      await p.locator('#classYear').fill('2026');await p.locator('#classLabel').fill('5年1組');await click(p,'renameClass');await click(p,'contextClose');
+      await click(p,'contextButton');await p.locator('#classYear').evaluate(e=>{const d=e.closest('details');if(d)d.open=true;});await p.locator('#classYear').fill('2026');await p.locator('#classLabel').fill('5年2組');await click(p,'addClass');
+      await click(p,'homeRoster');await p.locator('#rosterInput').fill('1 架空 丙');await click(p,'rosterSaveBtn');
+      await p.locator('#inputArea').fill('別学級の観察記録');await click(p,'addMemoBtn');
+      await p.locator('[data-tab=home]').click();await click(p,'homeCoverage');await click(p,'coverageAllClasses');
+      assert.equal(await p.locator('#coverageClassRows > div').count(),2);
+      assert.equal(await p.locator('#coverageRecorded').textContent(),'2 / 3名');
+      const before=await getArchive(p);
+      await p.locator('details').filter({has:p.locator('#coverageExportModes')}).locator('summary').click();
+      await p.locator('#coverageExportModes button').filter({hasText:'観察記録一覧'}).click();
+      const downloadPromise=p.waitForEvent('download');await click(p,'coverageDownload');const download=await downloadPromise;
+      const raw=fs.readFileSync(await download.path(),'utf8');
+      assert(download.suggestedFilename().endsWith('.tsv'));assert(raw.includes('5年1組')&&raw.includes('5年2組')&&raw.includes('別学級の観察記録'));
+      assert.equal(raw.charCodeAt(0),0xfeff);
+      await noOverflow(p,'cross-class coverage');await snapshot(p,'class-coverage-390');
+      assert.deepEqual(await getArchive(p),before);
+      await click(p,'coverageBack');await click(p,'contextButton');await p.locator('#classChoices button').filter({hasText:'5年1組'}).click();
+    });
     await run('学校ルール・端末内校正',async()=>{
       await p.locator('[data-tab=settings]').click();await p.locator('#schoolRules').fill('友だち → 友達');await click(p,'saveSchoolRules');
       await p.locator('[data-tab=create]').click();await click(p,'finishMode');

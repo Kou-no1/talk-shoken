@@ -14,6 +14,7 @@ let backupJob=null,backupEpoch=0,backupBusy=false;
 let homeLayout='',timelineOwner='',timelineRows=[],timelineFilters={term:'全学期',category:'すべて',query:'',subject:'すべて',viewpoint:'すべて',unit:''},timelineLimit=20;
 let coverageOwner='',coverageFilters={scope:'現在の学期',subject:'すべて',viewpoint:'すべて',unit:''},coverageLimit=60;
 let tagEdit=null,presetDraft={};
+let coverageClasses=new Set(),coverageExportMode='counts';
 const cur=()=>state.students.find(s=>s.id===selectedId)||null;
 function toast(msg,error=false){$('toast').textContent=msg;$('toast').className=error?'show error':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',3800);}
 function storageMessage(msg,error=false){$('storageStatus').textContent=msg;$('storageStatus').dataset.error=String(error);}
@@ -147,42 +148,103 @@ $('timelineSearch').oninput=()=>{timelineFilters.query=$('timelineSearch').value
 $('timelineUnit').oninput=()=>{timelineFilters.unit=$('timelineUnit').value;timelineLimit=20;renderTimelineResults();};
 $('timelineClear').onclick=()=>{resetTimelineFilters();renderTimelineFilters();renderTimelineResults();};
 $('timelineMore').onclick=()=>{timelineLimit+=20;renderTimelineResults();};
+function resetCoverage(){
+  coverageFilters={scope:'現在の学期',subject:'すべて',viewpoint:'すべて',unit:''};
+  coverageClasses=new Set([archive.activeClassId]);coverageLimit=60;coverageExportMode='counts';
+}
+function coverageIds(){return [...coverageClasses];}
 function renderCoverage(reset=false){
   const owner=archive.activeClassId+'|'+archive.activeTerm;
-  if(owner!==coverageOwner){coverageOwner=owner;coverageFilters={scope:'現在の学期',subject:'すべて',viewpoint:'すべて',unit:''};coverageLimit=60;reset=true;}
+  if(owner!==coverageOwner){coverageOwner=owner;resetCoverage();reset=true;}
+  const candidates=C.comparisonClasses(archive);
+  if([...coverageClasses].some(id=>!candidates.some(c=>c.id===id))||!coverageClasses.size){coverageClasses=new Set([archive.activeClassId]);reset=true;}
   if(reset){
     $('coverageUnit').value=coverageFilters.unit;
     const choose=(id,key,value)=>{coverageFilters[key]=value;coverageLimit=60;for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.textContent===value));renderCoverage();};
     buttonGroup('coverageScope',['現在の学期','全学期'],coverageFilters.scope,v=>choose('coverageScope','scope',v));
     buttonGroup('coverageSubjects',['すべて',...C.subjects],coverageFilters.subject,v=>choose('coverageSubjects','subject',v));
     buttonGroup('coverageViewpoints',['すべて',...C.viewpoints],coverageFilters.viewpoint,v=>choose('coverageViewpoints','viewpoint',v));
+    renderCoverageClasses();
+    buttonGroup('coverageExportModes',['児童別件数','観察記録一覧'],coverageExportMode==='counts'?'児童別件数':'観察記録一覧',v=>{
+      coverageExportMode=v==='児童別件数'?'counts':'records';
+      for(const b of $('coverageExportModes').children)b.setAttribute('aria-pressed',String(b.textContent===v));
+      renderCoverage();
+    });
   }
-  const q=C.observationCoverage(archive,state,coverageFilters);
+  const q=C.observationReport(archive,state,coverageFilters,coverageIds()),multiple=q.classes.length>1;
+  $('coverageContext').textContent='作業対象：'+contextLabel()+'（集計対象は下の学級選択）';
   $('coverageTotal').textContent=q.total+'件';$('coverageRecorded').textContent=q.recorded+' / '+q.rows.length+'名';$('coverageBlank').textContent=q.unrecorded+'名';
-  $('coverageSelection').textContent=[coverageFilters.scope==='現在の学期'?archive.activeTerm:'全学期',coverageFilters.subject==='すべて'?'全教科':coverageFilters.subject,coverageFilters.viewpoint==='すべて'?'全観点':coverageFilters.viewpoint,coverageFilters.unit?'単元：'+coverageFilters.unit:'全単元'].join(' ／ ');
+  $('coverageSelection').textContent=[q.classes.length+'学級',coverageFilters.scope==='現在の学期'?archive.activeTerm:'全学期',coverageFilters.subject==='すべて'?'全教科':coverageFilters.subject,coverageFilters.viewpoint==='すべて'?'全観点':coverageFilters.viewpoint,coverageFilters.unit?'単元：'+coverageFilters.unit:'全単元'].join(' ／ ');
+  const classList=$('coverageClassRows');classList.replaceChildren();
+  for(const c of q.classes){
+    const row=document.createElement('div');row.className='coverage-dist';const name=document.createElement('span'),count=document.createElement('strong');
+    name.textContent=c.label+'：記録あり '+c.recorded+'/'+c.students+'名';count.textContent=c.total+'件';row.append(name,count);classList.append(row);
+  }
   const dist=$('coverageDistribution');dist.replaceChildren();
   for(const v of C.viewpoints){
     const row=document.createElement('div');row.className='coverage-dist';const title=document.createElement('span'),value=document.createElement('strong');
     title.textContent=v;value.textContent=q.viewpointCounts[v]+'件';row.append(title,value);dist.append(row);
   }
+  const exportCount=coverageExportMode==='counts'?q.rows.length:q.total;
+  $('coverageExportStatus').textContent=(coverageExportMode==='counts'?'児童別件数：'+exportCount+'名（0件の児童を含む）':'観察記録一覧：'+exportCount+'件')+' ／ '+q.classes.length+'学級。氏名・学級を含みます。';
+  $('coverageCopy').disabled=!exportCount||locked;$('coverageDownload').disabled=!exportCount||locked;
   const list=$('coverageRows');list.replaceChildren();
   $('coverageMore').hidden=q.rows.length<=coverageLimit;
   if(!q.rows.length){const p=document.createElement('p');p.textContent='名簿を登録すると児童ごとの記録件数が表示されます。';list.append(p);return;}
   for(const r of q.rows.slice(0,coverageLimit)){
     const row=document.createElement('article');row.className='coverage-row';
     const label=document.createElement('strong'),count=document.createElement('span'),summary=document.createElement('p'),b=document.createElement('button');
-    label.textContent=studentLabel(r.sid);count.textContent=r.count?r.count+'件':'該当記録なし';count.className='coverage-count';
+    label.textContent=(multiple?r.classLabel+' ／ ':'')+(r.num?r.num+'番 ':'')+r.name;count.textContent=r.count?r.count+'件':'該当記録なし';count.className='coverage-count';
     summary.className='hint';summary.textContent=C.viewpoints.filter(v=>r.counts[v]).map(v=>v+' '+r.counts[v]+'件').join(' ／ ')||'選んだ条件に該当する保存済み記録がありません。';
-    b.type='button';b.className='btn btn-ghost';b.textContent='この児童の記録を開く';
-    b.onclick=()=>{openWork('record');selectStudent(r.sid);};
+    b.type='button';b.className='btn btn-ghost';b.textContent=r.count?'この児童の記録を開く':'この児童の記録を入力する';
+    b.onclick=()=>{
+      if(locked){toast('保存状態を確認してください',true);return;}
+      if(r.cid!==archive.activeClassId){
+        if(!confirm(r.classLabel+' の '+archive.activeTerm+' に作業対象を切り替えますか？'))return;
+        changeContext(r.cid,archive.activeTerm);
+        if(archive.activeClassId!==r.cid)return;
+      }
+      openWork('record');selectStudent(r.sid);
+    };
     row.append(label,count,summary,b);list.append(row);
   }
 }
+function renderCoverageClasses(){
+  const list=$('coverageClasses');list.replaceChildren();const candidates=C.comparisonClasses(archive);
+  $('coverageClassHint').textContent=C.activeClass(archive).year?'同じ年度の学級だけを選択できます。現在の学期を選ぶと各学級の「'+archive.activeTerm+'」を集計します。':'年度未設定の学級は他学級と混ぜず、現在の学級だけを集計します。';
+  $('coverageAllClasses').disabled=candidates.length<2;
+  for(const c of candidates){
+    const b=document.createElement('button');b.type='button';b.textContent=c.label+'（'+(c.id===archive.activeClassId?state.students.length:c.students.length)+'名）';b.setAttribute('aria-pressed',String(coverageClasses.has(c.id)));
+    b.onclick=()=>{
+      if(coverageClasses.has(c.id)){if(coverageClasses.size===1){toast('少なくとも1学級を選択してください',true);return;}coverageClasses.delete(c.id);}
+      else coverageClasses.add(c.id);
+      b.setAttribute('aria-pressed',String(coverageClasses.has(c.id)));coverageLimit=60;renderCoverage();
+    };list.append(b);
+  }
+}
+$('coverageAllClasses').onclick=()=>{coverageClasses=new Set(C.comparisonClasses(archive).map(c=>c.id));coverageLimit=60;renderCoverage(true);};
+$('coverageCurrentClass').onclick=()=>{coverageClasses=new Set([archive.activeClassId]);coverageLimit=60;renderCoverage(true);};
 $('homeCoverage').onclick=()=>switchTab('dashboard');
 $('coverageBack').onclick=()=>switchTab('home');
 $('coverageMore').onclick=()=>{coverageLimit+=60;renderCoverage();};
 $('coverageUnit').oninput=()=>{coverageFilters.unit=$('coverageUnit').value;coverageLimit=60;renderCoverage();};
-$('coverageClear').onclick=()=>{coverageFilters={scope:'現在の学期',subject:'すべて',viewpoint:'すべて',unit:''};coverageLimit=60;renderCoverage(true);};
+$('coverageClear').onclick=()=>{resetCoverage();renderCoverage(true);};
+function exportCoverage(download){
+  if(locked){toast('保存状態を確認してください',true);return;}
+  try{
+    const report=C.observationTSV(archive,state,coverageFilters,coverageIds(),coverageExportMode);
+    if(!report.rows){toast('出力対象がありません',true);return;}
+    const classNames=C.comparisonClasses(archive).filter(c=>coverageClasses.has(c.id)).map(c=>C.className(c)).join('、');
+    const type=coverageExportMode==='counts'?'児童別件数（氏名を含む）':'観察記録（氏名・記録本文を含む）';
+    if(!confirm(classNames+'／'+(coverageFilters.scope==='現在の学期'?archive.activeTerm:'全学期')+'／'+type+' '+report.rows+'行を'+(download?'TSVファイルに保存':'クリップボードへコピー')+'します。学校指定の安全な保存先・転記先に限定しますか？'))return;
+    if(download){
+      const blob=new Blob(['\ufeff',report.text],{type:'text/tab-separated-values;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='shoken_observation_'+(coverageExportMode==='counts'?'counts_':'records_')+today().replace(/\//g,'')+'.tsv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);toast('Excel用TSVのダウンロードを開始しました');
+    }else copyText(report.text,'Excel用の観察記録一覧');
+  }catch(e){toast(e.message||'出力に失敗しました',true);}
+}
+$('coverageCopy').onclick=()=>exportCoverage(false);
+$('coverageDownload').onclick=()=>exportCoverage(true);
 function renderHome(){
   renderContext();const total=state.students.length,done=state.students.filter(s=>C.status(s)==='done').length;
   $('homeProgress').textContent=total?'完成 '+done+' / '+total+'名':'名簿未登録';

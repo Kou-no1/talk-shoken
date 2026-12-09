@@ -419,6 +419,11 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 #applyRecordPreset{width:100%;white-space:normal;overflow-wrap:anywhere;margin-bottom:8px}#applyRecordPreset[hidden]{display:none!important}
 .memo-tags{min-height:48px;padding:8px 10px;border:1.5px solid var(--control-line);border-radius:8px;color:var(--green-deep);font-weight:700;background:white;margin:8px 0;white-space:normal}
 #tagEditDialog{max-height:88vh;overflow-y:auto}#tagEditText{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#coverageClasses{max-height:220px;overflow:auto;padding:3px}#coverageClasses button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#coverageClassRows{border-top:1px solid var(--line)}
+#coverageCopy,#coverageDownload{white-space:normal}
+@media(max-width:420px){#coverageCopy,#coverageDownload{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -684,15 +689,15 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 <div class="card"><div class="eyebrow">端末内の所見チェック</div><h2>完成前の見直し</h2><p class="hint" id="qualityStatus"></p><button type="button" class="btn btn-primary" id="runQuality">字数・表記・似た文章をチェック</button><div id="qualityResults" aria-live="polite"></div></div></section>
 <section id="tab-dashboard" hidden aria-labelledby="coverageHeading">
 <div class="card coverage-card"><button type="button" class="btn btn-ghost" id="coverageBack">ホームへ戻る</button><div class="eyebrow">観察記録の状況</div><h2 id="coverageHeading">記録が足りていない場面を見つける</h2><p class="context-caption" id="coverageContext"></p><p class="hint">保存済みの観察メモの件数のみ集計します。児童の成績、能力、意欲を表す数値ではありません。記録の少ない場面を振り返るための教師用の確認画面です。</p>
-<div class="tag-group"><span class="hint">集計の範囲</span><div class="choice-row" id="coverageScope" role="group" aria-label="集計範囲"></div></div>
+<div class="tag-group"><span class="hint">集計する学級</span><p class="hint" id="coverageClassHint"></p><div class="choice-row" id="coverageClasses" role="group" aria-label="集計する学級"></div><div class="refine-row"><button type="button" class="btn btn-green-outline" id="coverageAllClasses">同年度の全学級</button><button type="button" class="btn btn-ghost" id="coverageCurrentClass">現在の学級だけ</button></div></div><div class="tag-group"><span class="hint">集計の範囲</span><div class="choice-row" id="coverageScope" role="group" aria-label="集計範囲"></div></div>
 <details class="observation-tags" open><summary>教科・観点で絞り込む</summary><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="coverageSubjects" role="group" aria-label="集計する教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="coverageViewpoints" role="group" aria-label="集計する観点"></div></div><div class="tag-group"><label class="hint" for="coverageUnit">単元名で絞り込む</label><input id="coverageUnit" type="search" maxlength="100" placeholder="単元名の一部" autocomplete="off"></div><button type="button" class="btn btn-ghost" id="coverageClear">絞り込み解除</button></details>
 <p class="context-caption" id="coverageSelection"></p><div class="coverage-stats"><div><span>記録数</span><strong id="coverageTotal">0件</strong></div><div><span>記録あり</span><strong id="coverageRecorded">0名</strong></div><div><span>該当記録なし</span><strong id="coverageBlank">0名</strong></div></div>
-<h3 class="step-label">観点別の記録件数</h3><div id="coverageDistribution"></div><h3 class="step-label">児童別（名簿順）</h3><p class="hint">未保存の入力、所見の文章、他学級の記録は集計しません。</p><div id="coverageRows"></div><button type="button" class="btn btn-ghost" id="coverageMore" hidden>さらに60名を見る</button></div>
+<h3 class="step-label">学級別の記録件数</h3><div id="coverageClassRows"></div><h3 class="step-label">観点別の記録件数</h3><div id="coverageDistribution"></div><details class="observation-tags"><summary>選択した記録をExcel用に書き出す</summary><p class="hint">児童別件数と観察記録一覧を選べます。どちらも氏名を含む暗号化されていないデータです。学校指定の保管場所・Excelだけに出力してください。ファイル形式はUTF-8 BOM付きTSVです。</p><div class="choice-row" id="coverageExportModes" role="group" aria-label="出力形式"></div><p class="hint" id="coverageExportStatus" role="status"></p><div class="refine-row"><button type="button" class="btn btn-primary" id="coverageCopy">Excel用にコピー</button><button type="button" class="btn btn-ghost" id="coverageDownload">TSVファイルを保存</button></div></details><h3 class="step-label">児童別（学級・名簿順）</h3><p class="hint">未保存の入力、所見の文章、選択していない学級の記録は集計しません。同じ児童が複数の学級に登録されている場合は各名簿の人数として数えます。</p><div id="coverageRows"></div><button type="button" class="btn btn-ghost" id="coverageMore" hidden>さらに60名を見る</button></div>
 </section>
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.7<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.8<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>

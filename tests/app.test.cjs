@@ -153,5 +153,11 @@ async function checkWorkflow(h,assert){
   assert(edited.tags.unit==='別単元'&&edited.text===saved.text&&edited.date===saved.date,'single reclassification preserves source');
   e.homeCoverage.onclick();e.coverageUnit.value='別単元';e.coverageUnit.oninput();assert(e.coverageTotal.textContent==='1件','unit coverage');
   e.coverageUnit.value='ない単元';e.coverageUnit.oninput();assert(e.coverageTotal.textContent==='0件','unit coverage no match');
+  e.coverageClear.onclick();const beforeReport=h.storage.getItem('shabetteShoken_v4');
+  assert(e.coverageClassRows.children.length===1,'current class report');
+  e.coverageCopy.onclick();await Promise.resolve();assert(copied[copied.length-1].includes('該当記録数'),'counts copy TSV');
+  e.coverageExportModes.children[1].onclick();e.coverageCopy.onclick();await Promise.resolve();
+  assert(copied[copied.length-1].includes('観察記録')&&copied[copied.length-1].includes('単元付きの観察'),'records copy TSV');
+  assert(h.storage.getItem('shabetteShoken_v4')===beforeReport,'report export leaves storage unchanged');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});
