@@ -6,7 +6,7 @@ function makeHarness(app,core,html){
     constructor(){this.value='';this.textContent='';this.dataset={};this.hidden=false;this.disabled=false;this.checked=false;this.open=false;this.type='';this.children=[];this.nodes={};this.classList={toggle(){},add(){},remove(){}};}
     set innerHTML(s){this._html=s;this.nodes={};}
     get innerHTML(){return this._html||'';}
-    replaceChildren(){this.children=[];}
+    replaceChildren(...xs){this.children=xs;}
     append(...xs){this.children.push(...xs);}
     appendChild(x){this.append(x);}
     setAttribute(k,v){this[k]=v;}
@@ -40,6 +40,7 @@ async function checkWorkflow(h,assert){
   const {els:e,recs,st,pending,copied,approve,speech}=h;
   assert(st().settings.apiKey===undefined,'legacy key removed');
   assert(!e['tab-home'].hidden&&e['tab-create'].hidden,'home is initial screen');
+  assert(e.homeActions.children[0]===e.homeRecord,'existing class has record-first entry');
   e.homeRecord.onclick();assert(!e['tab-create'].hidden&&!e.recordPanel.hidden&&e.shokenPanel.hidden,'record destination');
   e.finishMode.onclick();assert(e.recordPanel.hidden&&!e.shokenPanel.hidden,'finish destination');
   e.recordMode.onclick();assert(!e.recordPanel.hidden&&e.shokenPanel.hidden,'return to recording');
@@ -125,5 +126,11 @@ async function checkWorkflow(h,assert){
   e.homeRecord.onclick();e.inputArea.value='オフラインで保存する記録';e.inputArea.oninput();e.addMemoBtn.onclick();
   assert(st().students[0].memos.some(m=>m.text==='オフラインで保存する記録'),'offline manual memo persists');
   h.nav.onLine=true;h.events.online();assert(!e.micBtn.disabled&&e.networkStatus.dataset.offline==='false','online mode restored');
+  const timelineBefore=h.storage.getItem('shabetteShoken_v4');
+  e.timelineSearch.value='オフラインで保存する記録';e.timelineSearch.oninput();
+  assert(e.timelineList.children.length===1&&e.timelineMatches.textContent.startsWith('1件 /'),'annual memo search');
+  e.timelineSearch.value='存在しない検索語';e.timelineSearch.oninput();assert(e.timelineMatches.textContent.startsWith('0件 /'),'timeline empty result');
+  e.timelineClear.onclick();assert(e.timelineSearch.value===''&&!e.timelineMatches.textContent.startsWith('0件 /'),'timeline reset');
+  assert(h.storage.getItem('shabetteShoken_v4')===timelineBefore,'timeline filtering never saves');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});

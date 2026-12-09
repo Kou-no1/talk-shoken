@@ -168,6 +168,19 @@ function createCore(){
     const s=activeClass(a).students.find(s=>s.id===sid);
     return s?Object.entries(s.periods).flatMap(([term,p])=>p.memos.map(m=>({...m,term}))).sort((a,b)=>b.date.localeCompare(a.date)):[];
   }
+  function filterTimeline(rows,{term='全学期',category='すべて',query=''}={}){
+    const tokens=String(query).normalize('NFKC').toLowerCase().trim().split(/\s+/u).filter(Boolean);
+    return rows.filter(m=>{
+      if(term!=='全学期'&&m.term!==term)return false;
+      if(category!=='すべて'&&m.category!==category)return false;
+      const searchable=[m.date,m.term,m.category,m.text].join(' ').normalize('NFKC').toLowerCase();
+      return tokens.every(t=>searchable.includes(t));
+    });
+  }
+  function homeOrder(students){
+    const primary=!students.length?'homeRoster':students.every(s=>status(s)==='done')?'homeExport':'homeRecord';
+    return [primary,...['homeRecord','homeFinish','homeRoster','homeExport'].filter(id=>id!==primary)];
+  }
   function knownStudents(a,view){return [...view.students,...a.classes.filter(c=>c.id!==a.activeClassId).flatMap(c=>c.students)];}
   const batchFingerprint=s=>JSON.stringify([s.id,s.name,s.num,s.shoken,s.pending,s.done,s.memos]);
   const batchEligible=s=>!s.done&&!s.pending.trim()&&(s.memos.some(m=>m.text.trim())||!!s.shoken.trim());
@@ -238,6 +251,6 @@ function createCore(){
     near.sort((a,b)=>b.score-a.score);
     return {rows,variations,exact,near:near.slice(0,100),nearTotal:near.length,nearScanned:sample.length,nearEligible:eligible.length,threshold};
   }
-  return {defaults,kinds,categories,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
+  return {defaults,kinds,categories,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,filterTimeline,homeOrder,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
 }
 if(typeof module==='object'&&module.exports)module.exports=createCore();else window.ShokenCore=createCore();

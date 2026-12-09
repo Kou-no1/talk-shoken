@@ -11,6 +11,7 @@ let activeRequest=null,voice=null,voiceAllowed=false,externalAction=null,toastTi
 const checks=new Map(),results=new Map(),undos=new Map();
 let batchSession=null,batchRows=[],batchMissing=0;
 let backupJob=null,backupEpoch=0,backupBusy=false;
+let homeLayout='',timelineOwner='',timelineRows=[],timelineFilters={term:'全学期',category:'すべて',query:''},timelineLimit=20;
 const cur=()=>state.students.find(s=>s.id===selectedId)||null;
 function toast(msg,error=false){$('toast').textContent=msg;$('toast').className=error?'show error':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',3800);}
 function storageMessage(msg,error=false){$('storageStatus').textContent=msg;$('storageStatus').dataset.error=String(error);}
@@ -107,23 +108,47 @@ $('cloneRoster').onclick=()=>{
     savedMessage('名簿を引き継ぎました。出席番号と氏名を確認してください。',!saveFailed);
   }catch(e){toast(e.message||'名簿を確認してください',true);}
 };
+function resetTimelineFilters(){
+  timelineFilters={term:'全学期',category:'すべて',query:''};timelineLimit=20;$('timelineSearch').value='';
+}
 function renderTimeline(){
-  const s=cur(),list=$('timelineList');list.replaceChildren();
-  if(!s)return;
-  C.commitView(archive,state);
-  const rows=C.timeline(archive,s.id);$('timelineCount').textContent='年間観察記録（全学期・'+rows.length+'件）';
-  if(!rows.length){const p=document.createElement('p');p.className='hint';p.textContent='まだ記録がありません。';list.append(p);return;}
-  for(const m of rows){
+  const s=cur(),owner=s?[archive.activeClassId,archive.activeTerm,s.id].join('|'):'';
+  if(owner!==timelineOwner){timelineOwner=owner;resetTimelineFilters();}
+  if(!s){timelineRows=[];renderTimelineResults();return;}
+  C.commitView(archive,state);timelineRows=C.timeline(archive,s.id);
+  $('timelineCount').textContent='年間観察記録（全学期・'+timelineRows.length+'件）';
+  renderTimelineFilters();renderTimelineResults();
+}
+function renderTimelineFilters(){
+  buttonGroup('timelineTerms',['全学期',...C.terms],timelineFilters.term,v=>{timelineFilters.term=v;timelineLimit=20;renderTimelineFilters();renderTimelineResults();});
+  buttonGroup('timelineCategories',['すべて',...C.categories],timelineFilters.category,v=>{timelineFilters.category=v;timelineLimit=20;renderTimelineFilters();renderTimelineResults();});
+}
+function renderTimelineResults(){
+  const list=$('timelineList');list.replaceChildren();
+  const rows=C.filterTimeline(timelineRows,timelineFilters),visible=rows.slice(0,timelineLimit);
+  $('timelineMatches').textContent=rows.length+'件 / 全'+timelineRows.length+'件'+(visible.length<rows.length?'（'+visible.length+'件表示）':'');
+  $('timelineMore').hidden=visible.length>=rows.length;
+  $('timelineClear').disabled=timelineFilters.term==='全学期'&&timelineFilters.category==='すべて'&&!timelineFilters.query;
+  if(!visible.length){
+    const p=document.createElement('p');p.className='hint';p.textContent=timelineRows.length?'条件に一致する記録がありません。絞り込みを解除してください。':'まだ記録がありません。';list.append(p);return;
+  }
+  for(const m of visible){
     const item=document.createElement('div');item.className='timeline-entry';const header=document.createElement('strong'),body=document.createElement('p');
     header.textContent=m.date+' ／ '+m.term+' ／ '+m.category;body.textContent=m.text;item.append(header,body);list.append(item);
   }
 }
+$('timelineSearch').oninput=()=>{timelineFilters.query=$('timelineSearch').value;timelineLimit=20;renderTimelineResults();};
+$('timelineClear').onclick=()=>{resetTimelineFilters();renderTimelineFilters();renderTimelineResults();};
+$('timelineMore').onclick=()=>{timelineLimit+=20;renderTimelineResults();};
 function renderHome(){
   renderContext();const total=state.students.length,done=state.students.filter(s=>C.status(s)==='done').length;
   $('homeProgress').textContent=total?'完成 '+done+' / '+total+'名':'名簿未登録';
-  $('homeProgressBar').max=total||1;$('homeProgressBar').value=done;
+  $('homeProgressBar').max=total||1;$('homeProgressBar').value=done;$('homeProgressBar').hidden=!total;
+  $('tab-home').dataset.empty=String(!total);
   $('homeNext').textContent=total?(done===total?'全員の所見が完成しました':'あと '+(total-done)+'名。記録・所見を続けられます。'):'初めての利用は名簿登録から';
-  for(const id of ['homeRecord','homeFinish','homeRoster','homeExport'])$(id).dataset.primary=String(id===(total?(done===total?'homeExport':'homeRecord'):'homeRoster'));
+  const order=C.homeOrder(state.students),key=order.join('|');
+  if(homeLayout!==key){$('homeActions').replaceChildren(...order.map(id=>$(id)));homeLayout=key;}
+  for(const id of order)$(id).dataset.primary=String(id===order[0]);
 }
 function renderMode(){
   const recording=workMode==='record';

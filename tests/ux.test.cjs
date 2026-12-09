@@ -1,0 +1,5 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('../core.js');
+const s=(done=false)=>({done,shoken:done?'確認済み。':'',pending:'',memos:[]});
+test('名簿未登録・作業中・全員完成の主導線',()=>{assert.equal(C.homeOrder([])[0],'homeRoster');assert.equal(C.homeOrder([s(),s(true)])[0],'homeRecord');assert.equal(C.homeOrder([s(true)])[0],'homeExport');assert.equal(new Set(C.homeOrder([s()])).size,4);});
+test('年間記録の複合検索・分類・学期・正規化',()=>{const rows=[{text:'理科の実験でＡ班と協力',date:'2026/12/01',term:'2学期',category:'学習'},{text:'行事で協力',date:'2026/10/01',term:'2学期',category:'行事'},{text:'理科の実験',date:'2026/07/01',term:'1学期',category:'学習'}];const copy=JSON.stringify(rows);assert.deepEqual(C.filterTimeline(rows,{query:'実験 a班',term:'2学期',category:'学習'}),[rows[0]]);assert.deepEqual(C.filterTimeline(rows,{query:'2026/12'}),[rows[0]]);assert.deepEqual(C.filterTimeline(rows,{category:'行事'}),[rows[1]]);assert.deepEqual(C.filterTimeline(rows,{query:'存在しない語'}),[]);assert.equal(JSON.stringify(rows),copy);});

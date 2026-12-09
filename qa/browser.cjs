@@ -41,6 +41,11 @@ async function main(){
         await p.setViewportSize({width:w,height:h});
         await noOverflow(p,'home '+w+'x'+h);
         await primarySize(p,['homeRecord','homeFinish','homeRoster','homeExport','homeReview','contextButton']);
+        const first=await p.locator('#homeActions > button').first().getAttribute('id');
+        assert.equal(first,'homeRoster');
+        if(w<=390&&h>=700){
+          const b=await p.locator('#homeRoster').boundingBox();assert(b&&b.y+b.height<=h,'initial roster CTA not fully visible '+w+'x'+h);
+        }
         await snapshot(p,'home-'+w+'x'+h);
       }
     });
@@ -65,6 +70,22 @@ async function main(){
       await click(p,'homeFinish');assert.equal(await p.locator('#shokenDraft').inputValue(),'');
       await click(p,'contextButton');await p.locator('#termChoices button').filter({hasText:'未分類'}).click();
       await click(p,'homeFinish');assert.equal(await p.locator('#shokenDraft').inputValue(),'理科の実験では、友達に器具の使い方を説明しました。');
+    });
+    await run('年間観察記録の検索・学期・分類・閲覧のみ',async()=>{
+      await click(p,'recordMode');await visible(p,'recordPanel');
+      await p.locator('#inputArea').fill('年間記録テスト：理科の協力');await click(p,'addMemoBtn');
+      await p.locator('#timelineCount').click();await visible(p,'timelineSearch');
+      const before=await getArchive(p);
+      await p.locator('#timelineSearch').fill('理科 協力');
+      assert((await p.locator('#timelineMatches').textContent()).startsWith('1件 /'));
+      assert((await p.locator('#timelineList').textContent()).includes('年間記録テスト'));
+      await p.locator('#timelineTerms button').filter({hasText:'1学期'}).click();
+      assert((await p.locator('#timelineMatches').textContent()).startsWith('0件 /'));
+      await click(p,'timelineClear');await p.locator('#timelineCategories button').filter({hasText:'学習'}).click();
+      await click(p,'timelineClear');await noOverflow(p,'timeline filters');await snapshot(p,'annual-search-390');
+      assert.deepEqual(await getArchive(p),before);
+      await p.locator('#timelineCount').click();
+      await p.locator('[data-tab=home]').click();assert.equal(await p.locator('#homeActions > button').first().getAttribute('id'),'homeRecord');
     });
     await run('学校ルール・端末内校正',async()=>{
       await p.locator('[data-tab=settings]').click();await p.locator('#schoolRules').fill('友だち → 友達');await click(p,'saveSchoolRules');
