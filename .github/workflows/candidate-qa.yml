@@ -29,6 +29,8 @@ jobs:
         run: node qa/browser.cjs
       - name: Create silent captioned synthetic operation video
         run: node qa/demo-video.cjs
+      - name: Create specialist teacher operation video
+        run: node qa/demo-video.cjs --specialist
       - name: Synthetic screenshot and QA logs
         if: always()
         uses: actions/upload-artifact@v4

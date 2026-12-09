@@ -10,3 +10,5 @@ node qa/browser.cjs
 
 ## 操作動画・追加QA
 `node qa/demo-video.cjs`（ffmpeg・ffprobe・日本語フォントが必要）で実ブラウザの架空データ操作を録画し、無音・日本語テロップ付きMP4を qa-output/ に生成します。実際の児童情報・APIキー・外部AI・マイクは使いません。成果物はCIの開発用アーティファクトのみで、公開サイトやSNSには投稿しません。暗号化バックアップの実画面での作成・誤パスワード・置換取消・復元、およびキーボードによる主要操作もテストします。
+
+専科向け操作紹介動画：`node qa/demo-video.cjs --specialist`。架空の5・6年学級で授業プリセット、理科所見、記録集計・完成状況を収録。`qa-output/talk-shoken-specialist-demo.mp4`（生成と映像確認はCI実行結果を参照）。本番・SNS公開なし。
