@@ -159,5 +159,21 @@ async function checkWorkflow(h,assert){
   e.coverageExportModes.children[1].onclick();e.coverageCopy.onclick();await Promise.resolve();
   assert(copied[copied.length-1].includes('観察記録')&&copied[copied.length-1].includes('単元付きの観察'),'records copy TSV');
   assert(h.storage.getItem('shabetteShoken_v4')===beforeReport,'report export leaves storage unchanged');
+  e.homeSettings.onclick();e.namedPresetName.value='5年理科';e.presetUnit.value='物のとけ方';e.saveNamedPreset.onclick();
+  e.namedPresetName.value='6年理科';e.presetUnit.value='てこ';e.saveNamedPreset.onclick();
+  assert(st().settings.recordPresets.length===2,'two named presets');
+  e.homeRecord.onclick();e.namedPresetButtons.children[1].onclick();assert(st().students[0].pendingTags.unit==='てこ','named preset explicit');
+  e.homeFinish.onclick();const legacy=st().students[0].shoken;
+  e.slotButton.onclick();e.slotChoices.children.find(b=>b.textContent==='理科の所見').onclick();
+  assert(e.shokenDraft.value==='','new slot begins blank');
+  e.shokenDraft.value='架空の理科所見';e.shokenDraft.oninput();
+  const c=h.archive().classes.find(c=>c.id===h.archive().activeClassId),p=c.students[0].periods[h.archive().activeTerm];
+  assert(p.shoken===legacy&&p.comments['理科'].shoken==='架空の理科所見','legacy and science independent');
+  e.slotButton.onclick();e.slotChoices.children.find(b=>b.textContent==='道徳の所見').onclick();
+  e.shokenDraft.value='架空の道徳所見';e.shokenDraft.oninput();
+  e.slotButton.onclick();e.slotChoices.children.find(b=>b.textContent==='理科の所見').onclick();
+  assert(e.shokenDraft.value==='架空の理科所見','switch returns science');
+  e.slotButton.onclick();e.slotChoices.children.find(b=>b.textContent==='従来の所見（共通欄）').onclick();
+  assert(e.shokenDraft.value===legacy,'switch returns legacy');
 }
 test('児童切替・遅延音声・遅延AI・外部送信承認・キー非永続化（DOM模擬）',async()=>{const load=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');await checkWorkflow(makeHarness(load('app.js'),load('core.js'),load('index.html')),(ok,label)=>assert.ok(ok,label));});

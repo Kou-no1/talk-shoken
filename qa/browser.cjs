@@ -150,6 +150,27 @@ async function main(){
       assert.deepEqual(await getArchive(p),before);
       await click(p,'coverageBack');await click(p,'contextButton');await p.locator('#classChoices button').filter({hasText:'5年1組'}).click();
     });
+    await run('複数授業プリセット・教科別所見の独立保存',async()=>{
+      await p.locator('[data-tab=settings]').click();
+      await p.locator('#presetSubjects button').filter({hasText:/^理科$/}).click();
+      await p.locator('#namedPresetName').fill('5年理科');await p.locator('#presetUnit').fill('物のとけ方');await click(p,'saveNamedPreset');
+      await p.locator('#namedPresetName').fill('6年理科');await p.locator('#presetUnit').fill('てこ');await click(p,'saveNamedPreset');
+      await p.locator('[data-tab=home]').click();await click(p,'homeRecord');
+      await p.locator('#namedPresetButtons button').filter({hasText:'6年理科'}).click();
+      assert.equal(await p.locator('#memoUnit').inputValue(),'てこ');
+      await click(p,'toFinish');const original=await p.locator('#shokenDraft').inputValue();
+      const slot=async label=>{await click(p,'slotButton');await p.locator('#slotChoices button').filter({hasText:label}).click();};
+      await slot(/^理科の所見$/);assert.equal(await p.locator('#shokenDraft').inputValue(),'');
+      await p.locator('#shokenDraft').fill('架空の理科所見です。');await click(p,'completeDraft');
+      await slot(/^道徳の所見$/);assert.equal(await p.locator('#shokenDraft').inputValue(),'');
+      await p.locator('#shokenDraft').fill('架空の道徳所見です。');
+      await slot(/^理科の所見$/);assert.equal(await p.locator('#shokenDraft').inputValue(),'架空の理科所見です。');
+      await noOverflow(p,'subject comments');await snapshot(p,'subject-comments-390');
+      await slot(/^従来の所見（共通欄）$/);assert.equal(await p.locator('#shokenDraft').inputValue(),original);
+      await p.reload();await visible(p,'tab-home');await click(p,'homeFinish');await slot(/^理科の所見$/);
+      assert.equal(await p.locator('#shokenDraft').inputValue(),'架空の理科所見です。');
+      await slot(/^従来の所見（共通欄）$/);
+    });
     await run('学校ルール・端末内校正',async()=>{
       await p.locator('[data-tab=settings]').click();await p.locator('#schoolRules').fill('友だち → 友達');await click(p,'saveSchoolRules');
       await p.locator('[data-tab=create]').click();await click(p,'finishMode');

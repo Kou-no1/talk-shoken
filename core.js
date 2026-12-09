@@ -1,6 +1,6 @@
 'use strict';
 function createCore(){
-  const defaults={model:'claude-haiku-4-5-20251001',targetChars:120,tone:'です・ます調',extra:'',kind:'総合所見',schoolRules:[],recordPreset:{}};
+  const defaults={model:'claude-haiku-4-5-20251001',targetChars:120,tone:'です・ます調',extra:'',kind:'総合所見',schoolRules:[],recordPreset:{},recordPresets:[]};
   const kinds=['総合所見','教科所見','道徳所見','特別支援の所見'];
   const categories=['学習','生活','行事','成長','その他'];
   const subjects=['未分類','国語','社会','算数','理科','生活','音楽','図画工作','家庭','体育','外国語','外国語活動','道徳','総合的な学習','特別活動','その他'];
@@ -49,10 +49,41 @@ function createCore(){
     }
     return validateRules(rows);
   }
+  function namedPresets(rows){
+    if(rows===undefined)return [];
+    if(!Array.isArray(rows)||rows.length>12)throw Error('授業プリセットは12件までです');
+    const names=new Set();
+    return rows.map(p=>{
+      if(!p||typeof p!=='object'||typeof p.name!=='string')throw Error('プリセット名を確認してください');
+      const name=p.name.trim(),key=norm(name).toLowerCase(),tags=observationTags(p.tags);
+      if(!name||count(name)>40||/[\t\r\n]/u.test(name)||names.has(key)||!Object.keys(tags).length)throw Error('プリセット名・分類を確認してください（40文字以内・名前の重複不可）');
+      names.add(key);return {name,tags};
+    });
+  }
+  const slots=['legacy','総合所見','特別支援の所見',...subjects.filter(s=>s!=='未分類')];
+  function validSlot(slot){if(!slots.includes(slot))throw Error('所見欄が不正です');return slot;}
+  function slotLabel(slot){return validSlot(slot)==='legacy'?'従来の所見（共通欄）':slot==='総合所見'||slot==='特別支援の所見'?slot:slot+'の所見';}
+  function slotSubject(slot){return subjects.includes(slot)&&slot!=='未分類'?slot:null;}
+  function slotSettings(s,slot){
+    const base=settings(s);if(slot==='legacy')return base;
+    return {...base,kind:slot==='総合所見'?'総合所見':slot==='特別支援の所見'?'特別支援の所見':slot==='道徳'?'道徳所見':'教科所見',slotSubject:slotSubject(slot)||''};
+  }
+  function slotMemos(s,slot){const subject=slotSubject(slot);return subject?s.memos.filter(m=>tagValue(m,'subject')===subject):s.memos;}
+  function normalizeComments(value){
+    if(value===undefined)return {};
+    if(!value||typeof value!=='object'||Array.isArray(value))throw Error('所見欄の形式が不正です');
+    const out={};
+    for(const [key,row] of Object.entries(value)){
+      if(key==='legacy'||!slots.includes(key)||!row||typeof row!=='object'||typeof row.shoken!=='string'||row.shoken.length>200000)throw Error('教科別所見の形式が不正です');
+      if(row.shoken||row.done===true)out[key]={shoken:row.shoken,done:row.done===true&&!!row.shoken.trim()};
+    }
+    return out;
+  }
+  function commentFields(value){const comments=normalizeComments(value);return Object.keys(comments).length?{comments}:{};}
   function settings(s={}){
     if(!s||typeof s!=='object')s={};
     const n=Number(s.targetChars);
-    return {model:models.includes(s.model)?s.model:defaults.model,targetChars:Number.isFinite(n)&&n>=40&&n<=400?Math.round(n):120,tone:s.tone==='である調(常体)'?s.tone:defaults.tone,extra:typeof s.extra==='string'?s.extra.slice(0,2000):'',kind:kinds.includes(s.kind)?s.kind:defaults.kind,schoolRules:s.schoolRules===undefined?[]:validateRules(s.schoolRules),recordPreset:observationTags(s.recordPreset)};
+    return {model:models.includes(s.model)?s.model:defaults.model,targetChars:Number.isFinite(n)&&n>=40&&n<=400?Math.round(n):120,tone:s.tone==='である調(常体)'?s.tone:defaults.tone,extra:typeof s.extra==='string'?s.extra.slice(0,2000):'',kind:kinds.includes(s.kind)?s.kind:defaults.kind,schoolRules:s.schoolRules===undefined?[]:validateRules(s.schoolRules),recordPreset:observationTags(s.recordPreset),recordPresets:namedPresets(s.recordPresets)};
   }
   function normalize(data,makeId,today,{fresh=false}={}){
     if(!data||typeof data!=='object'||!Array.isArray(data.students)||data.students.length>5000)throw Error('名簿の形式が不正です');
@@ -167,7 +198,7 @@ function createCore(){
         for(const [term,p] of Object.entries(s.periods)){
           if(!terms.includes(term)||!p||typeof p!=='object'||Array.isArray(p))throw Error('未対応の学期データです');
           const row=normalize({students:[{...p,id:sid,name:base.name,num:base.num}]},makeId,date).students[0];
-          periods[term]={memos:row.memos.map(m=>({...m,id:safeId(m.id)})),shoken:row.shoken,pending:row.pending,done:row.done,...tagFields(row.pendingTags,'pendingTags')};
+          periods[term]={memos:row.memos.map(m=>({...m,id:safeId(m.id)})),shoken:row.shoken,pending:row.pending,done:row.done,...tagFields(row.pendingTags,'pendingTags'),...commentFields(p.comments)};
         }
         return {id:sid,name:base.name,num:base.num,periods};
       });
@@ -178,10 +209,29 @@ function createCore(){
     return {schemaVersion:4,activeClassId:active.id,activeTerm:data.activeTerm,classes,settings:settings(data.settings)};
   }
   function activeClass(a){const c=a.classes.find(c=>c.id===a.activeClassId);if(!c)throw Error('対象学級がありません');return c;}
-  function project(a){return {students:activeClass(a).students.map(s=>({id:s.id,name:s.name,num:s.num,...(s.periods[a.activeTerm]||blankPeriod()),memos:(s.periods[a.activeTerm]?.memos||[]).map(m=>({...m,...tagFields(m.tags)})),...tagFields(s.periods[a.activeTerm]?.pendingTags,'pendingTags')})),settings:{...a.settings}};}
+  function project(a,slot='legacy'){
+    validSlot(slot);
+    return {slot,students:activeClass(a).students.map(s=>{
+      const p=s.periods[a.activeTerm]||blankPeriod(),comment=slot==='legacy'?p:(p.comments?.[slot]||{shoken:'',done:false});
+      return {id:s.id,name:s.name,num:s.num,memos:p.memos.map(m=>({...m,...tagFields(m.tags)})),shoken:comment.shoken,pending:p.pending,done:comment.done===true&&!!comment.shoken.trim()&&!p.pending.trim(),...tagFields(p.pendingTags,'pendingTags')};
+    }),settings:{...a.settings}};
+  }
   function commitView(a,view){
-    const c=activeClass(a),prev=new Map(c.students.map(s=>[s.id,s]));
-    c.students=view.students.map(s=>({id:s.id,name:s.name,num:s.num,periods:{...(prev.get(s.id)?.periods||{}),[a.activeTerm]:{memos:s.memos.map(m=>({...m,...tagFields(m.tags)})),shoken:s.shoken,pending:s.pending,done:s.done===true&&!!s.shoken.trim()&&!s.pending.trim(),...tagFields(s.pendingTags,'pendingTags')}}}));
+    const c=activeClass(a),prev=new Map(c.students.map(s=>[s.id,s])),slot=validSlot(view.slot||'legacy');
+    c.students=view.students.map(s=>{
+      const old=prev.get(s.id)?.periods?.[a.activeTerm]||blankPeriod();
+      const memos=s.memos.map(m=>({...m,...tagFields(m.tags)})),changed=JSON.stringify(old.memos)!==JSON.stringify(memos);
+      const comments=normalizeComments(old.comments);
+      // Shared evidence changes require a new confirmation, but do not erase any draft.
+      if(changed)for(const row of Object.values(comments))row.done=false;
+      let shoken=old.shoken,done=old.done===true&&!changed;
+      const current={shoken:s.shoken,done:s.done===true&&!!s.shoken.trim()&&!s.pending.trim()&&!changed};
+      if(slot==='legacy'){shoken=current.shoken;done=current.done;}else{
+        if(current.shoken||current.done)comments[slot]=current;else delete comments[slot];
+      }
+      const period={memos,shoken,pending:s.pending,done,...tagFields(s.pendingTags,'pendingTags'),...commentFields(comments)};
+      return {id:s.id,name:s.name,num:s.num,periods:{...(prev.get(s.id)?.periods||{}),[a.activeTerm]:period}};
+    });
     a.settings={...settings(view.settings)};return a;
   }
   function timeline(a,sid){
@@ -349,6 +399,6 @@ function createCore(){
     near.sort((a,b)=>b.score-a.score);
     return {rows,variations,exact,near:near.slice(0,100),nearTotal:near.length,nearScanned:sample.length,nearEligible:eligible.length,threshold};
   }
-  return {defaults,kinds,categories,subjects,viewpoints,observationTags,tagLabel,tagValue,observationCoverage,comparisonClasses,observationReport,observationTSV,recategorizeMemo,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,filterTimeline,homeOrder,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
+  return {defaults,kinds,categories,subjects,viewpoints,slots,slotLabel,slotSubject,slotSettings,slotMemos,namedPresets,observationTags,tagLabel,tagValue,observationCoverage,comparisonClasses,observationReport,observationTSV,recategorizeMemo,models,settings,normalize,parseRoster,reconcile,mask,status,tsv,token,prompt,count,terms,newClass,className,validateClass,cloneRosterClass,newArchive,migrateArchive,normalizeArchive,activeClass,project,commitView,timeline,filterTimeline,homeOrder,knownStudents,makeBatch,batchPrompt,parseBatch,batchFresh,batchEligible,proofText,proofClass,parseRules,validateRules};
 }
 if(typeof module==='object'&&module.exports)module.exports=createCore();else window.ShokenCore=createCore();

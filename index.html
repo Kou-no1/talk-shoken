@@ -424,6 +424,16 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 #coverageClassRows{border-top:1px solid var(--line)}
 #coverageCopy,#coverageDownload{white-space:normal}
 @media(max-width:420px){#coverageCopy,#coverageDownload{flex:1 1 100%}}
+
+.slot-strip{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;margin:0 0 8px;border:1px solid var(--control-line);background:white;border-radius:10px}
+.slot-strip>div{display:grid;gap:1px;min-width:0}.slot-strip strong{font-size:13px;color:var(--green-deep);overflow-wrap:anywhere}
+.slot-strip .btn{max-width:54%;white-space:normal;text-align:center;font-size:13px;padding:6px 8px}
+#slotDialog{max-height:88vh;overflow:auto}#slotChoices{margin:12px 0}
+.named-preset-buttons{display:grid;gap:8px;margin:8px 0}.named-preset-buttons[hidden]{display:none!important}.named-preset-buttons button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.named-preset-settings{display:grid;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+#namedPresetName{width:100%;min-height:48px;border:1px solid var(--control-line);border-radius:8px;padding:9px}
+.named-preset-row{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.named-preset-row strong{flex-basis:100%;overflow-wrap:anywhere}
+@media(max-width:760px){.slot-strip{padding:5px 8px;margin-bottom:6px}.slot-strip .btn{font-size:12px}}
 </style>
 </head>
 <body>
@@ -450,7 +460,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 
 <main>
   <div class="context-bar"><div><span class="hint">現在の作業対象</span><strong id="activeContext"></strong></div><button class="btn btn-ghost" id="contextButton" type="button" aria-label="年度・学級・学期を切り替える"><span class="context-long">年度・学級・学期を切り替える</span><span class="context-short">対象を切り替える</span></button></div>
-  <div class="status-strip"><p id="storageStatus" role="status">端末内保存</p><p id="networkStatus" class="network-status" role="status">接続状態を確認中</p></div>
+  <div class="slot-strip"><div><span class="hint">所見の保存先</span><strong id="slotCurrent">従来の所見（共通欄）</strong></div><button type="button" class="btn btn-ghost" id="slotButton">所見欄を切り替える</button></div><div class="status-strip"><p id="storageStatus" role="status">端末内保存</p><p id="networkStatus" class="network-status" role="status">接続状態を確認中</p></div>
 <section id="tab-home" aria-labelledby="homeTitle">
   <div class="home-intro"><div><p class="home-kicker">先生の観察記録手帳</p><h2 id="homeTitle" tabindex="-1">気づいたその日に、成長を残す。</h2><p>話す・記録する・所見にまとめる。今日の作業を選んでください。</p></div><div class="home-progress"><strong id="homeProgress">名簿未登録</strong><progress id="homeProgressBar" value="0" max="1" aria-label="所見完成の進捗"></progress><span id="homeNext" class="hint"></span></div></div>
   <div class="action-grid" id="homeActions">
@@ -490,7 +500,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
       <div id="recordPanel">
       <p class="step-label" id="recordHeading" tabindex="-1">今日の記録</p>
       <div class="choice-row" id="memoCategories" aria-label="記録の分類"></div>
-<button type="button" class="btn btn-green-outline" id="applyRecordPreset" hidden>よく使う設定を適用</button><details class="observation-tags" id="recordTags"><summary id="recordTagsSummary">教科・単元・観点（任意）：未分類</summary><p class="hint">記録した場面の分類ラベルです。評定や到達度を付けるものではありません。</p><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="memoSubjects" role="group" aria-label="観察の教科・領域"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="memoViewpoints" role="group" aria-label="観察の観点"></div></div><div class="tag-group"><label class="hint" for="memoUnit">単元・題材名（任意）</label><input id="memoUnit" type="text" maxlength="100" autocomplete="off" placeholder="例：物のとけ方"></div></details>
+<div id="namedPresetButtons" class="named-preset-buttons" hidden></div><button type="button" class="btn btn-green-outline" id="applyRecordPreset" hidden>よく使う設定を適用</button><details class="observation-tags" id="recordTags"><summary id="recordTagsSummary">教科・単元・観点（任意）：未分類</summary><p class="hint">記録した場面の分類ラベルです。評定や到達度を付けるものではありません。</p><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="memoSubjects" role="group" aria-label="観察の教科・領域"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="memoViewpoints" role="group" aria-label="観察の観点"></div></div><div class="tag-group"><label class="hint" for="memoUnit">単元・題材名（任意）</label><input id="memoUnit" type="text" maxlength="100" autocomplete="off" placeholder="例：物のとけ方"></div></details>
       <!-- 音声入力エリア -->
       <div class="mic-row">
         <button class="mic-btn" id="micBtn" aria-label="音声入力の開始・停止">
@@ -522,7 +532,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
       <!-- 所見生成パネル -->
       <div class="shoken-panel" id="shokenPanel">
         <div class="shoken-panel-title" id="finishHeading" tabindex="-1">所見を仕上げる</div><p id="draftKind" class="hint"></p>
-        <div class="checked-meta" id="checkedMeta">チェックしたメモが下に表示されます</div>
+        <p class="hint">教科別所見では、その教科のタグが付いた現学期の記録だけを選択できます。未分類や別教科の記録は自動で推敲に使いません。</p><div class="checked-meta" id="checkedMeta">チェックしたメモが下に表示されます</div>
         <div class="checked-preview empty" id="checkedPreview">メモにチェックを入れると内容が表示されます</div>
 
         <textarea class="shoken-textarea" id="shokenDraft" aria-label="所見の下書き・完成文" placeholder="所見の完成文。AIで推敲した結果、または手入力で仕上げてください。"></textarea>
@@ -569,7 +579,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 
   <!-- ======== 設定 ======== -->
   <section id="tab-settings" hidden>
-<div class="card"><div class="eyebrow">記録の時短設定</div><h2 class="step-label">よく使う教科・単元・観点</h2><p class="hint">専科の授業などでよく使う分類を登録します。記録画面で明示的に適用したときだけ、入力中の記録に反映します。既存メモや他児童の記録には自動適用しません。全学級共通の設定です。</p><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="presetSubjects" role="group" aria-label="よく使う教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="presetViewpoints" role="group" aria-label="よく使う観点"></div></div><div class="tag-group"><label class="hint" for="presetUnit">単元・題材名</label><input id="presetUnit" type="text" maxlength="100" autocomplete="off" placeholder="例：物のとけ方"></div><p id="presetStatus" class="hint" role="status"></p><div class="refine-row"><button id="savePreset" class="btn btn-primary" type="button">よく使う設定を保存</button><button id="clearPreset" class="btn btn-ghost" type="button">設定を解除</button></div></div>
+<div class="card"><div class="eyebrow">記録の時短設定</div><h2 class="step-label">よく使う教科・単元・観点</h2><p class="hint">専科の授業などでよく使う分類を登録します。記録画面で明示的に適用したときだけ、入力中の記録に反映します。既存メモや他児童の記録には自動適用しません。全学級共通の設定です。</p><div class="tag-group"><span class="hint">教科・領域</span><div class="choice-row" id="presetSubjects" role="group" aria-label="よく使う教科"></div></div><div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="presetViewpoints" role="group" aria-label="よく使う観点"></div></div><div class="tag-group"><label class="hint" for="presetUnit">単元・題材名</label><input id="presetUnit" type="text" maxlength="100" autocomplete="off" placeholder="例：物のとけ方"></div><p id="presetStatus" class="hint" role="status"></p><div class="refine-row"><button id="savePreset" class="btn btn-primary" type="button">よく使う設定を保存</button><button id="clearPreset" class="btn btn-ghost" type="button">設定を解除</button></div><div class="named-preset-settings"><h3>授業プリセット（最大12件）</h3><p class="hint">上の教科・単元・観点を、授業名を付けて別々に保存できます。</p><label class="hint" for="namedPresetName">プリセット名</label><input id="namedPresetName" type="text" maxlength="40" placeholder="例：5年理科・物のとけ方" autocomplete="off"><button type="button" class="btn btn-primary" id="saveNamedPreset">名前を付けて保存</button><p id="namedPresetCount" class="hint"></p><div id="namedPresetList"></div></div></div>
     <div class="card">
       <div class="eyebrow">AIの設定</div>
       <div class="field">
@@ -697,7 +707,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 </main>
 
 <footer>
-  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.8<br>© まなびたね All rights reserved.
+  名簿・記録は端末内保存（暗号化なし）。音声認識・外部AIの利用には別途確認が必要です。<br>しゃべって所見 v4.9<br>© まなびたね All rights reserved.
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="externalDialog" aria-labelledby="externalTitle"><h2 id="externalTitle">外部利用前の確認</h2><p class="hint">自動マスクは完全な匿名化ではありません。氏名の別表記、学校名、住所、家庭・健康情報などが残っていないか確認し、必要なら下の文章を修正してください。</p><details id="systemDetails" hidden><summary>送信される固定指示</summary><pre id="systemPreview"></pre></details><label for="externalText">送信・コピーする文章</label><textarea id="externalText"></textarea><label><input type="checkbox" id="externalConsent">内容を確認し、学校の利用ルールに沿って外部利用することを確認しました。</label><div class="refine-row"><button type="button" id="externalCancel" class="btn btn-ghost">キャンセル</button><button type="button" id="externalApprove" class="btn btn-primary" disabled>確認して実行</button></div></dialog>
@@ -726,6 +736,7 @@ nav.tabs{gap:8px;flex-wrap:wrap} .tabbtn{min-height:48px;flex:1 1 80px;padding:8
 <div class="tag-group"><span class="hint">観点</span><div class="choice-row" id="tagEditViewpoints" role="group" aria-label="変更する観点"></div></div>
 <div class="tag-group"><label class="hint" for="tagEditUnit">単元・題材名</label><input id="tagEditUnit" type="text" maxlength="100" autocomplete="off"></div>
 <div class="refine-row"><button type="button" class="btn btn-ghost" id="tagEditCancel">キャンセル</button><button type="button" class="btn btn-primary" id="tagEditSave">この記録の分類を保存</button></div></dialog>
+<dialog id="slotDialog" aria-labelledby="slotTitle"><h2 id="slotTitle">所見の保存先を選ぶ</h2><p class="hint">同じ児童・学期でも文章を別々に保存します。従来の文章は共通欄に残り、教科へ自動移行しません。選択中の欄が完成・推敲・書き出しの対象です。観察記録は共有し、記録変更後は関係する所見の再確認が必要です。</p><div class="choice-row" id="slotChoices" role="group" aria-label="所見欄"></div><button type="button" class="btn btn-ghost" id="slotClose">閉じる</button></dialog>
 <script src="./core.js"></script>
 <script src="./backup.js"></script>
 <script src="./app.js"></script>
