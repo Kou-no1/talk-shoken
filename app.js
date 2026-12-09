@@ -120,8 +120,9 @@ function renderTimeline(){
   renderTimelineFilters();renderTimelineResults();
 }
 function renderTimelineFilters(){
-  buttonGroup('timelineTerms',['全学期',...C.terms],timelineFilters.term,v=>{timelineFilters.term=v;timelineLimit=20;renderTimelineFilters();renderTimelineResults();});
-  buttonGroup('timelineCategories',['すべて',...C.categories],timelineFilters.category,v=>{timelineFilters.category=v;timelineLimit=20;renderTimelineFilters();renderTimelineResults();});
+  const choose=(id,key,value)=>{timelineFilters[key]=value;timelineLimit=20;for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.textContent===value));renderTimelineResults();};
+  buttonGroup('timelineTerms',['全学期',...C.terms],timelineFilters.term,v=>choose('timelineTerms','term',v));
+  buttonGroup('timelineCategories',['すべて',...C.categories],timelineFilters.category,v=>choose('timelineCategories','category',v));
 }
 function renderTimelineResults(){
   const list=$('timelineList');list.replaceChildren();
